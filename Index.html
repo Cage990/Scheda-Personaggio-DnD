@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#7a1c1c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Scheda Personaggio D&D 5.5e</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- BARRA DI CONTROLLO APP (Nascosta in stampa) -->
+  <header class="app-toolbar no-print">
+    <div class="toolbar-brand">
+      <span class="d20-badge">D20</span>
+      <div>
+        <strong>Scheda D&D 5.5e</strong>
+        <small id="sync-status">Salvataggio locale attivo</small>
+      </div>
+    </div>
+
+    <nav class="page-tabs" aria-label="Pagine scheda">
+      <button type="button" class="tab-btn active" data-target="page-1">1. Combattimento</button>
+      <button type="button" class="tab-btn" data-target="page-2">2. Storia & Bio</button>
+      <button type="button" class="tab-btn" data-target="page-3">3. Incantesimi</button>
+      <button type="button" class="tab-btn" data-target="all">Tutte</button>
+    </nav>
+
+    <div class="toolbar-actions">
+      <button type="button" id="btn-firebase-sync" class="action-btn" title="Sincronizza con Firebase">☁️ Cloud</button>
+      <button type="button" id="btn-export-json" class="action-btn" title="Esporta personaggio JSON">⬇️ JSON</button>
+      <label class="action-btn" title="Importa personaggio JSON">
+        ⬆️ Importa
+        <input type="file" id="input-import-json" accept=".json" hidden>
+      </label>
+      <button type="button" id="btn-print" class="action-btn primary" title="Stampa o salva PDF">🖨️ PDF</button>
+    </div>
+  </header>
+
+  <main class="sheets-wrapper">
+
+    <!-- =====================================================================
+         PAGINA 1: STATISTICHE, COMBATTIMENTO, ABILITÀ, EQUIPAGGIAMENTO
+    ====================================================================== -->
+    <section id="page-1" class="sheet-page active-page">
+      
+      <!-- INTESTAZIONE PAGINA 1 -->
+      <div class="sheet-header">
+        <div class="logo-box">
+          <div class="dnd-title">DUNGEONS<span>&amp;</span>DRAGONS</div>
+          <div class="edition-tag">EDIZIONE 2024 • 5.5E</div>
+          <div class="field-group main-char-name">
+            <input type="text" data-field="charName" placeholder="Nome del Personaggio">
+            <label>NOME PERSONAGGIO</label>
+          </div>
+        </div>
+
+        <div class="header-meta-grid">
+          <div class="meta-cell">
+            <div class="inline-split">
+              <select data-field="charClass" id="select-class">
+                <option value="">— Scegli Classe —</option>
+                <option value="barbaro">Barbaro</option>
+                <option value="bardo">Bardo</option>
+                <option value="chierico">Chierico</option>
+                <option value="druido">Druido</option>
+                <option value="guerriero">Guerriero</option>
+                <option value="ladro">Ladro</option>
+                <option value="mago">Mago</option>
+                <option value="monaco">Monaco</option>
+                <option value="paladino">Paladino</option>
+                <option value="ranger">Ranger</option>
+                <option value="stregone">Stregone</option>
+                <option value="warlock">Warlock</option>
+              </select>
+              <input type="number" data-field="charLevel" id="input-level" min="1" max="20" value="1" title="Livello">
+            </div>
+            <label>CLASSE &amp; LIVELLO</label>
+          </div>
+
+          <div class="meta-cell">
+            <input type="text" data-field="background" id="input-background" list="list-backgrounds" placeholder="es. Nobile, Accolito...">
+            <datalist id="list-backgrounds"></datalist>
+            <label>BACKGROUND</label>
+          </div>
+
+          <div class="meta-cell">
+            <input type="text" data-field="playerName" placeholder="Il tuo nome">
+            <label>NOME GIOCATORE</label>
+          </div>
+
+          <div class="meta-cell">
+            <input type="text" data-field="species" id="input-species" list="list-species" placeholder="es. Umano, Elfo, Nano...">
+            <datalist id="list-species"></datalist>
+            <label>SPECIE (RAZZA)</label>
+          </div>
+
+          <div class="meta-cell">
+            <input type="text" data-field="alignment" placeholder="es. Caotico Buono">
+            <label>ALLINEAMENTO</label>
+          </div>
+
+          <div class="meta-cell">
+            <input type="number" data-field="xp" min="0" value="0">
+            <label>PUNTI ESPERIENZA</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- CORPO A 3 COLONNE PAGINA 1 -->
+      <div class="p1-grid">
+
+        <!-- COLONNA 1 (SINISTRA): CARATTERISTICHE, TS, ABILITÀ -->
+        <div class="p1-col-left">
+          <div class="stats-and-skills">
+            
+            <!-- 6 CARATTERISTICHE -->
+            <div class="abilities-column">
+              <div class="ability-card" data-ability="str">
+                <span class="ability-title">FORZA</span>
+                <div class="ability-mod" id="mod-str">+0</div>
+                <input type="number" class="ability-score" data-field="score_str" min="1" max="30" value="10">
+              </div>
+
+              <div class="ability-card" data-ability="dex">
+                <span class="ability-title">DESTREZZA</span>
+                <div class="ability-mod" id="mod-dex">+0</div>
+                <input type="number" class="ability-score" data-field="score_dex" min="1" max="30" value="10">
+              </div>
+
+              <div class="ability-card" data-ability="con">
+                <span class="ability-title">COSTITUZIONE</span>
+                <div class="ability-mod" id="mod-con">+0</div>
+                <input type="number" class="ability-score" data-field="score_con" min="1" max="30" value="10">
+              </div>
+
+              <div class="ability-card" data-ability="int">
+                <span class="ability-title">INTELLIGENZA</span>
+                <div class="ability-mod" id="mod-int">+0</div>
+                <input type="number" class="ability-score" data-field="score_int" min="1" max="30" value="10">
+              </div>
+
+              <div class="ability-card" data-ability="wis">
+                <span class="ability-title">SAGGEZZA</span>
+                <div class="ability-mod" id="mod-wis">+0</div>
+                <input type="number" class="ability-score" data-field="score_wis" min="1" max="30" value="10">
+              </div>
+
+              <div class="ability-card" data-ability="cha">
+                <span class="ability-title">CARISMA</span>
+                <div class="ability-mod" id="mod-cha">+0</div>
+                <input type="number" class="ability-score" data-field="score_cha" min="1" max="30" value="10">
+              </div>
+            </div>
+
+            <!-- ISPIRAZIONE, COMPETENZA, TIRI SALVEZZA E ABILITÀ -->
+            <div class="prof-skills-column">
+              
+              <div class="badge-row">
+                <input type="checkbox" id="chk-inspiration" data-field="inspiration" class="diamond-check">
+                <label for="chk-inspiration" class="badge-label">ISPIRAZIONE EROICA</label>
+              </div>
+
+              <div class="badge-row">
+                <span class="circle-val" id="prof-bonus">+2</span>
+                <span class="badge-label">BONUS DI COMPETENZA</span>
+              </div>
+
+              <!-- TIRI SALVEZZA -->
+              <div class="box-panel saves-panel">
+                <ul class="prof-list" id="saving-throws-list">
+                  <li data-save="str">
+                    <button type="button" class="prof-dot" data-prof-field="prof_save_str" aria-label="Competenza TS Forza"></button>
+                    <span class="calc-val" id="val-save-str">+0</span>
+                    <span class="prof-name">Forza</span>
+                  </li>
+                  <li data-save="dex">
+                    <button type="button" class="prof-dot" data-prof-field="prof_save_dex" aria-label="Competenza TS Destrezza"></button>
+                    <span class="calc-val" id="val-save-dex">+0</span>
+                    <span class="prof-name">Destrezza</span>
+                  </li>
+                  <li data-save="con">
+                    <button type="button" class="prof-dot" data-prof-field="prof_save_con" aria-label="Competenza TS Costituzione"></button>
+                    <span class="calc-val" id="val-save-con">+0</span>
+                    <span class="prof-name">Costituzione</span>
+                  </li>
+                  <li data-save="int">
+                    <button type="button" class="prof-dot" data-prof-field="prof_save_int" aria-label="Competenza TS Intelligenza"></button>
+                    <span class="calc-val" id="val-save-int">+0</span>
+                    <span class="prof-name">Intelligenza</span>
+                  </li>
+                  <li data-save="wis">
+                    <button type="button" class="prof-dot" data-prof-field="prof_save_wis" aria-label="Competenza TS Saggezza"></button>
+                    <span class="calc-val" id="val-save-wis">+0</span>
+                    <span class="prof-name">Saggezza</span>
+                  </li>
+                  <li data-save="cha">
+                    <button type="button" class="prof-dot" data-prof-field="prof_save_cha" aria-label="Competenza TS Carisma"></button>
+                    <span class="calc-val" id="val-save-cha">+0</span>
+                    <span class="prof-name">Carisma</span>
+                  </li>
+                </ul>
+                <div class="box-footer-title">TIRI SALVEZZA</div>
+              </div>
+
+              <!-- ABILITÀ (18) -->
+              <div class="box-panel skills-panel">
+                <div class="prof-legend" title="1 clic = Competenza | 2 clic = Maestria (x2)">● Comp. &nbsp; ◉ Maestria</div>
+                <ul class="prof-list" id="skills-list">
+                  <li data-skill="acrobatics" data-stat="dex"><button type="button" class="prof-dot" data-prof-field="skill_acrobatics"></button><span class="calc-val" id="val-skill-acrobatics">+0</span><span class="prof-name">Acrobazia <small>(Des)</small></span></li>
+                  <li data-skill="animal_handling" data-stat="wis"><button type="button" class="prof-dot" data-prof-field="skill_animal_handling"></button><span class="calc-val" id="val-skill-animal_handling">+0</span><span class="prof-name">Addestrare Animali <small>(Sag)</small></span></li>
+                  <li data-skill="arcana" data-stat="int"><button type="button" class="prof-dot" data-prof-field="skill_arcana"></button><span class="calc-val" id="val-skill-arcana">+0</span><span class="prof-name">Arcano <small>(Int)</small></span></li>
+                  <li data-skill="athletics" data-stat="str"><button type="button" class="prof-dot" data-prof-field="skill_athletics"></button><span class="calc-val" id="val-skill-athletics">+0</span><span class="prof-name">Atletica <small>(For)</small></span></li>
+                  <li data-skill="stealth" data-stat="dex"><button type="button" class="prof-dot" data-prof-field="skill_stealth"></button><span class="calc-val" id="val-skill-stealth">+0</span><span class="prof-name">Furtività <small>(Des)</small></span></li>
+                  <li data-skill="investigation" data-stat="int"><button type="button" class="prof-dot" data-prof-field="skill_investigation"></button><span class="calc-val" id="val-skill-investigation">+0</span><span class="prof-name">Indagare <small>(Int)</small></span></li>
+                  <li data-skill="deception" data-stat="cha"><button type="button" class="prof-dot" data-prof-field="skill_deception"></button><span class="calc-val" id="val-skill-deception">+0</span><span class="prof-name">Inganno <small>(Car)</small></span></li>
+                  <li data-skill="intimidation" data-stat="cha"><button type="button" class="prof-dot" data-prof-field="skill_intimidation"></button><span class="calc-val" id="val-skill-intimidation">+0</span><span class="prof-name">Intimidire <small>(Car)</small></span></li>
+                  <li data-skill="performance" data-stat="cha"><button type="button" class="prof-dot" data-prof-field="skill_performance"></button><span class="calc-val" id="val-skill-performance">+0</span><span class="prof-name">Intrattenere <small>(Car)</small></span></li>
+                  <li data-skill="insight" data-stat="wis"><button type="button" class="prof-dot" data-prof-field="skill_insight"></button><span class="calc-val" id="val-skill-insight">+0</span><span class="prof-name">Intuizione <small>(Sag)</small></span></li>
+                  <li data-skill="medicine" data-stat="wis"><button type="button" class="prof-dot" data-prof-field="skill_medicine"></button><span class="calc-val" id="val-skill-medicine">+0</span><span class="prof-name">Medicina <small>(Sag)</small></span></li>
+                  <li data-skill="nature" data-stat="int"><button type="button" class="prof-dot" data-prof-field="skill_nature"></button><span class="calc-val" id="val-skill-nature">+0</span><span class="prof-name">Natura <small>(Int)</small></span></li>
+                  <li data-skill="perception" data-stat="wis"><button type="button" class="prof-dot" data-prof-field="skill_perception"></button><span class="calc-val" id="val-skill-perception">+0</span><span class="prof-name">Percezione <small>(Sag)</small></span></li>
+                  <li data-skill="persuasion" data-stat="cha"><button type="button" class="prof-dot" data-prof-field="skill_persuasion"></button><span class="calc-val" id="val-skill-persuasion">+0</span><span class="prof-name">Persuasione <small>(Car)</small></span></li>
+                  <li data-skill="sleight_of_hand" data-stat="dex"><button type="button" class="prof-dot" data-prof-field="skill_sleight_of_hand"></button><span class="calc-val" id="val-skill-sleight_of_hand">+0</span><span class="prof-name">Rapidità di Mano <small>(Des)</small></span></li>
+                  <li data-skill="religion" data-stat="int"><button type="button" class="prof-dot" data-prof-field="skill_religion"></button><span class="calc-val" id="val-skill-religion">+0</span><span class="prof-name">Religione <small>(Int)</small></span></li>
+                  <li data-skill="survival" data-stat="wis"><button type="button" class="prof-dot" data-prof-field="skill_survival"></button><span class="calc-val" id="val-skill-survival">+0</span><span class="prof-name">Sopravvivenza <small>(Sag)</small></span></li>
+                  <li data-skill="history" data-stat="int"><button type="button" class="prof-dot" data-prof-field="skill_history"></button><span class="calc-val" id="val-skill-history">+0</span><span class="prof-name">Storia <small>(Int)</small></span></li>
+                </ul>
+                <div class="box-footer-title">ABILITÀ</div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- PERCEZIONE PASSIVA -->
+          <div class="badge-row passive-row">
+            <span class="circle-val" id="passive-perception">10</span>
+            <span class="badge-label">SAGGEZZA (PERCEZIONE) PASSIVA</span>
+          </div>
+
+          <!-- ALTRE COMPETENZE & LINGUAGGI -->
+          <div class="box-panel prof-languages-box">
+            <textarea data-field="otherProficiencies" placeholder="Armature, Armi, Strumenti, Linguaggi (Comune...)"></textarea>
+            <div class="box-footer-title">ALTRE COMPETENZE &amp; LINGUAGGI</div>
+          </div>
+        </div>
+
+        <!-- COLONNA 2 (CENTRALE): COMBATTIMENTO, PF, ATTACCHI, EQUIPAGGIAMENTO -->
+        <div class="p1-col-center">
+          
+          <div class="combat-block">
+            <!-- CA, INIZIATIVA, VELOCITÀ -->
+            <div class="vitals-top-row">
+              <div class="shield-box">
+                <input type="number" data-field="ac" id="input-ac" value="10">
+                <label>CLASSE ARMATURA</label>
+              </div>
+              <div class="square-vital-box">
+                <input type="text" data-field="initiative" id="input-initiative" value="+0">
+                <label>INIZIATIVA</label>
+              </div>
+              <div class="square-vital-box">
+                <input type="text" data-field="speed" value="9 m">
+                <label>VELOCITÀ</label>
+              </div>
+            </div>
+
+            <!-- PUNTI FERITA ATTUALI -->
+            <div class="hp-box hp-current">
+              <div class="hp-max-line">
+                <span>Massimo dei Punti Ferita</span>
+                <input type="number" data-field="hpMax" id="input-hp-max" value="10">
+              </div>
+              <input type="number" class="hp-big-input" data-field="hpCurrent" id="input-hp-current" value="10">
+              <div class="box-footer-title">PUNTI FERITA ATTUALI</div>
+            </div>
+
+            <!-- PUNTI FERITA TEMPORANEI -->
+            <div class="hp-box hp-temp">
+              <input type="number" class="hp-med-input" data-field="hpTemp" value="0">
+              <div class="box-footer-title">PUNTI FERITA TEMPORANEI</div>
+            </div>
+
+            <!-- DADI VITA & TS CONTRO MORTE -->
+            <div class="hd-death-row">
+              <div class="sub-vital-box">
+                <div class="hd-total-line">
+                  <span>Totale</span>
+                  <input type="text" data-field="hitDiceTotal" id="input-hd-total" value="1d8">
+                </div>
+                <input type="text" class="hd-rem-input" data-field="hitDiceCurrent" value="1">
+                <div class="box-footer-title">DADI VITA</div>
+              </div>
+
+              <div class="sub-vital-box death-saves-box">
+                <div class="death-row">
+                  <span>SUCCESSI</span>
+                  <div class="death-dots">
+                    <input type="checkbox" data-field="ds_succ_1">
+                    <input type="checkbox" data-field="ds_succ_2">
+                    <input type="checkbox" data-field="ds_succ_3">
+                  </div>
+                </div>
+                <div class="death-row">
+                  <span>FALLIMENTI</span>
+                  <div class="death-dots">
+                    <input type="checkbox" data-field="ds_fail_1">
+                    <input type="checkbox" data-field="ds_fail_2">
+                    <input type="checkbox" data-field="ds_fail_3">
+                  </div>
+                </div>
+                <div class="box-footer-title">TS CONTRO MORTE</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ATTACCHI & INCANTESIMI -->
+          <div class="box-panel attacks-box">
+            <div class="attacks-header">
+              <span>NOME</span>
+              <span>BONUS ATT.</span>
+              <span>DANNI / TIPO / MAESTRIA</span>
+            </div>
+            <div id="attacks-container">
+              <div class="attack-row">
+                <input type="text" data-field="atk_name_1" placeholder="Spada Corta">
+                <input type="text" data-field="atk_bonus_1" placeholder="+4">
+                <input type="text" data-field="atk_dmg_1" placeholder="1d6+2 Perf. (Vex)">
+              </div>
+              <div class="attack-row">
+                <input type="text" data-field="atk_name_2" placeholder="Arco Corto">
+                <input type="text" data-field="atk_bonus_2" placeholder="+4">
+                <input type="text" data-field="atk_dmg_2" placeholder="1d6+2 Perf. (Vex)">
+              </div>
+              <div class="attack-row">
+                <input type="text" data-field="atk_name_3" placeholder="Pugnale">
+                <input type="text" data-field="atk_bonus_3" placeholder="+4">
+                <input type="text" data-field="atk_dmg_3" placeholder="1d4+2 Perf. (Nick)">
+              </div>
+            </div>
+            <textarea data-field="attacksNotes" placeholder="Note su Maestrie nelle Armi (Weapon Mastery 5.5e), munizioni o trucchetti d'attacco..."></textarea>
+            <div class="box-footer-title">ATTACCHI &amp; INCANTESIMI</div>
+          </div>
+
+          <!-- EQUIPAGGIAMENTO & MONETE -->
+          <div class="box-panel equipment-box">
+            <div class="equipment-inner">
+              <div class="coins-column">
+                <div class="coin-tag"><span>MR</span><input type="number" data-field="coin_cp" value="0"></div>
+                <div class="coin-tag"><span>MA</span><input type="number" data-field="coin_sp" value="0"></div>
+                <div class="coin-tag"><span>ME</span><input type="number" data-field="coin_ep" value="0"></div>
+                <div class="coin-tag"><span>MO</span><input type="number" data-field="coin_gp" value="0"></div>
+                <div class="coin-tag"><span>MP</span><input type="number" data-field="coin_pp" value="0"></div>
+              </div>
+              <textarea data-field="equipment" placeholder="Armatura, zaino, razioni, oggetti magici..."></textarea>
+            </div>
+            <div class="box-footer-title">EQUIPAGGIAMENTO</div>
+          </div>
+
+        </div>
+
+        <!-- COLONNA 3 (DESTRA): PERSONALITÀ E PRIVILEGI & TRATTI -->
+        <div class="p1-col-right">
+          <div class="personality-block">
+            <div class="trait-mini-box">
+              <textarea data-field="personalityTraits" placeholder="Tratti caratteriali..."></textarea>
+              <div class="box-footer-title">TRATTI CARATTERIALI</div>
+            </div>
+            <div class="trait-mini-box">
+              <textarea data-field="ideals" placeholder="Ideali..."></textarea>
+              <div class="box-footer-title">IDEALI</div>
+            </div>
+            <div class="trait-mini-box">
+              <textarea data-field="bonds" placeholder="Legami..."></textarea>
+              <div class="box-footer-title">LEGAMI</div>
+            </div>
+            <div class="trait-mini-box">
+              <textarea data-field="flaws" placeholder="Difetti..."></textarea>
+              <div class="box-footer-title">DIFETTI</div>
+            </div>
+          </div>
+
+          <div class="box-panel features-box">
+            <div id="auto-features-badges" class="auto-features-list"></div>
+            <textarea data-field="featuresTraits" placeholder="Privilegi di Classe, Sottoclasse, Specie e Talenti (Origin Feats 5.5e)..."></textarea>
+            <div class="box-footer-title">PRIVILEGI &amp; TRATTI</div>
+          </div>
+        </div>
+
+      </div>
+      <footer class="page-legal">Scheda Personaggio D&amp;D 5.5e (Regole 2024) • Layout ispirato alla scheda ufficiale</footer>
+    </section>
+
+
+    <!-- =====================================================================
+         PAGINA 2: ASPETTO, STORIA, ALLEATI, TESORO
+    ====================================================================== -->
+    <section id="page-2" class="sheet-page">
+      
+      <div class="sheet-header">
+        <div class="logo-box">
+          <div class="dnd-title">DUNGEONS<span>&amp;</span>DRAGONS</div>
+          <div class="field-group main-char-name">
+            <input type="text" data-field="charName" readonly placeholder="Nome del Personaggio">
+            <label>NOME PERSONAGGIO</label>
+          </div>
+        </div>
+
+        <div class="header-meta-grid">
+          <div class="meta-cell"><input type="text" data-field="age"><label>ETÀ</label></div>
+          <div class="meta-cell"><input type="text" data-field="height"><label>ALTEZZA</label></div>
+          <div class="meta-cell"><input type="text" data-field="weight"><label>PESO</label></div>
+          <div class="meta-cell"><input type="text" data-field="eyes"><label>OCCHI</label></div>
+          <div class="meta-cell"><input type="text" data-field="skin"><label>CARNAGIONE</label></div>
+          <div class="meta-cell"><input type="text" data-field="hair"><label>CAPELLI</label></div>
+        </div>
+      </div>
+
+      <div class="p2-grid">
+        <div class="p2-col-left">
+          <div class="box-panel appearance-box">
+            <div class="portrait-upload-bar no-print">
+              <label class="mini-btn">🖼️ Carica Ritratto <input type="file" id="input-portrait" accept="image/*" hidden></label>
+            </div>
+            <img id="portrait-preview" class="portrait-img" alt="Ritratto personaggio" hidden>
+            <textarea data-field="appearance" placeholder="Descrizione fisica, abbigliamento, segni particolari..."></textarea>
+            <div class="box-footer-title">ASPETTO</div>
+          </div>
+
+          <div class="box-panel backstory-box">
+            <textarea data-field="backstory" placeholder="La storia del tuo personaggio..."></textarea>
+            <div class="box-footer-title">STORIA</div>
+          </div>
+        </div>
+
+        <div class="p2-col-right">
+          <div class="box-panel allies-box">
+            <div class="allies-split">
+              <textarea data-field="allies" placeholder="Alleati, contatti, fazioni..."></textarea>
+              <div class="symbol-box">
+                <input type="text" data-field="orgName" placeholder="Nome Organizzazione">
+                <div class="symbol-placeholder">SIMBOLO</div>
+              </div>
+            </div>
+            <div class="box-footer-title">ALLEATI &amp; ORGANIZZAZIONI</div>
+          </div>
+
+          <div class="box-panel extra-features-box">
+            <textarea data-field="extraFeatures" placeholder="Talenti aggiuntivi, privilegi di livello alto, note di campagna..."></textarea>
+            <div class="box-footer-title">TRATTI &amp; PRIVILEGI AGGIUNTIVI</div>
+          </div>
+
+          <div class="box-panel treasure-box">
+            <textarea data-field="treasure" placeholder="Gemme, opere d'arte, oggetti magici in custoditi..."></textarea>
+            <div class="box-footer-title">TESORO</div>
+          </div>
+        </div>
+      </div>
+      <footer class="page-legal">Pagina 2 • Dettagli Personaggio &amp; Storia</footer>
+    </section>
+
+
+    <!-- =====================================================================
+         PAGINA 3: INCANTESIMI
+    ====================================================================== -->
+    <section id="page-3" class="sheet-page">
+      
+      <div class="sheet-header spell-header">
+        <div class="logo-box">
+          <div class="dnd-title">DUNGEONS<span>&amp;</span>DRAGONS</div>
+          <div class="field-group main-char-name">
+            <input type="text" data-field="spellcastingClass" id="input-spell-class" placeholder="es. Mago, Bardo, Chierico...">
+            <label>CLASSE DA INCANTATORE</label>
+          </div>
+        </div>
+
+        <div class="spell-stats-bar">
+          <div class="spell-stat-box">
+            <select data-field="spellAbility" id="select-spell-ability">
+              <option value="">—</option>
+              <option value="int">INT</option>
+              <option value="wis">SAG</option>
+              <option value="cha">CAR</option>
+            </select>
+            <label>CARATTERISTICA DA INCANTATORE</label>
+          </div>
+          <div class="spell-stat-box">
+            <div class="spell-calc-num" id="spell-save-dc">8</div>
+            <label>CD TIRO SALVEZZA INCANTESIMI</label>
+          </div>
+          <div class="spell-stat-box">
+            <div class="spell-calc-num" id="spell-atk-bonus">+0</div>
+            <label>BONUS DI ATTACCO INCANTESIMI</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRIGLIA INCANTESIMI A 3 COLONNE (IDENTICA ALLA SCHEDA PDF) -->
+      <div class="p3-grid" id="spells-grid">
+        <!-- Generata dinamicamente da app.js per Livelli 0..9 con slot cliccabili e pallini preparati -->
+      </div>
+
+      <footer class="page-legal">Pagina 3 • Grimorio &amp; Slot Incantesimo</footer>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
