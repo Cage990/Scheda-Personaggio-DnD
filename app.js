@@ -1,9 +1,10 @@
 // =========================================================================
-// MOTORE SCHEDA PERSONAGGIO D&D 5.5E (REGOLE 2024) - MULTI-PG, PDF & CLOUD
+// MOTORE SCHEDA PERSONAGGIO D&D 5.5E (REGOLE 2024) - COMPENDIO, PDF & CLOUD
 // =========================================================================
 
 const LEGACY_STORAGE_KEY = 'dnd55e_character_sheet_v1';
 const ARCHIVE_STORAGE_KEY = 'dnd55e_characters_archive_v1';
+const RULES_CACHE_KEY = 'dnd55e_rules_cache_v1';
 const DEFAULT_FIREBASE_URL = 'https://scheda-dnd-5-5e-default-rtdb.europe-west1.firebasedatabase.app';
 
 // DIZIONARIO INTERFACCIA IT / EN
@@ -54,6 +55,10 @@ const I18N = {
     lblSuccesses: 'SUCCESSI',
     lblFailures: 'FALLIMENTI',
     boxDeathSaves: 'TS CONTRO MORTE',
+    phSearchWeapon: '🔍 Cerca arma manuale (es. Stocco, Arco...)',
+    btnAddWeapon: '+ Arma',
+    phSearchItem: '🔍 Cerca armatura, pozione, oggetto...',
+    btnAddItem: '+ Oggetto',
     colAtkName: 'NOME',
     colAtkBonus: 'BONUS ATT.',
     colAtkDmg: 'DANNI / TIPO / MAESTRIA',
@@ -156,6 +161,10 @@ const I18N = {
     lblSuccesses: 'SUCCESSES',
     lblFailures: 'FAILURES',
     boxDeathSaves: 'DEATH SAVES',
+    phSearchWeapon: '🔍 Search manual weapon (e.g. Rapier, Bow...)',
+    btnAddWeapon: '+ Weapon',
+    phSearchItem: '🔍 Search armor, potion, gear...',
+    btnAddItem: '+ Item',
     colAtkName: 'NAME',
     colAtkBonus: 'ATK BONUS',
     colAtkDmg: 'DAMAGE / TYPE / MASTERY',
@@ -393,11 +402,20 @@ function t(key) {
   return (I18N[lang] && I18N[lang][key]) || I18N.it[key] || key;
 }
 
+function getLocalizedLabel(obj) {
+  if (!obj) return '';
+  if (typeof obj === 'string') return obj;
+  const lang = getLang();
+  return obj[lang] || obj.it || obj.en || '';
+}
+
 // =========================================================================
 // INIZIALIZZAZIONE
 // =========================================================================
 document.addEventListener('DOMContentLoaded', () => {
   loadArchiveFromStorage();
+  loadCachedRulesDatabase();
+
   const langSel = document.getElementById('select-lang');
   if (langSel) langSel.value = getLang();
 
@@ -410,7 +428,271 @@ document.addEventListener('DOMContentLoaded', () => {
   bindEvents();
   recalculateAll();
   registerServiceWorker();
+
+  // Scarica silenziosamente il compendio aggiornato da Firebase all'avvio
+  fetchRulesDatabaseSilently();
 });
+
+// =========================================================================
+// GESTIONE COMPENDIO MANUALE (SPECIES, BACKGROUNDS, WEAPONS, ITEMS, SPELLS)
+// =========================================================================
+function loadCachedRulesDatabase() {
+  try {
+    const cached = localStorage.getItem(RULES_CACHE_KEY);
+    if (cached) {
+      rulesDatabase = JSON.parse(cached);
+    }
+  } catch (err) {
+    console.warn('Errore lettura cache regole:', err);
+  }
+}
+
+async function fetchRulesDatabaseSilently() {
+  const baseUrl = charData.firebaseUrl || DEFAULT_FIREBASE_URL;
+  if (!baseUrl) return;
+  try {
+    const res = await fetch(`${baseUrl}/dnd_rules_55e.json`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && typeof data === 'object') {
+      rulesDatabase = data;
+      localStorage.setItem(RULES_CACHE_KEY, JSON.stringify(data));
+      populateDatalistsFromFirebase();
+      recalculateAll();
+    }
+  } catch (err) {
+    console.warn('Offline o errore lettura compendio Firebase:', err);
+  }
+}
+
+function populateDatalistsFromFirebase() {
+  if (!rulesDatabase) return;
+  const lang = getLang();
+
+  // 1. Specie
+  const spList = document.getElementById('list-species');
+  if (spList && rulesDatabase.species) {
+    spList.innerHTML = Object.values(rulesDatabase.species)
+      .map(s => `<option value="${getLocalizedLabel(s.name)}">`).join('');
+  }
+
+  // 2. Background
+  const bgList = document.getElementById('list-backgrounds');
+  if (bgList && rulesDatabase.backgrounds) {
+    bgList.innerHTML = Object.values(rulesDatabase.backgrounds)
+      .map(b => `<option value="${getLocalizedLabel(b.name)}">`).join('');
+  }
+
+  // 3. Armi
+  const wpList = document.getElementById('list-weapons');
+  if (wpList && rulesDatabase.weapons) {
+    wpList.innerHTML = Object.values(rulesDatabase.weapons)
+      .map(w => {
+        const wName = getLocalizedLabel(w.name);
+        const dmgType = getLocalizedLabel(w.dmgType);
+        const label = `${wName} (${w.dice} ${dmgType} • ${w.mastery || ''})`;
+        return `<option value="${wName}" label="${label}">`;
+      }).join('');
+  }
+
+  // 4. Oggetti, Armature, Scudi e Pozioni
+  const itList = document.getElementById('list-items');
+  if (itList && rulesDatabase.items) {
+    itList.innerHTML = Object.values(rulesDatabase.items)
+      .map(it => {
+        const iName = getLocalizedLabel(it.name);
+        const iNote = getLocalizedLabel(it.note);
+        return `<option value="${iName}" label="${iName} — ${iNote}">`;
+      }).join('');
+  }
+
+  // 5. Incantesimi (per ciascun livello 0..9)
+  if (rulesDatabase.spells) {
+    for (let lvl = 0; lvl <= 9; lvl++) {
+      const dl = document.getElementById(`list-spells-${lvl}`);
+      const lvlSpells = rulesDatabase.spells[String(lvl)];
+      if (dl && lvlSpells) {
+        dl.innerHTML = Object.values(lvlSpells)
+          .map(sp => {
+            const spName = getLocalizedLabel(sp.name);
+            return `<option value="${spName}" label="${spName} (${sp.school || ''}) — ${sp.desc || ''}">`;
+          }).join('');
+      }
+    }
+  }
+}
+
+function findWeaponByQuery(query) {
+  if (!rulesDatabase || !rulesDatabase.weapons || !query) return null;
+  const q = query.trim().toLowerCase();
+  return Object.values(rulesDatabase.weapons).find(w => {
+    const itName = (w.name?.it || '').toLowerCase();
+    const enName = (w.name?.en || '').toLowerCase();
+    return q === itName || q === enName || q.startsWith(itName + ' ') || q.startsWith(enName + ' ');
+  }) || null;
+}
+
+function buildWeaponAttackStats(weapon) {
+  const lang = getLang();
+  const lvl = Math.max(1, Math.min(20, parseInt(charData.charLevel || 1, 10)));
+  const prof = getProficiencyBonus(lvl);
+  const strMod = getMod(charData.score_str || 10);
+  const dexMod = getMod(charData.score_dex || 10);
+
+  let abilityMod = strMod;
+  if (weapon.ranged) {
+    abilityMod = dexMod;
+  } else if (weapon.finesse) {
+    abilityMod = Math.max(strMod, dexMod);
+  }
+
+  const atkBonus = formatBonus(abilityMod + prof);
+  const dmgModStr = abilityMod === 0 ? '' : (abilityMod > 0 ? `+${abilityMod}` : `${abilityMod}`);
+  const dmgType = getLocalizedLabel(weapon.dmgType);
+  const masteryTag = weapon.mastery ? ` (${weapon.mastery})` : '';
+
+  return {
+    name: getLocalizedLabel(weapon.name),
+    bonus: atkBonus,
+    dmg: `${weapon.dice}${dmgModStr} ${dmgType}${masteryTag}`
+  };
+}
+
+function addWeaponFromSearch() {
+  const input = document.getElementById('search-weapon');
+  if (!input || !input.value.trim()) return;
+
+  const rawQuery = input.value.trim();
+  const weapon = findWeaponByQuery(rawQuery);
+
+  let rowIdx = [1, 2, 3, 4].find(n => !(charData[`atk_name_${n}`] || '').trim());
+  if (!rowIdx) rowIdx = 4;
+
+  if (weapon) {
+    const stats = buildWeaponAttackStats(weapon);
+    charData[`atk_name_${rowIdx}`] = stats.name;
+    charData[`atk_bonus_${rowIdx}`] = stats.bonus;
+    charData[`atk_dmg_${rowIdx}`] = stats.dmg;
+  } else {
+    // Supporto immediato anche se l'utente scrive un'arma custom nella barra
+    charData[`atk_name_${rowIdx}`] = rawQuery;
+  }
+
+  input.value = '';
+  populateFormFromData();
+  saveToLocalStorage();
+}
+
+function findItemByQuery(query) {
+  if (!rulesDatabase || !rulesDatabase.items || !query) return null;
+  const q = query.trim().toLowerCase();
+  return Object.values(rulesDatabase.items).find(it => {
+    const itName = (it.name?.it || '').toLowerCase();
+    const enName = (it.name?.en || '').toLowerCase();
+    return q === itName || q === enName || q.startsWith(itName + ' ') || q.startsWith(enName + ' ');
+  }) || null;
+}
+
+function addItemFromSearch() {
+  const input = document.getElementById('search-item');
+  if (!input || !input.value.trim()) return;
+
+  const lang = getLang();
+  const rawQuery = input.value.trim();
+  const item = findItemByQuery(rawQuery);
+
+  let entryLine = rawQuery;
+  if (item) {
+    const iName = getLocalizedLabel(item.name);
+    const iNote = getLocalizedLabel(item.note);
+    entryLine = iNote ? `• ${iName} (${iNote})` : `• ${iName}`;
+
+    // Se è un'armatura o uno scudo, propone l'aggiornamento automatico della CA
+    const dexMod = getMod(charData.score_dex || 10);
+    if (item.cat === 'armor' && typeof item.acBase === 'number') {
+      const dexContrib = item.dexCap === null ? dexMod : Math.min(dexMod, item.dexCap);
+      const newAc = item.acBase + dexContrib;
+      const askMsg = lang === 'en'
+        ? `Equip "${iName}" and update Armor Class (AC) to ${newAc}?`
+        : `Vuoi equipaggiare "${iName}" e aggiornare la Classe Armatura (CA) a ${newAc}?`;
+      if (confirm(askMsg)) {
+        charData.ac = newAc;
+      }
+    } else if (item.cat === 'shield' && typeof item.acBonus === 'number') {
+      const currentAc = parseInt(charData.ac || 10, 10);
+      const newAc = currentAc + item.acBonus;
+      const askMsg = lang === 'en'
+        ? `Equip "${iName}" (+${item.acBonus} AC) and update AC to ${newAc}?`
+        : `Vuoi equipaggiare "${iName}" (+${item.acBonus} CA) e aggiornare la CA a ${newAc}?`;
+      if (confirm(askMsg)) {
+        charData.ac = newAc;
+      }
+    }
+  } else {
+    entryLine = `• ${rawQuery}`;
+  }
+
+  const currentGear = (charData.equipment || '').trim();
+  charData.equipment = currentGear ? `${currentGear}\n${entryLine}` : entryLine;
+
+  input.value = '';
+  populateFormFromData();
+  saveToLocalStorage();
+}
+
+function handleSpeciesAutoFill(speciesText) {
+  if (!rulesDatabase || !rulesDatabase.species || !speciesText) return;
+  const q = speciesText.trim().toLowerCase();
+  const found = Object.values(rulesDatabase.species).find(s =>
+    (s.name?.it || '').toLowerCase() === q || (s.name?.en || '').toLowerCase() === q
+  );
+  if (!found) return;
+
+  if (found.speed) {
+    charData.speed = found.speed;
+    const speedEl = document.getElementById('input-speed');
+    if (speedEl) speedEl.value = found.speed;
+  }
+
+  const traitText = getLocalizedLabel(found.traits);
+  const spName = getLocalizedLabel(found.name);
+  const currentFeats = charData.featuresTraits || '';
+  if (traitText && !currentFeats.includes(spName)) {
+    const header = `[${spName}] ${traitText}`;
+    charData.featuresTraits = currentFeats.trim() ? `${header}\n\n${currentFeats}` : header;
+    const featEl = document.getElementById('textarea-features');
+    if (featEl) featEl.value = charData.featuresTraits;
+  }
+}
+
+function handleBackgroundAutoFill(bgText) {
+  if (!rulesDatabase || !rulesDatabase.backgrounds || !bgText) return;
+  const q = bgText.trim().toLowerCase();
+  const found = Object.values(rulesDatabase.backgrounds).find(b =>
+    (b.name?.it || '').toLowerCase() === q || (b.name?.en || '').toLowerCase() === q
+  );
+  if (!found) return;
+
+  if (Array.isArray(found.skills)) {
+    found.skills.forEach(sk => {
+      const key = `skill_${sk}`;
+      if (!charData.proficiencies[key]) {
+        charData.proficiencies[key] = 1;
+        const dot = document.querySelector(`.prof-dot[data-prof-field="${key}"]`);
+        if (dot) dot.dataset.state = '1';
+      }
+    });
+  }
+
+  const bgName = getLocalizedLabel(found.name);
+  const currentFeats = charData.featuresTraits || '';
+  if (found.feat && !currentFeats.includes(bgName)) {
+    const line = `[Background: ${bgName}] Talento / Feat: ${found.feat}`;
+    charData.featuresTraits = currentFeats.trim() ? `${currentFeats}\n${line}` : line;
+    const featEl = document.getElementById('textarea-features');
+    if (featEl) featEl.value = charData.featuresTraits;
+  }
+}
 
 // =========================================================================
 // GESTIONE ARCHIVIO MULTI-PERSONAGGIO
@@ -438,7 +720,6 @@ function loadArchiveFromStorage() {
       }
     }
 
-    // Migrazione automatica dalla versione singolo personaggio
     const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
     if (legacyRaw) {
       const legacyParsed = JSON.parse(legacyRaw);
@@ -456,7 +737,6 @@ function loadArchiveFromStorage() {
       return;
     }
 
-    // Primo avvio assoluto
     charData = createEmptyCharData('it', DEFAULT_FIREBASE_URL);
     archiveState.activeId = charData.id;
     archiveState.characters[charData.id] = charData;
@@ -667,6 +947,11 @@ function buildSpellsGrid() {
       const card = document.createElement('div');
       card.className = 'spell-level-card';
 
+      // Datalist dedicata per gli incantesimi di questo livello
+      const dl = document.createElement('datalist');
+      dl.id = `list-spells-${lvl}`;
+      card.appendChild(dl);
+
       const header = document.createElement('div');
       header.className = 'spell-level-header';
 
@@ -702,7 +987,7 @@ function buildSpellsGrid() {
 
         line.innerHTML = `
           ${prepHtml}
-          <input type="text" data-field="spell_name_${lvl}_${i}" placeholder="${lvl === 0 ? t('phCantrip') : t('phSpell')}">
+          <input type="text" data-field="spell_name_${lvl}_${i}" list="list-spells-${lvl}" placeholder="${lvl === 0 ? t('phCantrip') : t('phSpell')}">
         `;
         card.appendChild(line);
       }
@@ -721,6 +1006,8 @@ function buildSpellsGrid() {
       saveToLocalStorage();
     });
   });
+
+  populateDatalistsFromFirebase();
 }
 
 // =========================================================================
@@ -996,6 +1283,51 @@ function bindEvents() {
   });
   document.getElementById('btn-new-char')?.addEventListener('click', createNewCharacter);
   document.getElementById('btn-delete-char')?.addEventListener('click', deleteCurrentCharacter);
+
+  // Ricerca rapida Armi e Oggetti dal manuale
+  document.getElementById('btn-add-weapon')?.addEventListener('click', addWeaponFromSearch);
+  document.getElementById('search-weapon')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addWeaponFromSearch();
+    }
+  });
+
+  document.getElementById('btn-add-item')?.addEventListener('click', addItemFromSearch);
+  document.getElementById('search-item')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addItemFromSearch();
+    }
+  });
+
+  // Se l'utente sceglie un'arma direttamente dal tendina nelle righe d'attacco, compila bonus e danni
+  [1, 2, 3, 4].forEach(n => {
+    const atkInput = document.querySelector(`[data-field="atk_name_${n}"]`);
+    if (atkInput) {
+      atkInput.addEventListener('change', (e) => {
+        const w = findWeaponByQuery(e.target.value);
+        if (w) {
+          const stats = buildWeaponAttackStats(w);
+          charData[`atk_name_${n}`] = stats.name;
+          charData[`atk_bonus_${n}`] = stats.bonus;
+          charData[`atk_dmg_${n}`] = stats.dmg;
+          populateFormFromData();
+          saveToLocalStorage();
+        }
+      });
+    }
+  });
+
+  // Autocompilazione Specie & Background
+  document.getElementById('input-species')?.addEventListener('change', (e) => {
+    handleSpeciesAutoFill(e.target.value);
+    saveAndRecalc();
+  });
+  document.getElementById('input-background')?.addEventListener('change', (e) => {
+    handleBackgroundAutoFill(e.target.value);
+    saveAndRecalc();
+  });
 
   // Cambio lingua IT / EN
   const langSelect = document.getElementById('select-lang');
@@ -1381,7 +1713,6 @@ async function exportSmartPdf() {
     : '';
   const lvl = charData.charLevel || 1;
 
-  // Incorpora tutto l'oggetto charData (inclusi ritratto e competenze) nei metadati del PDF
   const payload = JSON.stringify({
     format: 'dnd55e-smart-pdf-v1',
     exportedAt: new Date().toISOString(),
@@ -1449,7 +1780,6 @@ async function exportSmartPdf() {
     y -= 2;
   };
 
-  // Intestazione Scheda
   page.drawRectangle({ x: MARGIN, y: y - 42, width: CONTENT_W, height: 48, color: crimson });
   page.drawText(sanitizeWinAnsi(charName.toUpperCase()), {
     x: MARGIN + 12,
@@ -1468,7 +1798,6 @@ async function exportSmartPdf() {
   });
   y -= 56;
 
-  // Caratteristiche e Parametri Vitali
   drawSectionTitle(isEn ? 'Abilities & Combat Vitals' : 'Caratteristiche & Parametri Vitali');
   const stats = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
   const statNames = isEn ? ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'] : ['FOR', 'DES', 'COS', 'INT', 'SAG', 'CAR'];
@@ -1509,7 +1838,7 @@ async function exportSmartPdf() {
   drawBlockText(isEn ? 'Proficient Skills' : 'Abilita con Competenza', activeSkills.join(', ') || '—');
 
   drawSectionTitle(isEn ? 'Attacks & Spellcasting' : 'Attacchi & Incantesimi');
-  [1, 2, 3].forEach(n => {
+  [1, 2, 3, 4].forEach(n => {
     const aName = charData[`atk_name_${n}`];
     if (aName) {
       drawBlockText(aName, `${charData[`atk_bonus_${n}`] || ''}  |  ${charData[`atk_dmg_${n}`] || ''}`);
@@ -1785,6 +2114,7 @@ async function configureOrSyncFirebase() {
       const dataRules = await rulesRes.json();
       if (dataRules) {
         rulesDatabase = dataRules;
+        localStorage.setItem(RULES_CACHE_KEY, JSON.stringify(dataRules));
         populateDatalistsFromFirebase();
         recalculateAll();
       }
@@ -1802,22 +2132,6 @@ async function configureOrSyncFirebase() {
     alert(lang === 'en'
       ? 'Cannot connect to Firebase. Check the URL and Database Rules.'
       : 'Impossibile connettersi a Firebase. Controlla l’URL e le regole del Database.');
-  }
-}
-
-function populateDatalistsFromFirebase() {
-  if (!rulesDatabase) return;
-  const lang = getLang();
-  const spList = document.getElementById('list-species');
-  const bgList = document.getElementById('list-backgrounds');
-
-  if (spList && rulesDatabase.species) {
-    spList.innerHTML = Object.values(rulesDatabase.species)
-      .map(s => `<option value="${typeof s.name === 'object' ? (s.name[lang] || s.name.it) : s.name}">`).join('');
-  }
-  if (bgList && rulesDatabase.backgrounds) {
-    bgList.innerHTML = Object.values(rulesDatabase.backgrounds)
-      .map(b => `<option value="${typeof b.name === 'object' ? (b.name[lang] || b.name.it) : b.name}">`).join('');
   }
 }
 
