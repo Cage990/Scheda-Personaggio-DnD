@@ -1,18 +1,20 @@
 // =========================================================================
-// MOTORE SCHEDA PERSONAGGIO D&D 5.5E (REGOLE 2024) - BILINGUE IT / EN
+// MOTORE SCHEDA PERSONAGGIO D&D 5.5E (REGOLE 2024) - MULTI-PG & PDF-LIB
 // =========================================================================
 
-const STORAGE_KEY = 'dnd55e_character_sheet_v1';
+const LEGACY_STORAGE_KEY = 'dnd55e_character_sheet_v1';
+const ARCHIVE_STORAGE_KEY = 'dnd55e_characters_archive_v1';
 
 // DIZIONARIO INTERFACCIA IT / EN
 const I18N = {
   it: {
     appTitle: 'Scheda D&D 5.5e',
     localSaveActive: 'Salvataggio locale attivo',
+    btnNewChar: '+ Nuovo',
+    btnImportPdf: '⬆️ PDF',
     tabCombat: '1. Combattimento',
     tabBio: '2. Storia & Bio',
     tabAll: 'Tutte',
-    btnImport: '⬆️ Importa',
     editionTag: 'EDIZIONE 2024 • 5.5E',
     lblCharName: 'NOME PERSONAGGIO',
     phCharName: 'Nome del Personaggio',
@@ -110,10 +112,11 @@ const I18N = {
   en: {
     appTitle: 'D&D 5.5e Sheet',
     localSaveActive: 'Local autosave active',
+    btnNewChar: '+ New',
+    btnImportPdf: '⬆️ PDF',
     tabCombat: '1. Combat',
     tabBio: '2. Story & Bio',
     tabAll: 'All Pages',
-    btnImport: '⬆️ Import',
     editionTag: '2024 EDITION • 5.5E',
     lblCharName: 'CHARACTER NAME',
     phCharName: 'Character Name',
@@ -334,15 +337,49 @@ const BASE_CLASSES_55E = {
   }
 };
 
-let charData = {
-  lang: 'it',
-  proficiencies: {},
-  spentPips: {},
-  p3Override: 'auto',
-  portraitBase64: '',
-  firebaseUrl: ''
+function createEmptyCharData(lang = 'it', firebaseUrl = '') {
+  return {
+    id: 'char_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    lang,
+    firebaseUrl,
+    charName: '',
+    charClass: '',
+    charLevel: 1,
+    charSubclass: '',
+    background: '',
+    species: '',
+    alignment: '',
+    playerName: '',
+    xp: 0,
+    score_str: 10,
+    score_dex: 10,
+    score_con: 10,
+    score_int: 10,
+    score_wis: 10,
+    score_cha: 10,
+    inspiration: false,
+    ac: 10,
+    initiative: '+0',
+    speed: '9 m',
+    hpMax: 10,
+    hpCurrent: 10,
+    hpTemp: 0,
+    hitDiceTotal: '1d8',
+    hitDiceCurrent: '1',
+    coin_cp: 0, coin_sp: 0, coin_ep: 0, coin_gp: 0, coin_pp: 0,
+    proficiencies: {},
+    spentPips: {},
+    p3Override: 'auto',
+    portraitBase64: ''
+  };
+}
+
+let archiveState = {
+  activeId: null,
+  characters: {}
 };
 
+let charData = createEmptyCharData();
 let rulesDatabase = null;
 
 function getLang() {
@@ -358,7 +395,118 @@ function t(key) {
 // INIZIALIZZAZIONE
 // =========================================================================
 document.addEventListener('DOMContentLoaded', () => {
-  loadFromLocalStorage();
+  loadArchiveFromStorage();
+  const langSel = document.getElementById('select-lang');
+  if (langSel) langSel.value = getLang();
+
+  buildSpellsGrid();
+  populateClassDropdown(charData.charClass || '');
+  populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
+  populateFormFromData();
+  refreshCharacterSelector();
+  applyLanguage();
+  bindEvents();
+  recalculateAll();
+  registerServiceWorker();
+});
+
+// =========================================================================
+// GESTIONE ARCHIVIO MULTI-PERSONAGGIO
+// =========================================================================
+function loadArchiveFromStorage() {
+  try {
+    const rawArchive = localStorage.getItem(ARCHIVE_STORAGE_KEY);
+    if (rawArchive) {
+      const parsed = JSON.parse(rawArchive);
+      if (parsed && parsed.characters && Object.keys(parsed.characters).length > 0) {
+        archiveState = parsed;
+        const activeId = archiveState.activeId && archiveState.characters[archiveState.activeId]
+          ? archiveState.activeId
+          : Object.keys(archiveState.characters)[0];
+        archiveState.activeId = activeId;
+        charData = {
+          ...createEmptyCharData(),
+          ...archiveState.characters[activeId],
+          proficiencies: archiveState.characters[activeId].proficiencies || {},
+          spentPips: archiveState.characters[activeId].spentPips || {}
+        };
+        return;
+      }
+    }
+
+    // Migrazione automatica dalla versione singolo personaggio
+    const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (legacyRaw) {
+      const legacyParsed = JSON.parse(legacyRaw);
+      const migrated = {
+        ...createEmptyCharData(),
+        ...legacyParsed,
+        proficiencies: legacyParsed.proficiencies || {},
+        spentPips: legacyParsed.spentPips || {}
+      };
+      archiveState.activeId = migrated.id;
+      archiveState.characters[migrated.id] = migrated;
+      charData = migrated;
+      saveArchiveToStorage();
+      return;
+    }
+
+    // Primo avvio assoluto
+    charData = createEmptyCharData();
+    archiveState.activeId = charData.id;
+    archiveState.characters[charData.id] = charData;
+    saveArchiveToStorage();
+  } catch (err) {
+    console.warn('Errore caricamento archivio personaggi:', err);
+  }
+}
+
+function saveArchiveToStorage() {
+  try {
+    if (!charData.id) {
+      charData.id = 'char_' + Date.now();
+    }
+    archiveState.activeId = charData.id;
+    archiveState.characters[charData.id] = { ...charData };
+    localStorage.setItem(ARCHIVE_STORAGE_KEY, JSON.stringify(archiveState));
+  } catch (err) {
+    console.warn('Errore salvataggio archivio personaggi:', err);
+  }
+}
+
+function refreshCharacterSelector() {
+  const selector = document.getElementById('select-character');
+  if (!selector) return;
+  const lang = getLang();
+  selector.innerHTML = '';
+
+  Object.values(archiveState.characters).forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    const name = (c.charName && c.charName.trim()) ? c.charName.trim() : (lang === 'en' ? 'Unnamed Hero' : 'Personaggio Senza Nome');
+    const clsObj = BASE_CLASSES_55E[c.charClass];
+    const clsLabel = clsObj ? ` • ${clsObj.label[lang]}` : '';
+    const lvl = c.charLevel || 1;
+    opt.textContent = `${name} (Lv.${lvl}${clsLabel})`;
+    if (c.id === charData.id) opt.selected = true;
+    selector.appendChild(opt);
+  });
+}
+
+function switchCharacter(targetId) {
+  if (!targetId || !archiveState.characters[targetId]) return;
+  saveArchiveToStorage();
+
+  const target = archiveState.characters[targetId];
+  charData = {
+    ...createEmptyCharData(target.lang || getLang(), target.firebaseUrl || charData.firebaseUrl),
+    ...target,
+    proficiencies: target.proficiencies || {},
+    spentPips: target.spentPips || {}
+  };
+  archiveState.activeId = charData.id;
+  localStorage.setItem(ARCHIVE_STORAGE_KEY, JSON.stringify(archiveState));
+
   const langSel = document.getElementById('select-lang');
   if (langSel) langSel.value = getLang();
 
@@ -367,10 +515,65 @@ document.addEventListener('DOMContentLoaded', () => {
   populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
   populateFormFromData();
   applyLanguage();
-  bindEvents();
   recalculateAll();
-  registerServiceWorker();
-});
+  refreshCharacterSelector();
+}
+
+function createNewCharacter() {
+  saveArchiveToStorage();
+  const newChar = createEmptyCharData(getLang(), charData.firebaseUrl || '');
+  charData = newChar;
+  archiveState.activeId = newChar.id;
+  archiveState.characters[newChar.id] = newChar;
+  saveArchiveToStorage();
+
+  buildSpellsGrid();
+  populateClassDropdown('');
+  populateSubclassDropdown('', '');
+  populateFormFromData();
+  applyLanguage();
+  recalculateAll();
+  refreshCharacterSelector();
+}
+
+function deleteCurrentCharacter() {
+  const ids = Object.keys(archiveState.characters);
+  const lang = getLang();
+  const name = charData.charName || (lang === 'en' ? 'this character' : 'questo personaggio');
+
+  const msg = lang === 'en'
+    ? `Delete "${name}" permanently?`
+    : `Vuoi eliminare definitivamente "${name}"?`;
+  if (!confirm(msg)) return;
+
+  delete archiveState.characters[charData.id];
+
+  const remainingIds = Object.keys(archiveState.characters);
+  if (remainingIds.length > 0) {
+    const nextId = remainingIds[0];
+    const nextChar = archiveState.characters[nextId];
+    charData = {
+      ...createEmptyCharData(nextChar.lang || lang, nextChar.firebaseUrl || ''),
+      ...nextChar,
+      proficiencies: nextChar.proficiencies || {},
+      spentPips: nextChar.spentPips || {}
+    };
+    archiveState.activeId = nextId;
+  } else {
+    charData = createEmptyCharData(lang, charData.firebaseUrl || '');
+    archiveState.activeId = charData.id;
+    archiveState.characters[charData.id] = charData;
+  }
+
+  localStorage.setItem(ARCHIVE_STORAGE_KEY, JSON.stringify(archiveState));
+  buildSpellsGrid();
+  populateClassDropdown(charData.charClass || '');
+  populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
+  populateFormFromData();
+  applyLanguage();
+  recalculateAll();
+  refreshCharacterSelector();
+}
 
 // =========================================================================
 // APPLICAZIONE LINGUA (IT / EN)
@@ -397,6 +600,7 @@ function applyLanguage() {
   populateClassDropdown(charData.charClass || '');
   populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
   populateDatalistsFromFirebase();
+  refreshCharacterSelector();
 }
 
 function populateClassDropdown(selectedClass = '') {
@@ -500,6 +704,16 @@ function buildSpellsGrid() {
     });
 
     grid.appendChild(colEl);
+  });
+
+  // Collega subito gli eventi input/change anche sui campi appena rigenerati
+  grid.querySelectorAll('[data-field]').forEach(el => {
+    const eventType = el.type === 'checkbox' ? 'change' : 'input';
+    el.addEventListener(eventType, (e) => {
+      const field = e.target.dataset.field;
+      charData[field] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+      saveToLocalStorage();
+    });
   });
 }
 
@@ -770,6 +984,13 @@ function bindEvents() {
     });
   });
 
+  // Multi-Personaggio
+  document.getElementById('select-character')?.addEventListener('change', (e) => {
+    switchCharacter(e.target.value);
+  });
+  document.getElementById('btn-new-char')?.addEventListener('click', createNewCharacter);
+  document.getElementById('btn-delete-char')?.addEventListener('click', deleteCurrentCharacter);
+
   // Cambio lingua IT / EN
   const langSelect = document.getElementById('select-lang');
   if (langSelect) {
@@ -843,6 +1064,10 @@ function bindEvents() {
         document.querySelectorAll('[data-field="charName"]').forEach(inp => {
           if (inp !== e.target) inp.value = val;
         });
+        refreshCharacterSelector();
+      }
+      if (field === 'charLevel') {
+        refreshCharacterSelector();
       }
       saveAndRecalc();
     });
@@ -864,8 +1089,8 @@ function bindEvents() {
   }
 
   document.getElementById('btn-print')?.addEventListener('click', () => window.print());
-  document.getElementById('btn-export-json')?.addEventListener('click', exportCharacterJson);
-  document.getElementById('input-import-json')?.addEventListener('change', importCharacterJson);
+  document.getElementById('btn-export-pdf')?.addEventListener('click', exportSmartPdf);
+  document.getElementById('input-import-pdf')?.addEventListener('change', importSmartPdf);
   document.getElementById('btn-firebase-sync')?.addEventListener('click', configureOrSyncFirebase);
 }
 
@@ -912,6 +1137,7 @@ function applyClassDefaults(classKey, subKey = '') {
     if (spellClassEl) { spellClassEl.value = label; charData.spellcastingClass = label; }
     if (spellAbilEl) { spellAbilEl.value = effectiveSpellAbility; charData.spellAbility = effectiveSpellAbility; }
   }
+  refreshCharacterSelector();
 }
 
 function updateProgressionByLevel() {
@@ -1047,41 +1273,22 @@ function saveAndRecalc() {
   saveToLocalStorage();
 }
 
-// =========================================================================
-// PERSISTENZA LOCALE, EXPORT/IMPORT JSON E FIREBASE
-// =========================================================================
 function saveToLocalStorage() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(charData));
-    const status = document.getElementById('sync-status');
-    if (status && !charData.firebaseUrl) {
-      const prefix = getLang() === 'en' ? 'Saved locally • ' : 'Salvato in locale • ';
-      status.textContent = prefix + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    }
-  } catch (err) {
-    console.warn('Errore salvataggio locale:', err);
-  }
-}
-
-function loadFromLocalStorage() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
-    const parsed = JSON.parse(raw);
-    charData = { ...charData, ...parsed, proficiencies: parsed.proficiencies || {}, spentPips: parsed.spentPips || {} };
-  } catch (err) {
-    console.warn('Errore caricamento locale:', err);
+  saveArchiveToStorage();
+  const status = document.getElementById('sync-status');
+  if (status && !charData.firebaseUrl) {
+    const prefix = getLang() === 'en' ? 'Saved locally • ' : 'Salvato in locale • ';
+    status.textContent = prefix + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   }
 }
 
 function populateFormFromData() {
   document.querySelectorAll('[data-field]').forEach(el => {
     const field = el.dataset.field;
-    if (charData[field] === undefined) return;
     if (el.type === 'checkbox') {
       el.checked = Boolean(charData[field]);
     } else {
-      el.value = charData[field];
+      el.value = charData[field] !== undefined ? charData[field] : '';
     }
   });
 
@@ -1105,40 +1312,342 @@ function renderPortrait() {
   }
 }
 
-function exportCharacterJson() {
-  const name = (charData.charName || 'personaggio_dnd55e').toLowerCase().replace(/[^a-z0-9]+/g, '_');
-  const blob = new Blob([JSON.stringify(charData, null, 2)], { type: 'application/json' });
+// =========================================================================
+// ESPORTAZIONE E IMPORTAZIONE PDF SMART CON PDF-LIB
+// =========================================================================
+function sanitizeWinAnsi(text) {
+  return String(text || '')
+    .replace(/[—–]/g, '-')
+    .replace(/[’‘]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/•/g, '*')
+    .replace(/[^\x09\x0A\x0D\x20-\xFF]/g, '');
+}
+
+function wrapTextLines(text, font, fontSize, maxWidth) {
+  const clean = sanitizeWinAnsi(text);
+  const paragraphs = clean.split(/\r?\n/);
+  const lines = [];
+
+  paragraphs.forEach(para => {
+    if (!para.trim()) {
+      lines.push('');
+      return;
+    }
+    const words = para.split(/\s+/);
+    let current = '';
+    words.forEach(word => {
+      const test = current ? `${current} ${word}` : word;
+      if (font.widthOfTextAtSize(test, fontSize) <= maxWidth) {
+        current = test;
+      } else {
+        if (current) lines.push(current);
+        current = word;
+      }
+    });
+    if (current) lines.push(current);
+  });
+
+  return lines;
+}
+
+async function exportSmartPdf() {
+  if (typeof PDFLib === 'undefined') {
+    alert(getLang() === 'en' ? 'pdf-lib library not loaded yet.' : 'Libreria pdf-lib non ancora caricata.');
+    return;
+  }
+
+  saveArchiveToStorage();
+  const { PDFDocument, StandardFonts, rgb } = PDFLib;
+  const pdfDoc = await PDFDocument.create();
+  const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
+  const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+
+  const lang = getLang();
+  const isEn = lang === 'en';
+  const charName = (charData.charName && charData.charName.trim()) ? charData.charName.trim() : (isEn ? 'Unnamed Hero' : 'Personaggio D&D 5.5e');
+  const clsObj = BASE_CLASSES_55E[charData.charClass];
+  const clsName = clsObj ? clsObj.label[lang] : (charData.charClass || '—');
+  const subName = (clsObj && clsObj.subclasses && clsObj.subclasses[charData.charSubclass])
+    ? clsObj.subclasses[charData.charSubclass].label[lang]
+    : '';
+  const lvl = charData.charLevel || 1;
+
+  // Incorpora tutto l'oggetto charData (inclusi ritratto e competenze) nei metadati del PDF
+  const payload = JSON.stringify({
+    format: 'dnd55e-smart-pdf-v1',
+    exportedAt: new Date().toISOString(),
+    charData
+  });
+  const encodedPayload = btoa(unescape(encodeURIComponent(payload)));
+
+  pdfDoc.setTitle(sanitizeWinAnsi(`${charName} - D&D 5.5e`));
+  pdfDoc.setAuthor(sanitizeWinAnsi(charData.playerName || 'D&D 5.5e Sheet App'));
+  pdfDoc.setSubject('DND55E_SMART_SHEET');
+  pdfDoc.setKeywords([encodedPayload]);
+
+  // Impaginazione A4 pulita
+  const PAGE_W = 595.28;
+  const PAGE_H = 841.89;
+  const MARGIN = 38;
+  const CONTENT_W = PAGE_W - MARGIN * 2;
+  const crimson = rgb(0.48, 0.11, 0.11);
+  const darkInk = rgb(0.11, 0.10, 0.09);
+  const mutedInk = rgb(0.35, 0.33, 0.31);
+  const tintBg = rgb(0.95, 0.93, 0.90);
+
+  let page = pdfDoc.addPage([PAGE_W, PAGE_H]);
+  let y = PAGE_H - MARGIN;
+
+  const ensureSpace = (needed) => {
+    if (y - needed < MARGIN) {
+      page = pdfDoc.addPage([PAGE_W, PAGE_H]);
+      y = PAGE_H - MARGIN;
+    }
+  };
+
+  const drawSectionTitle = (title) => {
+    ensureSpace(26);
+    y -= 6;
+    page.drawRectangle({ x: MARGIN, y: y - 4, width: CONTENT_W, height: 18, color: tintBg });
+    page.drawText(sanitizeWinAnsi(title.toUpperCase()), {
+      x: MARGIN + 6,
+      y: y + 1,
+      size: 9.5,
+      font: fontBold,
+      color: crimson
+    });
+    y -= 18;
+  };
+
+  const drawBlockText = (label, value) => {
+    if (value === undefined || value === null || String(value).trim() === '') return;
+    const labelClean = sanitizeWinAnsi(`${label}: `);
+    const labelW = fontBold.widthOfTextAtSize(labelClean, 9.5);
+    const lines = wrapTextLines(String(value), fontRegular, 9.5, CONTENT_W - labelW - 4);
+    ensureSpace(lines.length * 13 + 6);
+
+    page.drawText(labelClean, { x: MARGIN, y, size: 9.5, font: fontBold, color: darkInk });
+    lines.forEach((line, idx) => {
+      if (idx > 0) ensureSpace(13);
+      page.drawText(line, {
+        x: idx === 0 ? MARGIN + labelW : MARGIN + 10,
+        y,
+        size: 9.5,
+        font: fontRegular,
+        color: darkInk
+      });
+      y -= 13;
+    });
+    y -= 2;
+  };
+
+  // Intestazione Scheda
+  page.drawRectangle({ x: MARGIN, y: y - 42, width: CONTENT_W, height: 48, color: crimson });
+  page.drawText(sanitizeWinAnsi(charName.toUpperCase()), {
+    x: MARGIN + 12,
+    y: y - 16,
+    size: 16,
+    font: fontBold,
+    color: rgb(1, 1, 1)
+  });
+  const subtitle = `${clsName}${subName ? ' (' + subName + ')' : ''} • Liv. ${lvl} • ${charData.species || ''} • ${charData.background || ''}`;
+  page.drawText(sanitizeWinAnsi(subtitle), {
+    x: MARGIN + 12,
+    y: y - 33,
+    size: 9.5,
+    font: fontRegular,
+    color: rgb(0.96, 0.92, 0.92)
+  });
+  y -= 56;
+
+  // Caratteristiche e Parametri Vitali
+  drawSectionTitle(isEn ? 'Abilities & Combat Vitals' : 'Caratteristiche & Parametri Vitali');
+  const stats = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+  const statNames = isEn ? ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'] : ['FOR', 'DES', 'COS', 'INT', 'SAG', 'CAR'];
+  const colW = CONTENT_W / 6;
+
+  ensureSpace(42);
+  stats.forEach((st, i) => {
+    const score = charData[`score_${st}`] || 10;
+    const mod = formatBonus(getMod(score));
+    const bx = MARGIN + i * colW;
+    page.drawRectangle({ x: bx + 2, y: y - 32, width: colW - 4, height: 36, color: tintBg });
+    page.drawText(statNames[i], { x: bx + 26, y: y - 7, size: 8, font: fontBold, color: mutedInk });
+    page.drawText(`${mod} (${score})`, { x: bx + 16, y: y - 23, size: 10.5, font: fontBold, color: darkInk });
+  });
+  y -= 44;
+
+  const profBonus = formatBonus(getProficiencyBonus(lvl));
+  const vitalsLine = isEn
+    ? `AC: ${charData.ac || 10}   |   Initiative: ${document.getElementById('input-initiative')?.value || '+0'}   |   Speed: ${charData.speed || '9 m'}   |   HP: ${charData.hpCurrent || 10}/${charData.hpMax || 10}   |   Hit Dice: ${charData.hitDiceTotal || '1d8'}   |   Prof. Bonus: ${profBonus}`
+    : `CA: ${charData.ac || 10}   |   Iniziativa: ${document.getElementById('input-initiative')?.value || '+0'}   |   Velocita: ${charData.speed || '9 m'}   |   PF: ${charData.hpCurrent || 10}/${charData.hpMax || 10}   |   Dadi Vita: ${charData.hitDiceTotal || '1d8'}   |   Bonus Comp.: ${profBonus}`;
+  drawBlockText(isEn ? 'Combat' : 'Combattimento', vitalsLine);
+
+  // Tiri Salvezza e Abilità con competenza
+  const activeSaves = stats
+    .filter(s => (charData.proficiencies[`prof_save_${s}`] || 0) > 0)
+    .map((s, idx) => `${s.toUpperCase()} (${document.getElementById(`val-save-${s}`)?.textContent || '+0'})`);
+  drawBlockText(isEn ? 'Proficient Saving Throws' : 'Tiri Salvezza con Competenza', activeSaves.join(', ') || '—');
+
+  const activeSkills = [];
+  document.querySelectorAll('#skills-list li').forEach(li => {
+    const sk = li.dataset.skill;
+    const state = charData.proficiencies[`skill_${sk}`] || 0;
+    if (state > 0) {
+      const label = li.querySelector('.prof-name')?.textContent?.trim() || sk;
+      const val = document.getElementById(`val-skill-${sk}`)?.textContent || '+0';
+      activeSkills.push(`${label} ${val}${state === 2 ? ' [M]' : ''}`);
+    }
+  });
+  drawBlockText(isEn ? 'Proficient Skills' : 'Abilita con Competenza', activeSkills.join(', ') || '—');
+
+  // Attacchi
+  drawSectionTitle(isEn ? 'Attacks & Spellcasting' : 'Attacchi & Incantesimi');
+  [1, 2, 3].forEach(n => {
+    const aName = charData[`atk_name_${n}`];
+    if (aName) {
+      drawBlockText(aName, `${charData[`atk_bonus_${n}`] || ''}  |  ${charData[`atk_dmg_${n}`] || ''}`);
+    }
+  });
+  drawBlockText(isEn ? 'Combat Notes' : 'Note Attacchi', charData.attacksNotes);
+
+  // Equipaggiamento e Monete
+  drawSectionTitle(isEn ? 'Equipment & Coins' : 'Equipaggiamento & Monete');
+  const coins = `MR:${charData.coin_cp || 0}  MA:${charData.coin_sp || 0}  ME:${charData.coin_ep || 0}  MO:${charData.coin_gp || 0}  MP:${charData.coin_pp || 0}`;
+  drawBlockText(isEn ? 'Coins' : 'Monete', coins);
+  drawBlockText(isEn ? 'Gear' : 'Equipaggiamento', charData.equipment);
+  drawBlockText(isEn ? 'Other Proficiencies & Languages' : 'Altre Competenze & Linguaggi', charData.otherProficiencies);
+
+  // Privilegi e Tratti
+  drawSectionTitle(isEn ? 'Features, Traits & Personality' : 'Privilegi, Tratti & Personalita');
+  drawBlockText(isEn ? 'Features & Traits' : 'Privilegi & Tratti', charData.featuresTraits);
+  drawBlockText(isEn ? 'Additional Features' : 'Privilegi Aggiuntivi', charData.extraFeatures);
+  drawBlockText(isEn ? 'Class Notes' : 'Note di Classe', charData.classResourceNotes);
+  drawBlockText(isEn ? 'Tactical Notes' : 'Note Tattiche', charData.classExtraNotes);
+
+  // Storia e Bio
+  if (charData.appearance || charData.backstory || charData.allies || charData.treasure) {
+    drawSectionTitle(isEn ? 'Appearance, Backstory & Treasure' : 'Aspetto, Storia & Tesoro');
+    drawBlockText(isEn ? 'Appearance' : 'Aspetto', charData.appearance);
+    drawBlockText(isEn ? 'Backstory' : 'Storia', charData.backstory);
+    drawBlockText(isEn ? 'Allies' : 'Alleati', charData.allies);
+    drawBlockText(isEn ? 'Treasure' : 'Tesoro', charData.treasure);
+  }
+
+  // Incantesimi compilati
+  const spellsByLvl = [];
+  for (let l = 0; l <= 9; l++) {
+    const names = [];
+    for (let r = 1; r <= 13; r++) {
+      const sp = charData[`spell_name_${l}_${r}`];
+      if (sp && sp.trim()) {
+        const prep = charData[`spell_prep_${l}_${r}`] ? '[*] ' : '';
+        names.push(`${prep}${sp.trim()}`);
+      }
+    }
+    if (names.length > 0) {
+      spellsByLvl.push({ lvl: l, list: names.join(', ') });
+    }
+  }
+  if (spellsByLvl.length > 0) {
+    drawSectionTitle(isEn ? 'Spellbook' : 'Grimorio Incantesimi');
+    spellsByLvl.forEach(item => {
+      drawBlockText(item.lvl === 0 ? (isEn ? 'Cantrips' : 'Trucchetti') : `${isEn ? 'Level' : 'Livello'} ${item.lvl}`, item.list);
+    });
+  }
+
+  // Footer informativo
+  ensureSpace(20);
+  page.drawText(sanitizeWinAnsi('Smart PDF • D&D 5.5e Character Sheet (ricaricabile nella web app)'), {
+    x: MARGIN,
+    y: MARGIN - 15,
+    size: 7.5,
+    font: fontRegular,
+    color: mutedInk
+  });
+
+  const pdfBytes = await pdfDoc.save();
+  const blob = new Blob([pdfBytes], { type: 'application/pdf' });
   const url = URL.createObjectURL(blob);
+  const safeFile = charName.toLowerCase().replace(/[^a-z0-9]+/g, '_');
   const a = document.createElement('a');
   a.href = url;
-  a.download = `${name}.json`;
+  a.download = `${safeFile}_dnd55e.pdf`;
   a.click();
   URL.revokeObjectURL(url);
 }
 
-function importCharacterJson(e) {
+async function importSmartPdf(e) {
   const file = e.target.files[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    try {
-      const imported = JSON.parse(ev.target.result);
-      charData = { ...charData, ...imported, proficiencies: imported.proficiencies || {}, spentPips: imported.spentPips || {} };
-      const langSel = document.getElementById('select-lang');
-      if (langSel) langSel.value = getLang();
-      populateClassDropdown(charData.charClass || '');
-      populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
-      populateFormFromData();
-      applyLanguage();
-      saveAndRecalc();
-      alert(getLang() === 'en' ? 'Character imported successfully!' : 'Scheda personaggio importata con successo!');
-    } catch (err) {
-      alert(getLang() === 'en' ? 'Invalid JSON file.' : 'File JSON non valido.');
+
+  const lang = getLang();
+  try {
+    if (typeof PDFLib === 'undefined') {
+      throw new Error('pdf-lib not loaded');
     }
-  };
-  reader.readAsText(file);
+
+    const arrayBuffer = await file.arrayBuffer();
+    const { PDFDocument } = PDFLib;
+    const pdfDoc = await PDFDocument.load(arrayBuffer);
+    const rawKeywords = pdfDoc.getKeywords();
+
+    if (!rawKeywords) {
+      alert(lang === 'en'
+        ? 'This PDF does not contain saved character data from this app.'
+        : 'Questo PDF non contiene dati salvati da questa web app.');
+      return;
+    }
+
+    const decodedJson = decodeURIComponent(escape(atob(rawKeywords.trim())));
+    const parsed = JSON.parse(decodedJson);
+
+    if (!parsed || !parsed.charData) {
+      throw new Error('Invalid payload');
+    }
+
+    const imported = parsed.charData;
+    const newId = 'char_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    charData = {
+      ...createEmptyCharData(imported.lang || lang, charData.firebaseUrl || imported.firebaseUrl || ''),
+      ...imported,
+      id: newId,
+      proficiencies: imported.proficiencies || {},
+      spentPips: imported.spentPips || {}
+    };
+
+    archiveState.activeId = charData.id;
+    archiveState.characters[charData.id] = { ...charData };
+    saveArchiveToStorage();
+
+    const langSel = document.getElementById('select-lang');
+    if (langSel) langSel.value = getLang();
+
+    buildSpellsGrid();
+    populateClassDropdown(charData.charClass || '');
+    populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
+    populateFormFromData();
+    applyLanguage();
+    recalculateAll();
+    refreshCharacterSelector();
+
+    alert(lang === 'en'
+      ? `Character "${charData.charName || 'Hero'}" loaded from PDF!`
+      : `Personaggio "${charData.charName || 'Eroe'}" ricaricato dal PDF con successo!`);
+  } catch (err) {
+    console.error('Errore importazione PDF:', err);
+    alert(lang === 'en'
+      ? 'Could not read character data from this PDF.'
+      : 'Impossibile leggere i dati dal PDF. Assicurati di selezionare un PDF esportato da questa app.');
+  } finally {
+    e.target.value = '';
+  }
 }
 
+// =========================================================================
+// FIREBASE MANUALE REGOLE
+// =========================================================================
 async function configureOrSyncFirebase() {
   const currentUrl = charData.firebaseUrl || '';
   const msg = getLang() === 'en'
