@@ -1,10 +1,11 @@
-const CACHE_NAME = 'dnd-55e-sheet-v5';
+const CACHE_NAME = 'dnd-55e-sheet-v6';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=5',
-  './app.js?v=5',
-  './manifest.json'
+  './style.css?v=6',
+  './app.js?v=6',
+  './manifest.json',
+  'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js'
 ];
 
 self.addEventListener('install', (event) => {
