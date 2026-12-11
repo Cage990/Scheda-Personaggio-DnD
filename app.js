@@ -1,9 +1,10 @@
 // =========================================================================
-// MOTORE SCHEDA PERSONAGGIO D&D 5.5E (REGOLE 2024) - MULTI-PG & PDF-LIB
+// MOTORE SCHEDA PERSONAGGIO D&D 5.5E (REGOLE 2024) - MULTI-PG, PDF & CLOUD
 // =========================================================================
 
 const LEGACY_STORAGE_KEY = 'dnd55e_character_sheet_v1';
 const ARCHIVE_STORAGE_KEY = 'dnd55e_characters_archive_v1';
+const DEFAULT_FIREBASE_URL = 'https://scheda-dnd-5-5e-default-rtdb.europe-west1.firebasedatabase.app';
 
 // DIZIONARIO INTERFACCIA IT / EN
 const I18N = {
@@ -337,11 +338,12 @@ const BASE_CLASSES_55E = {
   }
 };
 
-function createEmptyCharData(lang = 'it', firebaseUrl = '') {
+function createEmptyCharData(lang = 'it', firebaseUrl = DEFAULT_FIREBASE_URL) {
   return {
     id: 'char_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
     lang,
     firebaseUrl,
+    updatedAt: new Date().toISOString(),
     charName: '',
     charClass: '',
     charLevel: 1,
@@ -424,11 +426,13 @@ function loadArchiveFromStorage() {
           ? archiveState.activeId
           : Object.keys(archiveState.characters)[0];
         archiveState.activeId = activeId;
+        const loaded = archiveState.characters[activeId];
         charData = {
-          ...createEmptyCharData(),
-          ...archiveState.characters[activeId],
-          proficiencies: archiveState.characters[activeId].proficiencies || {},
-          spentPips: archiveState.characters[activeId].spentPips || {}
+          ...createEmptyCharData(loaded.lang || 'it', loaded.firebaseUrl || DEFAULT_FIREBASE_URL),
+          ...loaded,
+          firebaseUrl: loaded.firebaseUrl || DEFAULT_FIREBASE_URL,
+          proficiencies: loaded.proficiencies || {},
+          spentPips: loaded.spentPips || {}
         };
         return;
       }
@@ -439,8 +443,9 @@ function loadArchiveFromStorage() {
     if (legacyRaw) {
       const legacyParsed = JSON.parse(legacyRaw);
       const migrated = {
-        ...createEmptyCharData(),
+        ...createEmptyCharData(legacyParsed.lang || 'it', legacyParsed.firebaseUrl || DEFAULT_FIREBASE_URL),
         ...legacyParsed,
+        firebaseUrl: legacyParsed.firebaseUrl || DEFAULT_FIREBASE_URL,
         proficiencies: legacyParsed.proficiencies || {},
         spentPips: legacyParsed.spentPips || {}
       };
@@ -452,7 +457,7 @@ function loadArchiveFromStorage() {
     }
 
     // Primo avvio assoluto
-    charData = createEmptyCharData();
+    charData = createEmptyCharData('it', DEFAULT_FIREBASE_URL);
     archiveState.activeId = charData.id;
     archiveState.characters[charData.id] = charData;
     saveArchiveToStorage();
@@ -499,7 +504,7 @@ function switchCharacter(targetId) {
 
   const target = archiveState.characters[targetId];
   charData = {
-    ...createEmptyCharData(target.lang || getLang(), target.firebaseUrl || charData.firebaseUrl),
+    ...createEmptyCharData(target.lang || getLang(), target.firebaseUrl || charData.firebaseUrl || DEFAULT_FIREBASE_URL),
     ...target,
     proficiencies: target.proficiencies || {},
     spentPips: target.spentPips || {}
@@ -521,7 +526,7 @@ function switchCharacter(targetId) {
 
 function createNewCharacter() {
   saveArchiveToStorage();
-  const newChar = createEmptyCharData(getLang(), charData.firebaseUrl || '');
+  const newChar = createEmptyCharData(getLang(), charData.firebaseUrl || DEFAULT_FIREBASE_URL);
   charData = newChar;
   archiveState.activeId = newChar.id;
   archiveState.characters[newChar.id] = newChar;
@@ -534,10 +539,10 @@ function createNewCharacter() {
   applyLanguage();
   recalculateAll();
   refreshCharacterSelector();
+  scheduleCloudAutoSync();
 }
 
 function deleteCurrentCharacter() {
-  const ids = Object.keys(archiveState.characters);
   const lang = getLang();
   const name = charData.charName || (lang === 'en' ? 'this character' : 'questo personaggio');
 
@@ -546,21 +551,23 @@ function deleteCurrentCharacter() {
     : `Vuoi eliminare definitivamente "${name}"?`;
   if (!confirm(msg)) return;
 
-  delete archiveState.characters[charData.id];
+  const deletedId = charData.id;
+  delete archiveState.characters[deletedId];
+  deleteCharacterFromCloud(deletedId);
 
   const remainingIds = Object.keys(archiveState.characters);
   if (remainingIds.length > 0) {
     const nextId = remainingIds[0];
     const nextChar = archiveState.characters[nextId];
     charData = {
-      ...createEmptyCharData(nextChar.lang || lang, nextChar.firebaseUrl || ''),
+      ...createEmptyCharData(nextChar.lang || lang, nextChar.firebaseUrl || DEFAULT_FIREBASE_URL),
       ...nextChar,
       proficiencies: nextChar.proficiencies || {},
       spentPips: nextChar.spentPips || {}
     };
     archiveState.activeId = nextId;
   } else {
-    charData = createEmptyCharData(lang, charData.firebaseUrl || '');
+    charData = createEmptyCharData(lang, charData.firebaseUrl || DEFAULT_FIREBASE_URL);
     archiveState.activeId = charData.id;
     archiveState.characters[charData.id] = charData;
   }
@@ -706,7 +713,6 @@ function buildSpellsGrid() {
     grid.appendChild(colEl);
   });
 
-  // Collega subito gli eventi input/change anche sui campi appena rigenerati
   grid.querySelectorAll('[data-field]').forEach(el => {
     const eventType = el.type === 'checkbox' ? 'change' : 'input';
     el.addEventListener(eventType, (e) => {
@@ -1274,12 +1280,14 @@ function saveAndRecalc() {
 }
 
 function saveToLocalStorage() {
+  charData.updatedAt = new Date().toISOString();
   saveArchiveToStorage();
   const status = document.getElementById('sync-status');
-  if (status && !charData.firebaseUrl) {
+  if (status) {
     const prefix = getLang() === 'en' ? 'Saved locally • ' : 'Salvato in locale • ';
     status.textContent = prefix + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   }
+  scheduleCloudAutoSync();
 }
 
 function populateFormFromData() {
@@ -1386,7 +1394,6 @@ async function exportSmartPdf() {
   pdfDoc.setSubject('DND55E_SMART_SHEET');
   pdfDoc.setKeywords([encodedPayload]);
 
-  // Impaginazione A4 pulita
   const PAGE_W = 595.28;
   const PAGE_H = 841.89;
   const MARGIN = 38;
@@ -1484,10 +1491,9 @@ async function exportSmartPdf() {
     : `CA: ${charData.ac || 10}   |   Iniziativa: ${document.getElementById('input-initiative')?.value || '+0'}   |   Velocita: ${charData.speed || '9 m'}   |   PF: ${charData.hpCurrent || 10}/${charData.hpMax || 10}   |   Dadi Vita: ${charData.hitDiceTotal || '1d8'}   |   Bonus Comp.: ${profBonus}`;
   drawBlockText(isEn ? 'Combat' : 'Combattimento', vitalsLine);
 
-  // Tiri Salvezza e Abilità con competenza
   const activeSaves = stats
     .filter(s => (charData.proficiencies[`prof_save_${s}`] || 0) > 0)
-    .map((s, idx) => `${s.toUpperCase()} (${document.getElementById(`val-save-${s}`)?.textContent || '+0'})`);
+    .map(s => `${s.toUpperCase()} (${document.getElementById(`val-save-${s}`)?.textContent || '+0'})`);
   drawBlockText(isEn ? 'Proficient Saving Throws' : 'Tiri Salvezza con Competenza', activeSaves.join(', ') || '—');
 
   const activeSkills = [];
@@ -1502,7 +1508,6 @@ async function exportSmartPdf() {
   });
   drawBlockText(isEn ? 'Proficient Skills' : 'Abilita con Competenza', activeSkills.join(', ') || '—');
 
-  // Attacchi
   drawSectionTitle(isEn ? 'Attacks & Spellcasting' : 'Attacchi & Incantesimi');
   [1, 2, 3].forEach(n => {
     const aName = charData[`atk_name_${n}`];
@@ -1512,21 +1517,18 @@ async function exportSmartPdf() {
   });
   drawBlockText(isEn ? 'Combat Notes' : 'Note Attacchi', charData.attacksNotes);
 
-  // Equipaggiamento e Monete
   drawSectionTitle(isEn ? 'Equipment & Coins' : 'Equipaggiamento & Monete');
   const coins = `MR:${charData.coin_cp || 0}  MA:${charData.coin_sp || 0}  ME:${charData.coin_ep || 0}  MO:${charData.coin_gp || 0}  MP:${charData.coin_pp || 0}`;
   drawBlockText(isEn ? 'Coins' : 'Monete', coins);
   drawBlockText(isEn ? 'Gear' : 'Equipaggiamento', charData.equipment);
   drawBlockText(isEn ? 'Other Proficiencies & Languages' : 'Altre Competenze & Linguaggi', charData.otherProficiencies);
 
-  // Privilegi e Tratti
   drawSectionTitle(isEn ? 'Features, Traits & Personality' : 'Privilegi, Tratti & Personalita');
   drawBlockText(isEn ? 'Features & Traits' : 'Privilegi & Tratti', charData.featuresTraits);
   drawBlockText(isEn ? 'Additional Features' : 'Privilegi Aggiuntivi', charData.extraFeatures);
   drawBlockText(isEn ? 'Class Notes' : 'Note di Classe', charData.classResourceNotes);
   drawBlockText(isEn ? 'Tactical Notes' : 'Note Tattiche', charData.classExtraNotes);
 
-  // Storia e Bio
   if (charData.appearance || charData.backstory || charData.allies || charData.treasure) {
     drawSectionTitle(isEn ? 'Appearance, Backstory & Treasure' : 'Aspetto, Storia & Tesoro');
     drawBlockText(isEn ? 'Appearance' : 'Aspetto', charData.appearance);
@@ -1535,7 +1537,6 @@ async function exportSmartPdf() {
     drawBlockText(isEn ? 'Treasure' : 'Tesoro', charData.treasure);
   }
 
-  // Incantesimi compilati
   const spellsByLvl = [];
   for (let l = 0; l <= 9; l++) {
     const names = [];
@@ -1557,7 +1558,6 @@ async function exportSmartPdf() {
     });
   }
 
-  // Footer informativo
   ensureSpace(20);
   page.drawText(sanitizeWinAnsi('Smart PDF • D&D 5.5e Character Sheet (ricaricabile nella web app)'), {
     x: MARGIN,
@@ -1610,9 +1610,10 @@ async function importSmartPdf(e) {
     const imported = parsed.charData;
     const newId = 'char_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
     charData = {
-      ...createEmptyCharData(imported.lang || lang, charData.firebaseUrl || imported.firebaseUrl || ''),
+      ...createEmptyCharData(imported.lang || lang, charData.firebaseUrl || imported.firebaseUrl || DEFAULT_FIREBASE_URL),
       ...imported,
       id: newId,
+      updatedAt: new Date().toISOString(),
       proficiencies: imported.proficiencies || {},
       spentPips: imported.spentPips || {}
     };
@@ -1620,6 +1621,7 @@ async function importSmartPdf(e) {
     archiveState.activeId = charData.id;
     archiveState.characters[charData.id] = { ...charData };
     saveArchiveToStorage();
+    scheduleCloudAutoSync();
 
     const langSel = document.getElementById('select-lang');
     if (langSel) langSel.value = getLang();
@@ -1646,38 +1648,160 @@ async function importSmartPdf(e) {
 }
 
 // =========================================================================
-// FIREBASE MANUALE REGOLE
+// FIREBASE REALTIME DATABASE (SYNC MULTI-PERSONAGGIO + MANUALE REGOLE)
 // =========================================================================
-async function configureOrSyncFirebase() {
-  const currentUrl = charData.firebaseUrl || '';
-  const msg = getLang() === 'en'
-    ? 'Paste your Firebase Realtime Database URL (e.g. https://your-project-default-rtdb.europe-west1.firebasedatabase.app):'
-    : 'Incolla l’URL del tuo Firebase Realtime Database (es. https://tuo-progetto-default-rtdb.europe-west1.firebasedatabase.app):';
-  const url = prompt(msg, currentUrl);
-  if (!url) return;
+let cloudSyncTimer = null;
 
-  const cleanUrl = url.replace(/\/+$/, '');
-  charData.firebaseUrl = cleanUrl;
-  saveToLocalStorage();
+function scheduleCloudAutoSync() {
+  if (!charData.firebaseUrl) return;
+  clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = setTimeout(() => {
+    pushActiveCharacterToCloud(true);
+  }, 1500);
+}
+
+async function pushActiveCharacterToCloud(silent = false) {
+  const baseUrl = charData.firebaseUrl;
+  if (!baseUrl || !charData.id) return;
 
   const status = document.getElementById('sync-status');
-  if (status) status.textContent = getLang() === 'en' ? 'Connecting to Firebase...' : 'Connessione a Firebase...';
-
   try {
-    const res = await fetch(`${cleanUrl}/dnd_rules_55e.json`);
-    if (res.ok) {
-      rulesDatabase = await res.json();
-      populateDatalistsFromFirebase();
-      recalculateAll();
-      if (status) status.textContent = getLang() === 'en' ? 'Connected to Firebase (5.5e Manual active)' : 'Connesso a Firebase (Manuale 5.5e attivo)';
-      alert(getLang() === 'en' ? 'Connected to Firebase!' : 'Collegamento a Firebase riuscito!');
-    } else {
-      if (status) status.textContent = getLang() === 'en' ? 'Firebase saved (rules node empty)' : 'Firebase salvato (nodo regole non ancora popolato)';
-      alert(getLang() === 'en' ? 'URL saved! Now we can upload the manual JSON blocks.' : 'URL salvato! Ora possiamo caricare i file JSON del manuale su Firebase.');
+    const res = await fetch(`${baseUrl}/characters/${encodeURIComponent(charData.id)}.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...charData,
+        updatedAt: charData.updatedAt || new Date().toISOString()
+      })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    if (status) {
+      const prefix = getLang() === 'en' ? '☁️ Cloud synced • ' : '☁️ Cloud sincronizzato • ';
+      status.textContent = prefix + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
   } catch (err) {
-    if (status) status.textContent = getLang() === 'en' ? 'Firebase connection error' : 'Errore connessione Firebase';
-    alert(getLang() === 'en' ? 'Cannot reach database. Check URL and read rules.' : 'Impossibile raggiungere il database. Verifica URL e regole di lettura.');
+    console.warn('Errore autosync Cloud:', err);
+    if (!silent && status) {
+      status.textContent = getLang() === 'en' ? '⚠️ Cloud sync error' : '⚠️ Errore sync Cloud';
+    }
+  }
+}
+
+async function deleteCharacterFromCloud(charId) {
+  const baseUrl = charData.firebaseUrl;
+  if (!baseUrl || !charId) return;
+  try {
+    await fetch(`${baseUrl}/characters/${encodeURIComponent(charId)}.json`, {
+      method: 'DELETE'
+    });
+  } catch (err) {
+    console.warn('Errore eliminazione dal Cloud:', err);
+  }
+}
+
+async function configureOrSyncFirebase() {
+  const lang = getLang();
+  const currentUrl = charData.firebaseUrl || DEFAULT_FIREBASE_URL;
+  const promptMsg = lang === 'en'
+    ? 'Firebase Realtime Database URL (click OK to sync now):'
+    : 'URL del tuo Firebase Realtime Database (premi OK per sincronizzare ora):';
+
+  const url = prompt(promptMsg, currentUrl);
+  if (url === null) return;
+
+  const cleanUrl = url.trim().replace(/\/+$/, '');
+  if (!cleanUrl) {
+    charData.firebaseUrl = '';
+    saveToLocalStorage();
+    return;
+  }
+
+  charData.firebaseUrl = cleanUrl;
+  Object.values(archiveState.characters).forEach(c => { c.firebaseUrl = cleanUrl; });
+  saveArchiveToStorage();
+
+  const status = document.getElementById('sync-status');
+  if (status) status.textContent = lang === 'en' ? '☁️ Syncing with Firebase...' : '☁️ Sincronizzazione con Firebase...';
+
+  try {
+    const charsRes = await fetch(`${cleanUrl}/characters.json`);
+    if (!charsRes.ok) throw new Error(`HTTP ${charsRes.status}`);
+    const cloudChars = (await charsRes.json()) || {};
+
+    Object.entries(cloudChars).forEach(([id, remoteChar]) => {
+      if (!remoteChar || typeof remoteChar !== 'object') return;
+      const localChar = archiveState.characters[id];
+      if (!localChar) {
+        archiveState.characters[id] = {
+          ...createEmptyCharData(remoteChar.lang || lang, cleanUrl),
+          ...remoteChar,
+          id,
+          firebaseUrl: cleanUrl,
+          proficiencies: remoteChar.proficiencies || {},
+          spentPips: remoteChar.spentPips || {}
+        };
+      } else {
+        const remoteTime = new Date(remoteChar.updatedAt || 0).getTime();
+        const localTime = new Date(localChar.updatedAt || 0).getTime();
+        if (remoteTime > localTime) {
+          archiveState.characters[id] = {
+            ...createEmptyCharData(remoteChar.lang || lang, cleanUrl),
+            ...remoteChar,
+            id,
+            firebaseUrl: cleanUrl,
+            proficiencies: remoteChar.proficiencies || {},
+            spentPips: remoteChar.spentPips || {}
+          };
+        }
+      }
+    });
+
+    if (archiveState.characters[charData.id]) {
+      charData = {
+        ...createEmptyCharData(lang, cleanUrl),
+        ...archiveState.characters[charData.id],
+        firebaseUrl: cleanUrl
+      };
+    }
+
+    await fetch(`${cleanUrl}/characters.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(archiveState.characters)
+    });
+
+    saveArchiveToStorage();
+    buildSpellsGrid();
+    populateClassDropdown(charData.charClass || '');
+    populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
+    populateFormFromData();
+    applyLanguage();
+    recalculateAll();
+    refreshCharacterSelector();
+
+    const rulesRes = await fetch(`${cleanUrl}/dnd_rules_55e.json`);
+    if (rulesRes.ok) {
+      const dataRules = await rulesRes.json();
+      if (dataRules) {
+        rulesDatabase = dataRules;
+        populateDatalistsFromFirebase();
+        recalculateAll();
+      }
+    }
+
+    if (status) {
+      status.textContent = lang === 'en'
+        ? `☁️ Cloud synced (${Object.keys(archiveState.characters).length} chars)`
+        : `☁️ Cloud sincronizzato (${Object.keys(archiveState.characters).length} PG)`;
+    }
+    alert(lang === 'en' ? 'Cloud sync completed!' : 'Sincronizzazione Cloud completata!');
+  } catch (err) {
+    console.error('Errore Firebase:', err);
+    if (status) status.textContent = lang === 'en' ? '⚠️ Firebase connection error' : '⚠️ Errore connessione Firebase';
+    alert(lang === 'en'
+      ? 'Cannot connect to Firebase. Check the URL and Database Rules.'
+      : 'Impossibile connettersi a Firebase. Controlla l’URL e le regole del Database.');
   }
 }
 
