@@ -1108,3 +1108,30 @@ select:focus {
   font-weight: 700;
   cursor: pointer;
 }
+/* ================= SELETTORE MULTI-PERSONAGGIO ================= */
+.char-manager-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #292524;
+  padding: 4px 6px;
+  border-radius: 8px;
+  border: 1px solid #44403c;
+}
+
+.char-select {
+  background: #171413;
+  color: #f5f5f4;
+  border: 1px solid #57534e;
+  border-radius: 5px;
+  padding: 5px 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  max-width: 195px;
+  cursor: pointer;
+}
+
+.danger-btn:hover {
+  background: #8b1e1e !important;
+  border-color: #b91c1c !important;
+}
