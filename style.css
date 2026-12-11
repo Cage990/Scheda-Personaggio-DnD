@@ -1097,3 +1097,14 @@ select:focus {
   display: block;
   font-size: 0.78rem;
 }
+/* ================= SELETTORE LINGUA TOOLBAR ================= */
+.lang-select {
+  background: #292524;
+  color: #f5f5f4;
+  border: 1px solid #44403c;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
