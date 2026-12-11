@@ -4,7 +4,6 @@
 
 const STORAGE_KEY = 'dnd55e_character_sheet_v1';
 
-// Dati delle 12 classi (Regole 2024 / 5.5e)
 const BASE_CLASSES_55E = {
   barbaro:   { hd: 12, saves: ['str', 'con'], spellAbility: '',    p3Mode: 'martial', label: 'Barbaro' },
   bardo:     { hd: 8,  saves: ['dex', 'cha'], spellAbility: 'cha', p3Mode: 'spells',  label: 'Bardo' },
@@ -125,7 +124,6 @@ function renderDynamicPage3(classKey, level, profBonus, mods) {
   const tabBtn = document.getElementById('tab-page-3');
   const modeLabel = document.getElementById('p3-mode-label');
 
-  // Aggiorna pulsante switch attivo
   document.querySelectorAll('.mini-mode-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.p3Mode === charData.p3Override);
   });
@@ -138,7 +136,6 @@ function renderDynamicPage3(classKey, level, profBonus, mods) {
     return;
   }
 
-  // Modalità Plancia di Classe
   if (martialView) martialView.hidden = false;
   if (spellsView) spellsView.hidden = true;
   if (tabBtn) tabBtn.textContent = info ? `3. ${info.label}` : '3. Classe';
@@ -148,7 +145,6 @@ function renderDynamicPage3(classKey, level, profBonus, mods) {
   const grid = document.getElementById('martial-panels-grid');
   if (!kpiBar || !grid) return;
 
-  // Configurazioni specifiche per classe (5.5e)
   if (classKey === 'ladro') {
     const sneakDice = `${Math.ceil(level / 2)}d6`;
     const psiDiceCount = level >= 17 ? 12 : level >= 11 ? 10 : level >= 5 ? 8 : level >= 3 ? 6 : 0;
@@ -253,7 +249,6 @@ function renderDynamicPage3(classKey, level, profBonus, mods) {
       </div>
     `;
   } else {
-    // Monaco o altra classe marziale
     const focusPts = level >= 2 ? level : 0;
     const maDie = level >= 17 ? '1d12' : level >= 11 ? '1d10' : level >= 5 ? '1d8' : '1d6';
     const focusDc = 8 + profBonus + mods.wis;
@@ -289,7 +284,6 @@ function renderDynamicPage3(classKey, level, profBonus, mods) {
     `;
   }
 
-  // Riattacca gli event listener ai nuovi pip e textarea creati dinamicamente
   grid.querySelectorAll('.resource-pip').forEach(pip => {
     pip.addEventListener('click', () => {
       const id = pip.dataset.pipId;
@@ -339,7 +333,6 @@ function bindEvents() {
     });
   });
 
-  // Switch manuale Pagina 3 (Auto / Plancia Classe / Incantesimi)
   document.querySelectorAll('.mini-mode-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       charData.p3Override = btn.dataset.p3Mode;
@@ -434,4 +427,249 @@ function applyClassDefaults(classKey) {
   const info = BASE_CLASSES_55E[classKey];
   if (!info) return;
 
-  ['str
+  ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach(stat => {
+    const key = `prof_save_${stat}`;
+    const active = info.saves.includes(stat) ? 1 : 0;
+    charData.proficiencies[key] = active;
+    const dot = document.querySelector(`.prof-dot[data-prof-field="${key}"]`);
+    if (dot) dot.dataset.state = String(active);
+  });
+
+  updateProgressionByLevel();
+
+  const spellClassEl = document.getElementById('input-spell-class');
+  const spellAbilEl = document.getElementById('select-spell-ability');
+  if (info.spellAbility) {
+    if (spellClassEl) { spellClassEl.value = info.label; charData.spellcastingClass = info.label; }
+    if (spellAbilEl) { spellAbilEl.value = info.spellAbility; charData.spellAbility = info.spellAbility; }
+  }
+}
+
+function updateProgressionByLevel() {
+  const classKey = document.getElementById('select-class')?.value;
+  const info = BASE_CLASSES_55E[classKey];
+  if (!info) return;
+
+  const lvl = Math.max(1, Math.min(20, parseInt(document.getElementById('input-level')?.value || '1', 10)));
+  const hdTotal = `${lvl}d${info.hd}`;
+  const hdInput = document.getElementById('input-hd-total');
+  if (hdInput) {
+    hdInput.value = hdTotal;
+    charData.hitDiceTotal = hdTotal;
+  }
+
+  const conMod = getMod(charData.score_con || 10);
+  const avgGain = (info.hd / 2) + 1;
+  const calcMaxHp = Math.max(1, (info.hd + conMod) + ((lvl - 1) * (avgGain + conMod)));
+
+  const hpMaxEl = document.getElementById('input-hp-max');
+  const hpCurEl = document.getElementById('input-hp-current');
+  if (hpMaxEl) { hpMaxEl.value = calcMaxHp; charData.hpMax = calcMaxHp; }
+  if (hpCurEl) { hpCurEl.value = calcMaxHp; charData.hpCurrent = calcMaxHp; }
+}
+
+function recalculateAll() {
+  const lvl = Math.max(1, Math.min(20, parseInt(document.querySelector('[data-field="charLevel"]')?.value || '1', 10)));
+  const prof = getProficiencyBonus(lvl);
+
+  const profEl = document.getElementById('prof-bonus');
+  if (profEl) profEl.textContent = formatBonus(prof);
+
+  const mods = {};
+  ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach(stat => {
+    const score = document.querySelector(`[data-field="score_${stat}"]`)?.value || 10;
+    const mod = getMod(score);
+    mods[stat] = mod;
+    const modEl = document.getElementById(`mod-${stat}`);
+    if (modEl) modEl.textContent = formatBonus(mod);
+  });
+
+  const initEl = document.getElementById('input-initiative');
+  if (initEl && !charData.initiativeManual) {
+    initEl.value = formatBonus(mods.dex);
+  }
+
+  ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach(stat => {
+    const state = parseInt(charData.proficiencies[`prof_save_${stat}`] || 0, 10);
+    const total = mods[stat] + (state * prof);
+    const valEl = document.getElementById(`val-save-${stat}`);
+    if (valEl) valEl.textContent = formatBonus(total);
+  });
+
+  let perceptionTotal = 10 + mods.wis;
+  document.querySelectorAll('#skills-list li').forEach(li => {
+    const skillKey = li.dataset.skill;
+    const stat = li.dataset.stat;
+    const state = parseInt(charData.proficiencies[`skill_${skillKey}`] || 0, 10);
+    const total = mods[stat] + (state * prof);
+    const valEl = document.getElementById(`val-skill-${skillKey}`);
+    if (valEl) valEl.textContent = formatBonus(total);
+
+    if (skillKey === 'perception') {
+      perceptionTotal = 10 + total;
+    }
+  });
+
+  const passiveEl = document.getElementById('passive-perception');
+  if (passiveEl) passiveEl.textContent = String(perceptionTotal);
+
+  const spellStat = document.getElementById('select-spell-ability')?.value;
+  const dcEl = document.getElementById('spell-save-dc');
+  const atkEl = document.getElementById('spell-atk-bonus');
+  if (spellStat && mods[spellStat] !== undefined) {
+    const spellMod = mods[spellStat];
+    if (dcEl) dcEl.textContent = String(8 + prof + spellMod);
+    if (atkEl) atkEl.textContent = formatBonus(prof + spellMod);
+  } else {
+    if (dcEl) dcEl.textContent = '8';
+    if (atkEl) atkEl.textContent = '+0';
+  }
+
+  const classKey = document.getElementById('select-class')?.value || '';
+  renderDynamicPage3(classKey, lvl, prof, mods);
+}
+
+function saveAndRecalc() {
+  recalculateAll();
+  saveToLocalStorage();
+}
+
+// =========================================================================
+// PERSISTENZA LOCALE, EXPORT/IMPORT JSON E FIREBASE
+// =========================================================================
+function saveToLocalStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(charData));
+    const status = document.getElementById('sync-status');
+    if (status && !charData.firebaseUrl) {
+      status.textContent = 'Salvato in locale • ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+  } catch (err) {
+    console.warn('Errore salvataggio locale:', err);
+  }
+}
+
+function loadFromLocalStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    charData = { ...charData, ...parsed, proficiencies: parsed.proficiencies || {}, spentPips: parsed.spentPips || {} };
+    populateFormFromData();
+  } catch (err) {
+    console.warn('Errore caricamento locale:', err);
+  }
+}
+
+function populateFormFromData() {
+  document.querySelectorAll('[data-field]').forEach(el => {
+    const field = el.dataset.field;
+    if (charData[field] === undefined) return;
+    if (el.type === 'checkbox') {
+      el.checked = Boolean(charData[field]);
+    } else {
+      el.value = charData[field];
+    }
+  });
+
+  document.querySelectorAll('.prof-dot').forEach(dot => {
+    const key = dot.dataset.profField;
+    const state = charData.proficiencies[key] || 0;
+    dot.dataset.state = String(state);
+  });
+
+  renderPortrait();
+}
+
+function renderPortrait() {
+  const img = document.getElementById('portrait-preview');
+  if (!img) return;
+  if (charData.portraitBase64) {
+    img.src = charData.portraitBase64;
+    img.hidden = false;
+  } else {
+    img.hidden = true;
+  }
+}
+
+function exportCharacterJson() {
+  const name = (charData.charName || 'personaggio_dnd55e').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+  const blob = new Blob([JSON.stringify(charData, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${name}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importCharacterJson(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      charData = { ...charData, ...imported, proficiencies: imported.proficiencies || {}, spentPips: imported.spentPips || {} };
+      populateFormFromData();
+      saveAndRecalc();
+      alert('Scheda personaggio importata con successo!');
+    } catch (err) {
+      alert('File JSON non valido.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+async function configureOrSyncFirebase() {
+  const currentUrl = charData.firebaseUrl || '';
+  const url = prompt(
+    'Incolla l’URL del tuo Firebase Realtime Database (es. https://tuo-progetto-default-rtdb.europe-west1.firebasedatabase.app):',
+    currentUrl
+  );
+  if (!url) return;
+
+  const cleanUrl = url.replace(/\/+$/, '');
+  charData.firebaseUrl = cleanUrl;
+  saveToLocalStorage();
+
+  const status = document.getElementById('sync-status');
+  if (status) status.textContent = 'Connessione a Firebase...';
+
+  try {
+    const res = await fetch(`${cleanUrl}/dnd_rules_55e.json`);
+    if (res.ok) {
+      rulesDatabase = await res.json();
+      populateDatalistsFromFirebase();
+      if (status) status.textContent = 'Connesso a Firebase (Manuale 5.5e attivo)';
+      alert('Collegamento a Firebase riuscito!');
+    } else {
+      if (status) status.textContent = 'Firebase salvato (nodo regole non ancora popolato)';
+      alert('URL salvato! Ora possiamo caricare i file JSON del manuale su Firebase.');
+    }
+  } catch (err) {
+    if (status) status.textContent = 'Errore connessione Firebase';
+    alert('Impossibile raggiungere il database. Verifica URL e regole di lettura.');
+  }
+}
+
+function populateDatalistsFromFirebase() {
+  if (!rulesDatabase) return;
+  const spList = document.getElementById('list-species');
+  const bgList = document.getElementById('list-backgrounds');
+
+  if (spList && rulesDatabase.species) {
+    spList.innerHTML = Object.values(rulesDatabase.species)
+      .map(s => `<option value="${s.name}">`).join('');
+  }
+  if (bgList && rulesDatabase.backgrounds) {
+    bgList.innerHTML = Object.values(rulesDatabase.backgrounds)
+      .map(b => `<option value="${b.name}">`).join('');
+  }
+}
+
+function registerServiceWorker() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+}
