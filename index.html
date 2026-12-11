@@ -11,7 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 </head>
 <body>
 
@@ -23,6 +24,13 @@
         <strong data-i18n="appTitle">Scheda D&amp;D 5.5e</strong>
         <small id="sync-status" data-i18n="localSaveActive">Salvataggio locale attivo</small>
       </div>
+    </div>
+
+    <!-- SELETTORE MULTI-PERSONAGGIO -->
+    <div class="char-manager-bar">
+      <select id="select-character" class="char-select" title="Seleziona Personaggio" aria-label="Seleziona Personaggio"></select>
+      <button type="button" id="btn-new-char" class="action-btn" data-i18n="btnNewChar" title="Crea nuovo personaggio">+ Nuovo</button>
+      <button type="button" id="btn-delete-char" class="action-btn danger-btn" title="Elimina personaggio selezionato">🗑️</button>
     </div>
 
     <nav class="page-tabs" aria-label="Pagine scheda">
@@ -38,12 +46,12 @@
         <option value="en">🇬🇧 EN</option>
       </select>
       <button type="button" id="btn-firebase-sync" class="action-btn" title="Sincronizza con Firebase">☁️ Cloud</button>
-      <button type="button" id="btn-export-json" class="action-btn" title="Esporta personaggio JSON">⬇️ JSON</button>
-      <label class="action-btn" title="Importa personaggio JSON">
-        <span data-i18n="btnImport">⬆️ Importa</span>
-        <input type="file" id="input-import-json" accept=".json" hidden>
+      <button type="button" id="btn-export-pdf" class="action-btn primary" title="Esporta PDF ricaricabile">⬇️ PDF</button>
+      <label class="action-btn" title="Carica dati da un PDF esportato">
+        <span data-i18n="btnImportPdf">⬆️ PDF</span>
+        <input type="file" id="input-import-pdf" accept=".pdf,application/pdf" hidden>
       </label>
-      <button type="button" id="btn-print" class="action-btn primary" title="Stampa o salva PDF">🖨️ PDF</button>
+      <button type="button" id="btn-print" class="action-btn" title="Stampa scheda">🖨️</button>
     </div>
   </header>
 
@@ -479,6 +487,6 @@
 
   </main>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
