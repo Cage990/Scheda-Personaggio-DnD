@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 </head>
 <body>
@@ -224,7 +224,7 @@
                 <label data-i18n="lblInitiative">INIZIATIVA</label>
               </div>
               <div class="square-vital-box">
-                <input type="text" data-field="speed" value="9 m">
+                <input type="text" data-field="speed" id="input-speed" value="9 m">
                 <label data-i18n="lblSpeed">VELOCITÀ</label>
               </div>
             </div>
@@ -275,7 +275,14 @@
             </div>
           </div>
 
+          <!-- ATTACCHI CON RICERCA RAPIDA DAL MANUALE -->
           <div class="box-panel attacks-box">
+            <div class="quick-picker-bar no-print">
+              <input type="text" id="search-weapon" list="list-weapons" data-i18n-ph="phSearchWeapon" placeholder="🔍 Cerca arma manuale (es. Stocco, Arco...)">
+              <datalist id="list-weapons"></datalist>
+              <button type="button" id="btn-add-weapon" class="picker-add-btn" data-i18n="btnAddWeapon">+ Arma</button>
+            </div>
+
             <div class="attacks-header">
               <span data-i18n="colAtkName">NOME</span>
               <span data-i18n="colAtkBonus">BONUS ATT.</span>
@@ -283,26 +290,38 @@
             </div>
             <div id="attacks-container">
               <div class="attack-row">
-                <input type="text" data-field="atk_name_1" placeholder="Spada Corta / Shortsword">
+                <input type="text" data-field="atk_name_1" list="list-weapons" placeholder="Spada Corta / Shortsword">
                 <input type="text" data-field="atk_bonus_1" placeholder="+4">
                 <input type="text" data-field="atk_dmg_1" placeholder="1d6+2 (Vex)">
               </div>
               <div class="attack-row">
-                <input type="text" data-field="atk_name_2" placeholder="Arco Corto / Shortbow">
+                <input type="text" data-field="atk_name_2" list="list-weapons" placeholder="Arco Corto / Shortbow">
                 <input type="text" data-field="atk_bonus_2" placeholder="+4">
                 <input type="text" data-field="atk_dmg_2" placeholder="1d6+2 (Vex)">
               </div>
               <div class="attack-row">
-                <input type="text" data-field="atk_name_3" placeholder="Pugnale / Dagger">
+                <input type="text" data-field="atk_name_3" list="list-weapons" placeholder="Pugnale / Dagger">
                 <input type="text" data-field="atk_bonus_3" placeholder="+4">
                 <input type="text" data-field="atk_dmg_3" placeholder="1d4+2 (Nick)">
+              </div>
+              <div class="attack-row">
+                <input type="text" data-field="atk_name_4" list="list-weapons" placeholder="Arma / Custom...">
+                <input type="text" data-field="atk_bonus_4" placeholder="+0">
+                <input type="text" data-field="atk_dmg_4" placeholder="1d8">
               </div>
             </div>
             <textarea data-field="attacksNotes" data-i18n-ph="phAttacksNotes" placeholder="Note su Maestrie nelle Armi (Weapon Mastery 5.5e), munizioni o trucchetti d'attacco..."></textarea>
             <div class="box-footer-title" data-i18n="boxAttacks">ATTACCHI &amp; INCANTESIMI</div>
           </div>
 
+          <!-- EQUIPAGGIAMENTO CON RICERCA RAPIDA ARMATURE / POZIONI / OGGETTI -->
           <div class="box-panel equipment-box">
+            <div class="quick-picker-bar no-print">
+              <input type="text" id="search-item" list="list-items" data-i18n-ph="phSearchItem" placeholder="🔍 Cerca armatura, pozione, oggetto...">
+              <datalist id="list-items"></datalist>
+              <button type="button" id="btn-add-item" class="picker-add-btn" data-i18n="btnAddItem">+ Oggetto</button>
+            </div>
+
             <div class="equipment-inner">
               <div class="coins-column">
                 <div class="coin-tag"><span data-i18n="coinCp">MR</span><input type="number" data-field="coin_cp" value="0"></div>
@@ -311,7 +330,7 @@
                 <div class="coin-tag"><span data-i18n="coinGp">MO</span><input type="number" data-field="coin_gp" value="0"></div>
                 <div class="coin-tag"><span data-i18n="coinPp">MP</span><input type="number" data-field="coin_pp" value="0"></div>
               </div>
-              <textarea data-field="equipment" data-i18n-ph="phEquipment" placeholder="Armatura, zaino, razioni, oggetti magici..."></textarea>
+              <textarea data-field="equipment" id="textarea-equipment" data-i18n-ph="phEquipment" placeholder="Armatura, zaino, razioni, oggetti magici..."></textarea>
             </div>
             <div class="box-footer-title" data-i18n="boxEquipment">EQUIPAGGIAMENTO</div>
           </div>
@@ -340,7 +359,7 @@
 
           <div class="box-panel features-box">
             <div id="auto-features-badges" class="auto-features-list"></div>
-            <textarea data-field="featuresTraits" data-i18n-ph="phFeatures" placeholder="Privilegi di Classe, Sottoclasse, Specie e Talenti (Origin Feats 5.5e)..."></textarea>
+            <textarea data-field="featuresTraits" id="textarea-features" data-i18n-ph="phFeatures" placeholder="Privilegi di Classe, Sottoclasse, Specie e Talenti (Origin Feats 5.5e)..."></textarea>
             <div class="box-footer-title" data-i18n="boxFeatures">PRIVILEGI &amp; TRATTI</div>
           </div>
         </div>
@@ -487,6 +506,6 @@
 
   </main>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
