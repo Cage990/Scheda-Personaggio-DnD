@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dnd-55e-sheet-v2';
+const CACHE_NAME = 'dnd-55e-sheet-v3';
 const ASSETS = [
   './',
   './index.html',
