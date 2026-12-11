@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -27,7 +27,7 @@
 
     <nav class="page-tabs" aria-label="Pagine scheda">
       <button type="button" class="tab-btn active" data-target="page-1">1. Combattimento</button>
-      <button type="button" class="tab-btn" data-target="page-2">2. Storia & Bio</button>
+      <button type="button" class="tab-btn" data-target="page-2">2. Storia &amp; Bio</button>
       <button type="button" class="tab-btn" id="tab-page-3" data-target="page-3">3. Classe / Magia</button>
       <button type="button" class="tab-btn" data-target="all">Tutte</button>
     </nav>
@@ -84,14 +84,16 @@
           </div>
 
           <div class="meta-cell">
-            <input type="text" data-field="background" id="input-background" list="list-backgrounds" placeholder="es. Nobile, Accolito...">
-            <datalist id="list-backgrounds"></datalist>
-            <label>BACKGROUND</label>
+            <select data-field="charSubclass" id="select-subclass">
+              <option value="">— Sottoclasse (Liv. 3+) —</option>
+            </select>
+            <label>SOTTOCLASSE</label>
           </div>
 
           <div class="meta-cell">
-            <input type="text" data-field="playerName" placeholder="Il tuo nome">
-            <label>NOME GIOCATORE</label>
+            <input type="text" data-field="background" id="input-background" list="list-backgrounds" placeholder="es. Nobile, Accolito...">
+            <datalist id="list-backgrounds"></datalist>
+            <label>BACKGROUND</label>
           </div>
 
           <div class="meta-cell">
@@ -106,8 +108,11 @@
           </div>
 
           <div class="meta-cell">
-            <input type="number" data-field="xp" min="0" value="0">
-            <label>PUNTI ESPERIENZA</label>
+            <div class="inline-split-equal">
+              <input type="text" data-field="playerName" placeholder="Giocatore">
+              <input type="number" data-field="xp" min="0" value="0" title="Punti Esperienza">
+            </div>
+            <label>GIOCATORE &amp; PUNTI EXP</label>
           </div>
         </div>
       </div>
@@ -421,7 +426,7 @@
     <section id="page-3" class="sheet-page">
       
       <div class="p3-mode-banner no-print">
-        <span id="p3-mode-label">Modalità automatica in base alla classe scelta</span>
+        <span id="p3-mode-label">Modalità automatica in base a Classe &amp; Sottoclasse</span>
         <div class="p3-mode-switch">
           <button type="button" class="mini-mode-btn active" data-p3-mode="auto">Auto</button>
           <button type="button" class="mini-mode-btn" data-p3-mode="martial">Plancia Classe</button>
@@ -429,14 +434,14 @@
         </div>
       </div>
 
-      <!-- VISTA A: PLANCIA DI CLASSE -->
+      <!-- VISTA A: PLANCIA DI CLASSE & SOTTOCLASSE -->
       <div id="p3-martial-view" hidden>
         <div class="sheet-header spell-header">
           <div class="logo-box">
             <div class="dnd-title">DUNGEONS<span>&amp;</span>DRAGONS</div>
             <div class="field-group main-char-name">
-              <input type="text" data-field="subclassName" id="input-subclass" placeholder="es. Soulknife, Maestro di Battaglia...">
-              <label>SOTTOCLASSE &amp; SPECIALIZZAZIONE</label>
+              <input type="text" id="p3-subclass-display" readonly placeholder="Nessuna sottoclasse selezionata">
+              <label>CLASSE &amp; SOTTOCLASSE ATTIVA</label>
             </div>
           </div>
 
@@ -452,8 +457,8 @@
           <div class="logo-box">
             <div class="dnd-title">DUNGEONS<span>&amp;</span>DRAGONS</div>
             <div class="field-group main-char-name">
-              <input type="text" data-field="spellcastingClass" id="input-spell-class" placeholder="es. Mago, Bardo, Chierico...">
-              <label>CLASSE DA INCANTATORE</label>
+              <input type="text" data-field="spellcastingClass" id="input-spell-class" placeholder="es. Mago, Bardo, Mistificatore Arcano...">
+              <label>CLASSE / SOTTOCLASSE DA INCANTATORE</label>
             </div>
           </div>
 
@@ -486,6 +491,6 @@
 
   </main>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
