@@ -1069,3 +1069,31 @@ select:focus {
     page-break-after: auto;
   }
 }
+/* ================= AGGIUNTE SOTTOCLASSE & BADGE PRIVILEGI ================= */
+.meta-cell .inline-split-equal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.auto-features-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.auto-feature-item {
+  background: var(--paper-tint);
+  border-left: 3px solid var(--accent);
+  padding: 4px 7px;
+  border-radius: 3px;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+}
+
+.auto-feature-item strong {
+  color: var(--accent);
+  display: block;
+  font-size: 0.78rem;
+}
