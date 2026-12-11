@@ -337,4 +337,155 @@
             </div>
           </div>
 
-          <div class="box-panel
+          <div class="box-panel features-box">
+            <div id="auto-features-badges" class="auto-features-list"></div>
+            <textarea data-field="featuresTraits" placeholder="Privilegi di Classe, Sottoclasse, Specie e Talenti (Origin Feats 5.5e)..."></textarea>
+            <div class="box-footer-title">PRIVILEGI &amp; TRATTI</div>
+          </div>
+        </div>
+      </div>
+      <footer class="page-legal">Scheda Personaggio D&amp;D 5.5e (Regole 2024) • Pagina 1</footer>
+    </section>
+
+
+    <!-- =====================================================================
+         PAGINA 2: ASPETTO, STORIA, ALLEATI, TESORO
+    ====================================================================== -->
+    <section id="page-2" class="sheet-page">
+      <div class="sheet-header">
+        <div class="logo-box">
+          <div class="dnd-title">DUNGEONS<span>&amp;</span>DRAGONS</div>
+          <div class="field-group main-char-name">
+            <input type="text" data-field="charName" readonly placeholder="Nome del Personaggio">
+            <label>NOME PERSONAGGIO</label>
+          </div>
+        </div>
+
+        <div class="header-meta-grid">
+          <div class="meta-cell"><input type="text" data-field="age"><label>ETÀ</label></div>
+          <div class="meta-cell"><input type="text" data-field="height"><label>ALTEZZA</label></div>
+          <div class="meta-cell"><input type="text" data-field="weight"><label>PESO</label></div>
+          <div class="meta-cell"><input type="text" data-field="eyes"><label>OCCHI</label></div>
+          <div class="meta-cell"><input type="text" data-field="skin"><label>CARNAGIONE</label></div>
+          <div class="meta-cell"><input type="text" data-field="hair"><label>CAPELLI</label></div>
+        </div>
+      </div>
+
+      <div class="p2-grid">
+        <div class="p2-col-left">
+          <div class="box-panel appearance-box">
+            <div class="portrait-upload-bar no-print">
+              <label class="mini-btn">🖼️ Carica Ritratto <input type="file" id="input-portrait" accept="image/*" hidden></label>
+            </div>
+            <img id="portrait-preview" class="portrait-img" alt="Ritratto personaggio" hidden>
+            <textarea data-field="appearance" placeholder="Descrizione fisica, abbigliamento, segni particolari..."></textarea>
+            <div class="box-footer-title">ASPETTO</div>
+          </div>
+
+          <div class="box-panel backstory-box">
+            <textarea data-field="backstory" placeholder="La storia del tuo personaggio..."></textarea>
+            <div class="box-footer-title">STORIA</div>
+          </div>
+        </div>
+
+        <div class="p2-col-right">
+          <div class="box-panel allies-box">
+            <div class="allies-split">
+              <textarea data-field="allies" placeholder="Alleati, contatti, fazioni..."></textarea>
+              <div class="symbol-box">
+                <input type="text" data-field="orgName" placeholder="Nome Organizzazione">
+                <div class="symbol-placeholder">SIMBOLO</div>
+              </div>
+            </div>
+            <div class="box-footer-title">ALLEATI &amp; ORGANIZZAZIONI</div>
+          </div>
+
+          <div class="box-panel extra-features-box">
+            <textarea data-field="extraFeatures" placeholder="Talenti aggiuntivi, privilegi di livello alto, note di campagna..."></textarea>
+            <div class="box-footer-title">TRATTI &amp; PRIVILEGI AGGIUNTIVI</div>
+          </div>
+
+          <div class="box-panel treasure-box">
+            <textarea data-field="treasure" placeholder="Gemme, opere d'arte, oggetti magici custoditi..."></textarea>
+            <div class="box-footer-title">TESORO</div>
+          </div>
+        </div>
+      </div>
+      <footer class="page-legal">Pagina 2 • Dettagli Personaggio &amp; Storia</footer>
+    </section>
+
+
+    <!-- =====================================================================
+         PAGINA 3 DINAMICA: GRIMORIO INCANTESIMI OPPURE PLANCIA DI CLASSE
+    ====================================================================== -->
+    <section id="page-3" class="sheet-page">
+      
+      <div class="p3-mode-banner no-print">
+        <span id="p3-mode-label">Modalità automatica in base alla classe scelta</span>
+        <div class="p3-mode-switch">
+          <button type="button" class="mini-mode-btn active" data-p3-mode="auto">Auto</button>
+          <button type="button" class="mini-mode-btn" data-p3-mode="martial">Plancia Classe</button>
+          <button type="button" class="mini-mode-btn" data-p3-mode="spells">Incantesimi</button>
+        </div>
+      </div>
+
+      <!-- VISTA A: PLANCIA DI CLASSE -->
+      <div id="p3-martial-view" hidden>
+        <div class="sheet-header spell-header">
+          <div class="logo-box">
+            <div class="dnd-title">DUNGEONS<span>&amp;</span>DRAGONS</div>
+            <div class="field-group main-char-name">
+              <input type="text" data-field="subclassName" id="input-subclass" placeholder="es. Soulknife, Maestro di Battaglia...">
+              <label>SOTTOCLASSE &amp; SPECIALIZZAZIONE</label>
+            </div>
+          </div>
+
+          <div class="spell-stats-bar" id="martial-kpi-bar"></div>
+        </div>
+
+        <div class="p3-martial-grid" id="martial-panels-grid"></div>
+      </div>
+
+      <!-- VISTA B: GRIMORIO INCANTESIMI -->
+      <div id="p3-spells-view">
+        <div class="sheet-header spell-header">
+          <div class="logo-box">
+            <div class="dnd-title">DUNGEONS<span>&amp;</span>DRAGONS</div>
+            <div class="field-group main-char-name">
+              <input type="text" data-field="spellcastingClass" id="input-spell-class" placeholder="es. Mago, Bardo, Chierico...">
+              <label>CLASSE DA INCANTATORE</label>
+            </div>
+          </div>
+
+          <div class="spell-stats-bar">
+            <div class="spell-stat-box">
+              <select data-field="spellAbility" id="select-spell-ability">
+                <option value="">—</option>
+                <option value="int">INT</option>
+                <option value="wis">SAG</option>
+                <option value="cha">CAR</option>
+              </select>
+              <label>CARATTERISTICA DA INCANTATORE</label>
+            </div>
+            <div class="spell-stat-box">
+              <div class="spell-calc-num" id="spell-save-dc">8</div>
+              <label>CD TIRO SALVEZZA INCANTESIMI</label>
+            </div>
+            <div class="spell-stat-box">
+              <div class="spell-calc-num" id="spell-atk-bonus">+0</div>
+              <label>BONUS DI ATTACCO INCANTESIMI</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="p3-grid" id="spells-grid"></div>
+      </div>
+
+      <footer class="page-legal" id="p3-footer-legal">Pagina 3 • Plancia Dinamica di Classe &amp; Magia</footer>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
