@@ -1,122 +1,341 @@
 // =========================================================================
-// MOTORE SCHEDA PERSONAGGIO D&D 5.5E (REGOLE 2024)
+// MOTORE SCHEDA PERSONAGGIO D&D 5.5E (REGOLE 2024) - BILINGUE IT / EN
 // =========================================================================
 
 const STORAGE_KEY = 'dnd55e_character_sheet_v1';
 
-// 12 Classi e relative 48 Sottoclassi ufficiali D&D 5.5e (Edizione 2024)
+// DIZIONARIO INTERFACCIA IT / EN
+const I18N = {
+  it: {
+    appTitle: 'Scheda D&D 5.5e',
+    localSaveActive: 'Salvataggio locale attivo',
+    tabCombat: '1. Combattimento',
+    tabBio: '2. Storia & Bio',
+    tabAll: 'Tutte',
+    btnImport: '⬆️ Importa',
+    editionTag: 'EDIZIONE 2024 • 5.5E',
+    lblCharName: 'NOME PERSONAGGIO',
+    phCharName: 'Nome del Personaggio',
+    chooseClass: '— Scegli Classe —',
+    chooseSubclass: '— Sottoclasse (Liv. 3+) —',
+    lblClassLevel: 'CLASSE & LIVELLO',
+    lblSubclass: 'SOTTOCLASSE',
+    lblBackground: 'BACKGROUND',
+    phBackground: 'es. Nobile, Accolito...',
+    lblSpecies: 'SPECIE (RAZZA)',
+    phSpecies: 'es. Umano, Elfo, Nano...',
+    lblAlignment: 'ALLINEAMENTO',
+    phAlignment: 'es. Caotico Buono',
+    lblPlayerXp: 'GIOCATORE & PUNTI EXP',
+    phPlayer: 'Giocatore',
+    statStr: 'FORZA', statDex: 'DESTREZZA', statCon: 'COSTITUZIONE',
+    statInt: 'INTELLIGENZA', statWis: 'SAGGEZZA', statCha: 'CARISMA',
+    saveStr: 'Forza', saveDex: 'Destrezza', saveCon: 'Costituzione',
+    saveInt: 'Intelligenza', saveWis: 'Saggezza', saveCha: 'Carisma',
+    lblInspiration: 'ISPIRAZIONE EROICA',
+    lblProfBonus: 'BONUS DI COMPETENZA',
+    boxSavingThrows: 'TIRI SALVEZZA',
+    profLegend: '● Comp.   ◉ Maestria',
+    boxSkills: 'ABILITÀ',
+    lblPassivePerception: 'SAGGEZZA (PERCEZIONE) PASSIVA',
+    boxOtherProf: 'ALTRE COMPETENZE & LINGUAGGI',
+    phOtherProf: 'Armature, Armi, Strumenti, Linguaggi (Comune...)',
+    lblAc: 'CLASSE ARMATURA',
+    lblInitiative: 'INIZIATIVA',
+    lblSpeed: 'VELOCITÀ',
+    lblHpMax: 'Massimo dei Punti Ferita',
+    boxHpCurrent: 'PUNTI FERITA ATTUALI',
+    boxHpTemp: 'PUNTI FERITA TEMPORANEI',
+    lblTotal: 'Totale',
+    boxHitDice: 'DADI VITA',
+    lblSuccesses: 'SUCCESSI',
+    lblFailures: 'FALLIMENTI',
+    boxDeathSaves: 'TS CONTRO MORTE',
+    colAtkName: 'NOME',
+    colAtkBonus: 'BONUS ATT.',
+    colAtkDmg: 'DANNI / TIPO / MAESTRIA',
+    phAttacksNotes: 'Note su Maestrie nelle Armi (Weapon Mastery 5.5e), munizioni o trucchetti d\'attacco...',
+    boxAttacks: 'ATTACCHI & INCANTESIMI',
+    coinCp: 'MR', coinSp: 'MA', coinEp: 'ME', coinGp: 'MO', coinPp: 'MP',
+    phEquipment: 'Armatura, zaino, razioni, oggetti magici...',
+    boxEquipment: 'EQUIPAGGIAMENTO',
+    boxTraits: 'TRATTI CARATTERIALI', phTraits: 'Tratti caratteriali...',
+    boxIdeals: 'IDEALI', phIdeals: 'Ideali...',
+    boxBonds: 'LEGAMI', phBonds: 'Legami...',
+    boxFlaws: 'DIFETTI', phFlaws: 'Difetti...',
+    boxFeatures: 'PRIVILEGI & TRATTI',
+    phFeatures: 'Privilegi di Classe, Sottoclasse, Specie e Talenti (Origin Feats 5.5e)...',
+    footerP1: 'Scheda Personaggio D&D 5.5e (Regole 2024) • Pagina 1',
+    lblAge: 'ETÀ', lblHeight: 'ALTEZZA', lblWeight: 'PESO',
+    lblEyes: 'OCCHI', lblSkin: 'CARNAGIONE', lblHair: 'CAPELLI',
+    btnUploadPortrait: '🖼️ Carica Ritratto',
+    boxAppearance: 'ASPETTO', phAppearance: 'Descrizione fisica, abbigliamento, segni particolari...',
+    boxBackstory: 'STORIA', phBackstory: 'La storia del tuo personaggio...',
+    boxAllies: 'ALLEATI & ORGANIZZAZIONI', phAllies: 'Alleati, contatti, fazioni...',
+    phOrgName: 'Nome Organizzazione', lblSymbol: 'SIMBOLO',
+    boxExtraFeatures: 'TRATTI & PRIVILEGI AGGIUNTIVI', phExtraFeatures: 'Talenti aggiuntivi, privilegi di livello alto, note di campagna...',
+    boxTreasure: 'TESORO', phTreasure: 'Gemme, opere d\'arte, oggetti magici custoditi...',
+    footerP2: 'Pagina 2 • Dettagli Personaggio & Storia',
+    modeAuto: 'Auto', modeMartial: 'Plancia Classe', modeSpells: 'Incantesimi',
+    lblActiveClassSub: 'CLASSE & SOTTOCLASSE ATTIVA',
+    lblSpellClass: 'CLASSE / SOTTOCLASSE DA INCANTATORE',
+    lblSpellAbility: 'CARATTERISTICA DA INCANTATORE',
+    lblSpellDc: 'CD TIRO SALVEZZA INCANTESIMI',
+    lblSpellAtk: 'BONUS DI ATTACCO INCANTESIMI',
+    optWis: 'SAG', optCha: 'CAR',
+    cantrips: 'TRUCCHETTI', phCantrip: 'Trucchetto...', phSpell: 'Incantesimo...',
+    tabSpells: '3. Incantesimi', tabClassFallback: '3. Classe',
+    footerP3: 'Pagina 3 • Plancia Dinamica di Classe & Magia',
+    skills: {
+      acrobatics: 'Acrobazia <small>(Des)</small>',
+      animal_handling: 'Addestrare Animali <small>(Sag)</small>',
+      arcana: 'Arcano <small>(Int)</small>',
+      athletics: 'Atletica <small>(For)</small>',
+      stealth: 'Furtività <small>(Des)</small>',
+      investigation: 'Indagare <small>(Int)</small>',
+      deception: 'Inganno <small>(Car)</small>',
+      intimidation: 'Intimidire <small>(Car)</small>',
+      performance: 'Intrattenere <small>(Car)</small>',
+      insight: 'Intuizione <small>(Sag)</small>',
+      medicine: 'Medicina <small>(Sag)</small>',
+      nature: 'Natura <small>(Int)</small>',
+      perception: 'Percezione <small>(Sag)</small>',
+      persuasion: 'Persuasione <small>(Car)</small>',
+      sleight_of_hand: 'Rapidità di Mano <small>(Des)</small>',
+      religion: 'Religione <small>(Int)</small>',
+      survival: 'Sopravvivenza <small>(Sag)</small>',
+      history: 'Storia <small>(Int)</small>'
+    }
+  },
+  en: {
+    appTitle: 'D&D 5.5e Sheet',
+    localSaveActive: 'Local autosave active',
+    tabCombat: '1. Combat',
+    tabBio: '2. Story & Bio',
+    tabAll: 'All Pages',
+    btnImport: '⬆️ Import',
+    editionTag: '2024 EDITION • 5.5E',
+    lblCharName: 'CHARACTER NAME',
+    phCharName: 'Character Name',
+    chooseClass: '— Choose Class —',
+    chooseSubclass: '— Subclass (Lvl 3+) —',
+    lblClassLevel: 'CLASS & LEVEL',
+    lblSubclass: 'SUBCLASS',
+    lblBackground: 'BACKGROUND',
+    phBackground: 'e.g. Noble, Acolyte...',
+    lblSpecies: 'SPECIES (RACE)',
+    phSpecies: 'e.g. Human, Elf, Dwarf...',
+    lblAlignment: 'ALIGNMENT',
+    phAlignment: 'e.g. Chaotic Good',
+    lblPlayerXp: 'PLAYER & XP',
+    phPlayer: 'Player Name',
+    statStr: 'STRENGTH', statDex: 'DEXTERITY', statCon: 'CONSTITUTION',
+    statInt: 'INTELLIGENCE', statWis: 'WISDOM', statCha: 'CHARISMA',
+    saveStr: 'Strength', saveDex: 'Dexterity', saveCon: 'Constitution',
+    saveInt: 'Intelligence', saveWis: 'Wisdom', saveCha: 'Charisma',
+    lblInspiration: 'HEROIC INSPIRATION',
+    lblProfBonus: 'PROFICIENCY BONUS',
+    boxSavingThrows: 'SAVING THROWS',
+    profLegend: '● Prof.   ◉ Expertise',
+    boxSkills: 'SKILLS',
+    lblPassivePerception: 'PASSIVE WISDOM (PERCEPTION)',
+    boxOtherProf: 'OTHER PROFICIENCIES & LANGUAGES',
+    phOtherProf: 'Armor, Weapons, Tools, Languages (Common...)',
+    lblAc: 'ARMOR CLASS',
+    lblInitiative: 'INITIATIVE',
+    lblSpeed: 'SPEED',
+    lblHpMax: 'Hit Point Maximum',
+    boxHpCurrent: 'CURRENT HIT POINTS',
+    boxHpTemp: 'TEMPORARY HIT POINTS',
+    lblTotal: 'Total',
+    boxHitDice: 'HIT DICE',
+    lblSuccesses: 'SUCCESSES',
+    lblFailures: 'FAILURES',
+    boxDeathSaves: 'DEATH SAVES',
+    colAtkName: 'NAME',
+    colAtkBonus: 'ATK BONUS',
+    colAtkDmg: 'DAMAGE / TYPE / MASTERY',
+    phAttacksNotes: 'Notes on Weapon Mastery (5.5e), ammunition, or attack cantrips...',
+    boxAttacks: 'ATTACKS & SPELLCASTING',
+    coinCp: 'CP', coinSp: 'SP', coinEp: 'EP', coinGp: 'GP', coinPp: 'PP',
+    phEquipment: 'Armor, backpack, rations, magic items...',
+    boxEquipment: 'EQUIPMENT',
+    boxTraits: 'PERSONALITY TRAITS', phTraits: 'Personality traits...',
+    boxIdeals: 'IDEALS', phIdeals: 'Ideals...',
+    boxBonds: 'BONDS', phBonds: 'Bonds...',
+    boxFlaws: 'FLAWS', phFlaws: 'Flaws...',
+    boxFeatures: 'FEATURES & TRAITS',
+    phFeatures: 'Class, Subclass, Species features and Origin Feats (5.5e)...',
+    footerP1: 'D&D 5.5e Character Sheet (2024 Rules) • Page 1',
+    lblAge: 'AGE', lblHeight: 'HEIGHT', lblWeight: 'WEIGHT',
+    lblEyes: 'EYES', lblSkin: 'SKIN', lblHair: 'HAIR',
+    btnUploadPortrait: '🖼️ Upload Portrait',
+    boxAppearance: 'APPEARANCE', phAppearance: 'Physical description, clothing, distinguishing marks...',
+    boxBackstory: 'BACKSTORY', phBackstory: 'Your character’s backstory...',
+    boxAllies: 'ALLIES & ORGANIZATIONS', phAllies: 'Allies, contacts, factions...',
+    phOrgName: 'Organization Name', lblSymbol: 'SYMBOL',
+    boxExtraFeatures: 'ADDITIONAL FEATURES & TRAITS', phExtraFeatures: 'Extra feats, high-level features, campaign notes...',
+    boxTreasure: 'TREASURE', phTreasure: 'Gems, art objects, stored magic items...',
+    footerP2: 'Page 2 • Character Details & Backstory',
+    modeAuto: 'Auto', modeMartial: 'Class Board', modeSpells: 'Spells',
+    lblActiveClassSub: 'ACTIVE CLASS & SUBCLASS',
+    lblSpellClass: 'SPELLCASTING CLASS / SUBCLASS',
+    lblSpellAbility: 'SPELLCASTING ABILITY',
+    lblSpellDc: 'SPELL SAVE DC',
+    lblSpellAtk: 'SPELL ATTACK BONUS',
+    optWis: 'WIS', optCha: 'CHA',
+    cantrips: 'CANTRIPS', phCantrip: 'Cantrip...', phSpell: 'Spell...',
+    tabSpells: '3. Spells', tabClassFallback: '3. Class',
+    footerP3: 'Page 3 • Dynamic Class Board & Magic',
+    skills: {
+      acrobatics: 'Acrobatics <small>(Dex)</small>',
+      animal_handling: 'Animal Handling <small>(Wis)</small>',
+      arcana: 'Arcana <small>(Int)</small>',
+      athletics: 'Athletics <small>(Str)</small>',
+      stealth: 'Stealth <small>(Dex)</small>',
+      investigation: 'Investigation <small>(Int)</small>',
+      deception: 'Deception <small>(Cha)</small>',
+      intimidation: 'Intimidation <small>(Cha)</small>',
+      performance: 'Performance <small>(Cha)</small>',
+      insight: 'Insight <small>(Wis)</small>',
+      medicine: 'Medicine <small>(Wis)</small>',
+      nature: 'Nature <small>(Int)</small>',
+      perception: 'Perception <small>(Wis)</small>',
+      persuasion: 'Persuasion <small>(Cha)</small>',
+      sleight_of_hand: 'Sleight of Hand <small>(Dex)</small>',
+      religion: 'Religion <small>(Int)</small>',
+      survival: 'Survival <small>(Wis)</small>',
+      history: 'History <small>(Int)</small>'
+    }
+  }
+};
+
+// 12 Classi e 48 Sottoclassi ufficiali D&D 5.5e (Edizione 2024) con nomi IT / EN
 const BASE_CLASSES_55E = {
   barbaro: {
-    hd: 12, saves: ['str', 'con'], spellAbility: '', p3Mode: 'martial', label: 'Barbaro',
+    hd: 12, saves: ['str', 'con'], spellAbility: '', p3Mode: 'martial',
+    label: { it: 'Barbaro', en: 'Barbarian' },
     subclasses: {
-      berserker:       { label: 'Cammino del Berserker' },
-      cuore_selvaggio: { label: 'Cammino del Cuore Selvaggio' },
-      albero_mondo:    { label: 'Cammino dell’Albero del Mondo' },
-      zelota:          { label: 'Cammino dello Zelota' }
+      berserker:       { label: { it: 'Cammino del Berserker', en: 'Path of the Berserker' } },
+      cuore_selvaggio: { label: { it: 'Cammino del Cuore Selvaggio', en: 'Path of the Wild Heart' } },
+      albero_mondo:    { label: { it: 'Cammino dell’Albero del Mondo', en: 'Path of the World Tree' } },
+      zelota:          { label: { it: 'Cammino dello Zelota', en: 'Path of the Zealot' } }
     }
   },
   bardo: {
-    hd: 8, saves: ['dex', 'cha'], spellAbility: 'cha', p3Mode: 'spells', label: 'Bardo',
+    hd: 8, saves: ['dex', 'cha'], spellAbility: 'cha', p3Mode: 'spells',
+    label: { it: 'Bardo', en: 'Bard' },
     subclasses: {
-      danza:      { label: 'Collegio della Danza' },
-      fascino:    { label: 'Collegio del Fascino' },
-      sapienza:   { label: 'Collegio della Sapienza' },
-      valore:     { label: 'Collegio del Valore' }
+      danza:    { label: { it: 'Collegio della Danza', en: 'College of Dance' } },
+      fascino:  { label: { it: 'Collegio del Fascino', en: 'College of Glamour' } },
+      sapienza: { label: { it: 'Collegio della Sapienza', en: 'College of Lore' } },
+      valore:   { label: { it: 'Collegio del Valore', en: 'College of Valor' } }
     }
   },
   chierico: {
-    hd: 8, saves: ['wis', 'cha'], spellAbility: 'wis', p3Mode: 'spells', label: 'Chierico',
+    hd: 8, saves: ['wis', 'cha'], spellAbility: 'wis', p3Mode: 'spells',
+    label: { it: 'Chierico', en: 'Cleric' },
     subclasses: {
-      guerra:     { label: 'Dominio della Guerra' },
-      inganno:    { label: 'Dominio dell’Inganno' },
-      luce:       { label: 'Dominio della Luce' },
-      vita:       { label: 'Dominio della Vita' }
+      guerra:  { label: { it: 'Dominio della Guerra', en: 'War Domain' } },
+      inganno: { label: { it: 'Dominio dell’Inganno', en: 'Trickery Domain' } },
+      luce:    { label: { it: 'Dominio della Luce', en: 'Light Domain' } },
+      vita:    { label: { it: 'Dominio della Vita', en: 'Life Domain' } }
     }
   },
   druido: {
-    hd: 8, saves: ['int', 'wis'], spellAbility: 'wis', p3Mode: 'spells', label: 'Druido',
+    hd: 8, saves: ['int', 'wis'], spellAbility: 'wis', p3Mode: 'spells',
+    label: { it: 'Druido', en: 'Druid' },
     subclasses: {
-      astri:      { label: 'Circolo degli Astri' },
-      luna:       { label: 'Circolo della Luna' },
-      mare:       { label: 'Circolo del Mare' },
-      terra:      { label: 'Circolo della Terra' }
+      astri: { label: { it: 'Circolo degli Astri', en: 'Circle of the Stars' } },
+      luna:  { label: { it: 'Circolo della Luna', en: 'Circle of the Moon' } },
+      mare:  { label: { it: 'Circolo del Mare', en: 'Circle of the Sea' } },
+      terra: { label: { it: 'Circolo della Terra', en: 'Circle of the Land' } }
     }
   },
   guerriero: {
-    hd: 10, saves: ['str', 'con'], spellAbility: '', p3Mode: 'martial', label: 'Guerriero',
+    hd: 10, saves: ['str', 'con'], spellAbility: '', p3Mode: 'martial',
+    label: { it: 'Guerriero', en: 'Fighter' },
     subclasses: {
-      campione:            { label: 'Campione' },
-      cavaliere_mistico:   { label: 'Cavaliere Mistico', spellAbility: 'int', p3Mode: 'spells' },
-      guerriero_psionico:  { label: 'Guerriero Psionico' },
-      maestro_battaglia:   { label: 'Maestro di Battaglia' }
+      campione:           { label: { it: 'Campione', en: 'Champion' } },
+      cavaliere_mistico:  { label: { it: 'Cavaliere Mistico', en: 'Eldritch Knight' }, spellAbility: 'int', p3Mode: 'spells' },
+      guerriero_psionico: { label: { it: 'Guerriero Psionico', en: 'Psi Warrior' } },
+      maestro_battaglia:  { label: { it: 'Maestro di Battaglia', en: 'Battle Master' } }
     }
   },
   ladro: {
-    hd: 8, saves: ['dex', 'int'], spellAbility: '', p3Mode: 'martial', label: 'Ladro',
+    hd: 8, saves: ['dex', 'int'], spellAbility: '', p3Mode: 'martial',
+    label: { it: 'Ladro', en: 'Rogue' },
     subclasses: {
-      assassino:             { label: 'Assassino' },
-      furfante:              { label: 'Furfante' },
-      mistificatore_arcano:  { label: 'Mistificatore Arcano', spellAbility: 'int', p3Mode: 'spells' },
-      soulknife:             { label: 'Soulknife' }
+      assassino:            { label: { it: 'Assassino', en: 'Assassin' } },
+      furfante:             { label: { it: 'Furfante', en: 'Thief' } },
+      mistificatore_arcano: { label: { it: 'Mistificatore Arcano', en: 'Arcane Trickster' }, spellAbility: 'int', p3Mode: 'spells' },
+      soulknife:            { label: { it: 'Soulknife', en: 'Soulknife' } }
     }
   },
   mago: {
-    hd: 6, saves: ['int', 'wis'], spellAbility: 'int', p3Mode: 'spells', label: 'Mago',
+    hd: 6, saves: ['int', 'wis'], spellAbility: 'int', p3Mode: 'spells',
+    label: { it: 'Mago', en: 'Wizard' },
     subclasses: {
-      abiurazione:   { label: 'Abiuratore' },
-      divinazione:   { label: 'Divinatore' },
-      evocazione:    { label: 'Invocatore' },
-      illusione:     { label: 'Illusionista' }
+      abiurazione: { label: { it: 'Abiuratore', en: 'Abjurer' } },
+      divinazione: { label: { it: 'Divinatore', en: 'Diviner' } },
+      evocazione:  { label: { it: 'Invocatore', en: 'Evoker' } },
+      illusione:   { label: { it: 'Illusionista', en: 'Illusionist' } }
     }
   },
   monaco: {
-    hd: 8, saves: ['str', 'dex'], spellAbility: '', p3Mode: 'martial', label: 'Monaco',
+    hd: 8, saves: ['str', 'dex'], spellAbility: '', p3Mode: 'martial',
+    label: { it: 'Monaco', en: 'Monk' },
     subclasses: {
-      elementi:       { label: 'Guerriero degli Elementi' },
-      mano_aperta:    { label: 'Guerriero della Mano Aperta' },
-      misericordia:   { label: 'Guerriero della Misericordia' },
-      ombra:          { label: 'Guerriero dell’Ombra' }
+      elementi:     { label: { it: 'Guerriero degli Elementi', en: 'Warrior of the Elements' } },
+      mano_aperta:  { label: { it: 'Guerriero della Mano Aperta', en: 'Warrior of the Open Hand' } },
+      misericordia: { label: { it: 'Guerriero della Misericordia', en: 'Warrior of Mercy' } },
+      ombra:        { label: { it: 'Guerriero dell’Ombra', en: 'Warrior of Shadow' } }
     }
   },
   paladino: {
-    hd: 10, saves: ['wis', 'cha'], spellAbility: 'cha', p3Mode: 'spells', label: 'Paladino',
+    hd: 10, saves: ['wis', 'cha'], spellAbility: 'cha', p3Mode: 'spells',
+    label: { it: 'Paladino', en: 'Paladin' },
     subclasses: {
-      antichi:    { label: 'Giuramento degli Antichi' },
-      devozione:  { label: 'Giuramento di Devozione' },
-      gloria:     { label: 'Giuramento di Gloria' },
-      vendetta:   { label: 'Giuramento di Vendetta' }
+      antichi:   { label: { it: 'Giuramento degli Antichi', en: 'Oath of the Ancients' } },
+      devozione: { label: { it: 'Giuramento di Devozione', en: 'Oath of Devotion' } },
+      gloria:    { label: { it: 'Giuramento di Gloria', en: 'Oath of Glory' } },
+      vendetta:  { label: { it: 'Giuramento di Vendetta', en: 'Oath of Vengeance' } }
     }
   },
   ranger: {
-    hd: 10, saves: ['str', 'dex'], spellAbility: 'wis', p3Mode: 'spells', label: 'Ranger',
+    hd: 10, saves: ['str', 'dex'], spellAbility: 'wis', p3Mode: 'spells',
+    label: { it: 'Ranger', en: 'Ranger' },
     subclasses: {
-      cacciatore:         { label: 'Cacciatore' },
-      cacciatore_oscurita:{ label: 'Cacciatore delle Tenebre' },
-      signore_bestie:     { label: 'Signore delle Bestie' },
-      viandante_fatato:   { label: 'Viandante Fatato' }
+      cacciatore:          { label: { it: 'Cacciatore', en: 'Hunter' } },
+      cacciatore_oscurita: { label: { it: 'Cacciatore delle Tenebre', en: 'Gloom Stalker' } },
+      signore_bestie:      { label: { it: 'Signore delle Bestie', en: 'Beast Master' } },
+      viandante_fatato:    { label: { it: 'Viandante Fatato', en: 'Fey Wanderer' } }
     }
   },
   stregone: {
-    hd: 6, saves: ['con', 'cha'], spellAbility: 'cha', p3Mode: 'spells', label: 'Stregone',
+    hd: 6, saves: ['con', 'cha'], spellAbility: 'cha', p3Mode: 'spells',
+    label: { it: 'Stregone', en: 'Sorcerer' },
     subclasses: {
-      draconica:    { label: 'Stregoneria Draconica' },
-      magia_selvaggia: { label: 'Magia Selvaggia' },
-      mente_aberrante: { label: 'Mente Aberrante' },
-      meccanica:    { label: 'Anima Meccanica' }
+      draconica:       { label: { it: 'Stregoneria Draconica', en: 'Draconic Sorcery' } },
+      magia_selvaggia: { label: { it: 'Magia Selvaggia', en: 'Wild Magic Sorcery' } },
+      mente_aberrante: { label: { it: 'Mente Aberrante', en: 'Aberrant Sorcery' } },
+      meccanica:       { label: { it: 'Anima Meccanica', en: 'Clockwork Sorcery' } }
     }
   },
   warlock: {
-    hd: 8, saves: ['wis', 'cha'], spellAbility: 'cha', p3Mode: 'spells', label: 'Warlock',
+    hd: 8, saves: ['wis', 'cha'], spellAbility: 'cha', p3Mode: 'spells',
+    label: { it: 'Warlock', en: 'Warlock' },
     subclasses: {
-      archfey:       { label: 'Patrono Signore Fatato' },
-      celestiale:    { label: 'Patrono Celestiale' },
-      immondo:       { label: 'Patrono Immondo' },
-      grande_antico: { label: 'Patrono Grande Antico' }
+      archfey:       { label: { it: 'Patrono Signore Fatato', en: 'Archfey Patron' } },
+      celestiale:    { label: { it: 'Patrono Celestiale', en: 'Celestial Patron' } },
+      immondo:       { label: { it: 'Patrono Immondo', en: 'Fiend Patron' } },
+      grande_antico: { label: { it: 'Patrono Grande Antico', en: 'Great Old One Patron' } }
     }
   }
 };
 
 let charData = {
+  lang: 'it',
   proficiencies: {},
   spentPips: {},
   p3Override: 'auto',
@@ -126,34 +345,89 @@ let charData = {
 
 let rulesDatabase = null;
 
+function getLang() {
+  return charData.lang === 'en' ? 'en' : 'it';
+}
+
+function t(key) {
+  const lang = getLang();
+  return (I18N[lang] && I18N[lang][key]) || I18N.it[key] || key;
+}
+
 // =========================================================================
 // INIZIALIZZAZIONE
 // =========================================================================
 document.addEventListener('DOMContentLoaded', () => {
-  buildSpellsGrid();
   loadFromLocalStorage();
+  const langSel = document.getElementById('select-lang');
+  if (langSel) langSel.value = getLang();
+
+  buildSpellsGrid();
+  populateClassDropdown(charData.charClass || '');
   populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
+  populateFormFromData();
+  applyLanguage();
   bindEvents();
   recalculateAll();
   registerServiceWorker();
 });
 
 // =========================================================================
-// GESTIONE MENU SOTTOCLASSE
+// APPLICAZIONE LINGUA (IT / EN)
 // =========================================================================
+function applyLanguage() {
+  const lang = getLang();
+  document.documentElement.lang = lang;
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (I18N[lang][key]) el.textContent = I18N[lang][key];
+  });
+
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const key = el.dataset.i18nPh;
+    if (I18N[lang][key]) el.placeholder = I18N[lang][key];
+  });
+
+  document.querySelectorAll('[data-i18n-skill]').forEach(el => {
+    const sk = el.dataset.i18nSkill;
+    if (I18N[lang].skills[sk]) el.innerHTML = I18N[lang].skills[sk];
+  });
+
+  populateClassDropdown(charData.charClass || '');
+  populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
+  populateDatalistsFromFirebase();
+}
+
+function populateClassDropdown(selectedClass = '') {
+  const clsSelect = document.getElementById('select-class');
+  if (!clsSelect) return;
+  const lang = getLang();
+
+  clsSelect.innerHTML = `<option value="">${t('chooseClass')}</option>`;
+  Object.entries(BASE_CLASSES_55E).forEach(([key, obj]) => {
+    const opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = obj.label[lang];
+    if (key === selectedClass) opt.selected = true;
+    clsSelect.appendChild(opt);
+  });
+}
+
 function populateSubclassDropdown(classKey, selectedSub = '') {
   const subSelect = document.getElementById('select-subclass');
   if (!subSelect) return;
+  const lang = getLang();
 
   const info = BASE_CLASSES_55E[classKey];
-  subSelect.innerHTML = '<option value="">— Sottoclasse (Liv. 3+) —</option>';
+  subSelect.innerHTML = `<option value="">${t('chooseSubclass')}</option>`;
 
   if (!info || !info.subclasses) return;
 
   Object.entries(info.subclasses).forEach(([subKey, subObj]) => {
     const opt = document.createElement('option');
     opt.value = subKey;
-    opt.textContent = subObj.label;
+    opt.textContent = subObj.label[lang];
     if (subKey === selectedSub) opt.selected = true;
     subSelect.appendChild(opt);
   });
@@ -188,7 +462,7 @@ function buildSpellsGrid() {
       if (lvl === 0) {
         header.innerHTML = `
           <span class="lvl-badge">0</span>
-          <span style="font-size:0.75rem;font-weight:800;letter-spacing:0.5px;">TRUCCHETTI</span>
+          <span style="font-size:0.75rem;font-weight:800;letter-spacing:0.5px;">${t('cantrips')}</span>
         `;
       } else {
         header.innerHTML = `
@@ -217,7 +491,7 @@ function buildSpellsGrid() {
 
         line.innerHTML = `
           ${prepHtml}
-          <input type="text" data-field="spell_name_${lvl}_${i}" placeholder="${lvl === 0 ? 'Trucchetto...' : 'Incantesimo...'}">
+          <input type="text" data-field="spell_name_${lvl}_${i}" placeholder="${lvl === 0 ? t('phCantrip') : t('phSpell')}">
         `;
         card.appendChild(line);
       }
@@ -233,10 +507,11 @@ function buildSpellsGrid() {
 // COSTRUZIONE DINAMICA PAGINA 3 (PLANCIA CLASSE & SOTTOCLASSE)
 // =========================================================================
 function renderDynamicPage3(classKey, subKey, level, profBonus, mods) {
+  const lang = getLang();
+  const isEn = lang === 'en';
   const info = BASE_CLASSES_55E[classKey];
   const subInfo = (info && info.subclasses && info.subclasses[subKey]) ? info.subclasses[subKey] : null;
 
-  // Determina modalità effettiva (priorità all'override manuale, poi alla sottoclasse, poi alla classe)
   const defaultMode = (subInfo && subInfo.p3Mode) ? subInfo.p3Mode : (info ? info.p3Mode : 'spells');
   const mode = charData.p3Override === 'auto' ? defaultMode : charData.p3Override;
 
@@ -252,24 +527,24 @@ function renderDynamicPage3(classKey, subKey, level, profBonus, mods) {
   if (mode === 'spells') {
     if (martialView) martialView.hidden = true;
     if (spellsView) spellsView.hidden = false;
-    if (tabBtn) tabBtn.textContent = '3. Incantesimi';
+    if (tabBtn) tabBtn.textContent = t('tabSpells');
     if (modeLabel) {
       modeLabel.textContent = subInfo
-        ? `Grimorio & Slot • ${info.label} (${subInfo.label})`
-        : 'Vista Grimorio & Slot Incantesimo';
+        ? `${isEn ? 'Spellbook & Slots' : 'Grimorio & Slot'} • ${info.label[lang]} (${subInfo.label[lang]})`
+        : (isEn ? 'Spellbook & Spell Slots View' : 'Vista Grimorio & Slot Incantesimo');
     }
     return;
   }
 
   if (martialView) martialView.hidden = false;
   if (spellsView) spellsView.hidden = true;
-  if (tabBtn) tabBtn.textContent = info ? `3. ${info.label}` : '3. Classe';
+  if (tabBtn) tabBtn.textContent = info ? `3. ${info.label[lang]}` : t('tabClassFallback');
 
   const fullTitle = info
-    ? (subInfo ? `${info.label} — ${subInfo.label} (Liv. ${level})` : `${info.label} (Liv. ${level})`)
-    : 'Plancia di Classe';
+    ? (subInfo ? `${info.label[lang]} — ${subInfo.label[lang]} (Lvl. ${level})` : `${info.label[lang]} (Lvl. ${level})`)
+    : (isEn ? 'Class Board' : 'Plancia di Classe');
 
-  if (modeLabel) modeLabel.textContent = `Plancia Dinamica • ${fullTitle}`;
+  if (modeLabel) modeLabel.textContent = `${isEn ? 'Dynamic Board' : 'Plancia Dinamica'} • ${fullTitle}`;
   const subDisplay = document.getElementById('p3-subclass-display');
   if (subDisplay) subDisplay.value = fullTitle;
 
@@ -287,60 +562,60 @@ function renderDynamicPage3(classKey, subKey, level, profBonus, mods) {
     const psiDieSize = level >= 17 ? 'd12' : level >= 11 ? 'd10' : level >= 5 ? 'd8' : 'd6';
 
     kpiBar.innerHTML = `
-      <div class="spell-stat-box"><div class="spell-calc-num">${sneakDice}</div><label>ATTACCO FURTIVO</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${cunningDc}</div><label>CD COLPO SCALTRO (DES)</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${isSoulknife ? psiDiceCount + psiDieSize : (subInfo ? subInfo.label.split(' ')[0] : '—')}</div><label>${isSoulknife ? 'ENERGIA PSIONICA' : 'SPECIALIZZAZIONE'}</label></div>
+      <div class="spell-stat-box"><div class="spell-calc-num">${sneakDice}</div><label>${isEn ? 'SNEAK ATTACK' : 'ATTACCO FURTIVO'}</label></div>
+      <div class="spell-stat-box"><div class="spell-calc-num">${cunningDc}</div><label>${isEn ? 'CUNNING STRIKE DC (DEX)' : 'CD COLPO SCALTRO (DES)'}</label></div>
+      <div class="spell-stat-box"><div class="spell-calc-num">${isSoulknife ? psiDiceCount + psiDieSize : (subInfo ? subInfo.label[lang].split(' ')[0] : '—')}</div><label>${isSoulknife ? (isEn ? 'PSIONIC ENERGY' : 'ENERGIA PSIONICA') : (isEn ? 'SPECIALIZATION' : 'SPECIALIZZAZIONE')}</label></div>
     `;
 
     let leftPanelHtml = '';
     if (isSoulknife) {
       leftPanelHtml = `
-        <p style="font-size:0.76rem;color:var(--ink-muted);text-align:center;">Dadi Energia Psionica (${psiDieSize}) • Riposo Breve: +1 dado</p>
+        <p style="font-size:0.76rem;color:var(--ink-muted);text-align:center;">${isEn ? `Psionic Energy Dice (${psiDieSize}) • Short Rest: +1 die` : `Dadi Energia Psionica (${psiDieSize}) • Riposo Breve: +1 dado`}</p>
         <div class="resource-pips-row">${buildPipsHtml('rogue_psi', psiDiceCount, psiDieSize)}</div>
         <ul class="maneuver-list" style="margin-bottom:8px;">
-          <li><strong>Lame Psichiche:</strong> 1d6 Psichico (60 ft) + Azione Bonus 1d4 Psichico.</li>
-          <li><strong>Abilità Potenziata:</strong> Aggiungi 1 dado psionico a una prova fallita (speso solo se riesce).</li>
-          <li><strong>Sussurri Psichici:</strong> Telepatia fino a ${profBonus} creature per ore = risultato dado.</li>
-          ${level >= 9 ? '<li><strong>Lame Guidate & Teletrasporto:</strong> Aggiungi dado al tiro per colpire o teletrasportati fino a 10 × dado piedi.</li>' : ''}
+          <li><strong>${isEn ? 'Psychic Blades:' : 'Lame Psichiche:'}</strong> ${isEn ? '1d6 Psychic (60 ft) + Bonus Action 1d4 Psychic.' : '1d6 Psichico (18 m) + Azione Bonus 1d4 Psichico.'}</li>
+          <li><strong>${isEn ? 'Psi-Bolstered Knack:' : 'Abilità Potenziata:'}</strong> ${isEn ? 'Add 1 Psionic die to a failed skill check (expended only if it succeeds).' : 'Aggiungi 1 dado psionico a una prova fallita (speso solo se riesce).'}</li>
+          <li><strong>${isEn ? 'Psychic Whispers:' : 'Sussurri Psichici:'}</strong> ${isEn ? `Telepathy up to ${profBonus} creatures for hours = die roll.` : `Telepatia fino a ${profBonus} creature per ore = risultato dado.`}</li>
+          ${level >= 9 ? `<li><strong>${isEn ? 'Soul Blades:' : 'Lame Guidate & Teletrasporto:'}</strong> ${isEn ? 'Add die to missed attack roll or teleport up to 10 × roll ft.' : 'Aggiungi dado al tiro per colpire o teletrasportati fino a 3 × dado metri.'}</li>` : ''}
         </ul>
-        <textarea style="min-height:110px;" data-field="classResourceNotes" placeholder="Note aggiuntive Soulknife...">${charData.classResourceNotes || ''}</textarea>
+        <textarea style="min-height:110px;" data-field="classResourceNotes" placeholder="${isEn ? 'Additional Soulknife notes...' : 'Note aggiuntive Soulknife...'}">${charData.classResourceNotes || ''}</textarea>
       `;
     } else if (isAssassin) {
       leftPanelHtml = `
         <ul class="maneuver-list" style="margin-bottom:8px;">
-          <li><strong>Assassinare:</strong> Vantaggio al tiro di Iniziativa e contro creature che non hanno ancora agito nel 1° turno (+${level} danni extra al primo Furtivo).</li>
-          <li><strong>Strumenti dell’Assassino:</strong> Competenza nel Kit da Camuffamento e Kit da Avvelenatore.</li>
-          ${level >= 9 ? '<li><strong>Armi Infiltranti:</strong> Quando usi il Colpo Scaltro Veleno, ignori la resistenza al veleno e infliggi +2d6 danni extra.</li>' : ''}
+          <li><strong>${isEn ? 'Assassinate:' : 'Assassinare:'}</strong> ${isEn ? `Advantage on Initiative and attacks vs creatures that haven't acted in round 1 (+${level} extra damage on first Sneak Attack).` : `Vantaggio all'Iniziativa e agli attacchi contro chi non ha ancora agito nel 1° turno (+${level} danni extra al primo Furtivo).`}</li>
+          <li><strong>${isEn ? 'Assassin’s Tools:' : 'Strumenti dell’Assassino:'}</strong> ${isEn ? 'Proficiency with Disguise Kit and Poisoner’s Kit.' : 'Competenza nel Kit da Camuffamento e Kit da Avvelenatore.'}</li>
+          ${level >= 9 ? `<li><strong>${isEn ? 'Infiltrating Weapons:' : 'Armi Infiltranti:'}</strong> ${isEn ? 'Cunning Strike Poison ignores Poison resistance and deals +2d6 extra damage.' : 'Colpo Scaltro Veleno ignora la resistenza al veleno e infligge +2d6 danni extra.'}</li>` : ''}
         </ul>
-        <textarea style="min-height:140px;" data-field="classResourceNotes" placeholder="Identità false, veleni preparati e bersagli...">${charData.classResourceNotes || ''}</textarea>
+        <textarea style="min-height:140px;" data-field="classResourceNotes" placeholder="${isEn ? 'Cover identities, poisons and targets...' : 'Identità false, veleni preparati e bersagli...'}">${charData.classResourceNotes || ''}</textarea>
       `;
     } else {
       leftPanelHtml = `
-        <textarea class="martial-notes-area" data-field="classResourceNotes" placeholder="Privilegi di Sottoclasse (Furfante, Schivata Prodigiosa, Elusione, Colpo di Fortuna)...">${charData.classResourceNotes || ''}</textarea>
+        <textarea class="martial-notes-area" data-field="classResourceNotes" placeholder="${isEn ? 'Subclass features, Uncanny Dodge, Evasion, Stroke of Luck...' : 'Privilegi di Sottoclasse, Schivata Prodigiosa, Elusione, Colpo di Fortuna...'}">${charData.classResourceNotes || ''}</textarea>
       `;
     }
 
     grid.innerHTML = `
       <div class="box-panel">
         <div>${leftPanelHtml}</div>
-        <div class="box-footer-title">RISORSE &amp; PRIVILEGI SOTTOCLASSE</div>
+        <div class="box-footer-title">${isEn ? 'SUBCLASS RESOURCES & FEATURES' : 'RISORSE & PRIVILEGI SOTTOCLASSE'}</div>
       </div>
 
       <div class="box-panel">
         <ul class="maneuver-list">
-          <li><strong>Azione Scaltra (Azione Bonus):</strong> Scatto, Disimpegno o Nascondersi.</li>
-          <li><strong>Mira Stabile (Azione Bonus):</strong> Vantaggio al prossimo tiro per colpire se non ti muovi.</li>
-          <li><strong>Veleno (-1d6 Furtivo):</strong> TS Costituzione o Avvelenato per 1 min.</li>
-          <li><strong>Sbilanciare (-1d6 Furtivo):</strong> TS Destrezza o Prono (creature Grandi o inferiori).</li>
-          <li><strong>Ritirata (-1d6 Furtivo):</strong> Muoviti fino a metà velocità senza provocare attacchi d'opportunità.</li>
-          ${level >= 14 ? '<li><strong>Colpi Implacabili (Liv. 14+):</strong> Usa fino a due effetti di Colpo Scaltro sullo stesso attacco.</li>' : ''}
+          <li><strong>${isEn ? 'Cunning Action (Bonus Action):' : 'Azione Scaltra (Azione Bonus):'}</strong> ${isEn ? 'Dash, Disengage, or Hide.' : 'Scatto, Disimpegno o Nascondersi.'}</li>
+          <li><strong>${isEn ? 'Steady Aim (Bonus Action):' : 'Mira Stabile (Azione Bonus):'}</strong> ${isEn ? 'Advantage on next attack roll if you don’t move.' : 'Vantaggio al prossimo tiro per colpire se non ti muovi.'}</li>
+          <li><strong>${isEn ? 'Poison (-1d6 Sneak):' : 'Veleno (-1d6 Furtivo):'}</strong> ${isEn ? 'Con save or Poisoned for 1 min.' : 'TS Costituzione o Avvelenato per 1 min.'}</li>
+          <li><strong>${isEn ? 'Trip (-1d6 Sneak):' : 'Sbilanciare (-1d6 Furtivo):'}</strong> ${isEn ? 'Dex save or Prone (Large or smaller).' : 'TS Destrezza o Prono (creature Grandi o inferiori).'}</li>
+          <li><strong>${isEn ? 'Withdraw (-1d6 Sneak):' : 'Ritirata (-1d6 Furtivo):'}</strong> ${isEn ? 'Move up to half speed without provoking Opportunity Attacks.' : 'Muoviti fino a metà velocità senza provocare attacchi d\'opportunità.'}</li>
+          ${level >= 14 ? `<li><strong>${isEn ? 'Devious Strikes (Lvl 14+):' : 'Colpi Implacabili (Liv. 14+):'}</strong> ${isEn ? 'Use up to two Cunning Strike effects on the same attack.' : 'Usa fino a due effetti di Colpo Scaltro sullo stesso attacco.'}</li>` : ''}
         </ul>
-        <div class="box-footer-title">AZIONE SCALTRA &amp; COLPO SCALTRO (5.5E)</div>
+        <div class="box-footer-title">${isEn ? 'CUNNING ACTION & CUNNING STRIKE (5.5E)' : 'AZIONE SCALTRA & COLPO SCALTRO (5.5E)'}</div>
       </div>
 
       <div class="box-panel">
-        <textarea class="martial-notes-area" data-field="classExtraNotes" placeholder="Strumenti da Scasso, Maestrie nelle Armi attive (Vex, Nick) e appunti tattici...">${charData.classExtraNotes || ''}</textarea>
-        <div class="box-footer-title">MAESTRIE ARMI, STRUMENTI &amp; NOTE</div>
+        <textarea class="martial-notes-area" data-field="classExtraNotes" placeholder="${isEn ? 'Thieves’ Tools, active Weapon Masteries (Vex, Nick) and tactical notes...' : 'Strumenti da Scasso, Maestrie nelle Armi attive (Vex, Nick) e appunti tattici...'}">${charData.classExtraNotes || ''}</textarea>
+        <div class="box-footer-title">${isEn ? 'WEAPON MASTERIES, TOOLS & NOTES' : 'MAESTRIE ARMI, STRUMENTI & NOTE'}</div>
       </div>
     `;
   } else if (classKey === 'guerriero') {
@@ -352,30 +627,30 @@ function renderDynamicPage3(classKey, subKey, level, profBonus, mods) {
     const supDieSize = level >= 18 ? 'd12' : level >= 10 ? 'd10' : 'd8';
 
     kpiBar.innerHTML = `
-      <div class="spell-stat-box"><div class="spell-calc-num">1d10+${level}</div><label>RECUPERARE ENERGIE</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${maneuverDc}</div><label>CD MANOVRE / MAESTRIE</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${isBattleMaster ? supDiceCount + supDieSize : (level >= 20 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1)}</div><label>${isBattleMaster ? 'DADI SUPERIORITÀ' : 'ATTACCHI PER AZIONE'}</label></div>
+      <div class="spell-stat-box"><div class="spell-calc-num">1d10+${level}</div><label>${isEn ? 'SECOND WIND' : 'RECUPERARE ENERGIE'}</label></div>
+      <div class="spell-stat-box"><div class="spell-calc-num">${maneuverDc}</div><label>${isEn ? 'MANEUVER / MASTERY DC' : 'CD MANOVRE / MAESTRIE'}</label></div>
+      <div class="spell-stat-box"><div class="spell-calc-num">${isBattleMaster ? supDiceCount + supDieSize : (level >= 20 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1)}</div><label>${isBattleMaster ? (isEn ? 'SUPERIORITY DICE' : 'DADI SUPERIORITÀ') : (isEn ? 'ATTACKS PER ACTION' : 'ATTACCHI PER AZIONE')}</label></div>
     `;
 
     grid.innerHTML = `
       <div class="box-panel">
         <div>
-          <strong style="font-size:0.72rem;">Recuperare Energie (Second Wind)</strong>
+          <strong style="font-size:0.72rem;">${isEn ? 'Second Wind Uses' : 'Recuperare Energie (Second Wind)'}</strong>
           <div class="resource-pips-row">${buildPipsHtml('ftr_sw', secondWindUses, 'SW')}</div>
-          <strong style="font-size:0.72rem;">Azione Impetuosa &amp; Indomito</strong>
+          <strong style="font-size:0.72rem;">${isEn ? 'Action Surge & Indomitable' : 'Azione Impetuosa & Indomito'}</strong>
           <div class="resource-pips-row">${buildPipsHtml('ftr_as', actionSurgeUses + (level >= 9 ? 1 : 0), '⚡')}</div>
-          ${isBattleMaster ? `<strong style="font-size:0.72rem;">Dadi Superiorità (${supDieSize})</strong><div class="resource-pips-row">${buildPipsHtml('ftr_sup', supDiceCount, supDieSize)}</div>` : ''}
-          <textarea style="min-height:140px;" data-field="classResourceNotes" placeholder="Manovre conosciute o privilegi di sottoclasse...">${charData.classResourceNotes || ''}</textarea>
+          ${isBattleMaster ? `<strong style="font-size:0.72rem;">${isEn ? `Superiority Dice (${supDieSize})` : `Dadi Superiorità (${supDieSize})`}</strong><div class="resource-pips-row">${buildPipsHtml('ftr_sup', supDiceCount, supDieSize)}</div>` : ''}
+          <textarea style="min-height:140px;" data-field="classResourceNotes" placeholder="${isEn ? 'Known maneuvers or subclass features...' : 'Manovre conosciute o privilegi di sottoclasse...'}">${charData.classResourceNotes || ''}</textarea>
         </div>
-        <div class="box-footer-title">RISORSE DEL GUERRIERO</div>
+        <div class="box-footer-title">${isEn ? 'FIGHTER RESOURCES' : 'RISORSE DEL GUERRIERO'}</div>
       </div>
       <div class="box-panel">
-        <textarea class="martial-notes-area" data-field="classExtraNotes" placeholder="Maestrie nelle Armi (Weapon Mastery 5.5e) e Padronanza Tattica...">${charData.classExtraNotes || ''}</textarea>
-        <div class="box-footer-title">MAESTRIE NELLE ARMI (5.5E)</div>
+        <textarea class="martial-notes-area" data-field="classExtraNotes" placeholder="${isEn ? 'Weapon Masteries (5.5e) and Tactical Master...' : 'Maestrie nelle Armi (Weapon Mastery 5.5e) e Padronanza Tattica...'}">${charData.classExtraNotes || ''}</textarea>
+        <div class="box-footer-title">${isEn ? 'WEAPON MASTERIES (5.5E)' : 'MAESTRIE NELLE ARMI (5.5E)'}</div>
       </div>
       <div class="box-panel">
-        <textarea class="martial-notes-area" data-field="classTacticsNotes" placeholder="Stile di Combattimento, talenti marziali e combo...">${charData.classTacticsNotes || ''}</textarea>
-        <div class="box-footer-title">STILE DI COMBATTIMENTO &amp; NOTE</div>
+        <textarea class="martial-notes-area" data-field="classTacticsNotes" placeholder="${isEn ? 'Fighting Style, martial feats and combos...' : 'Stile di Combattimento, talenti marziali e combo...'}">${charData.classTacticsNotes || ''}</textarea>
+        <div class="box-footer-title">${isEn ? 'FIGHTING STYLE & NOTES' : 'STILE DI COMBATTIMENTO & NOTE'}</div>
       </div>
     `;
   } else if (classKey === 'barbaro') {
@@ -383,31 +658,31 @@ function renderDynamicPage3(classKey, subKey, level, profBonus, mods) {
     const rageDmg = level >= 16 ? '+4' : level >= 9 ? '+3' : '+2';
 
     kpiBar.innerHTML = `
-      <div class="spell-stat-box"><div class="spell-calc-num">${rages}</div><label>USI DI IRA</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${rageDmg}</div><label>DANNI EXTRA IRA</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${8 + profBonus + mods.str}</div><label>CD COLPO BRUTALE</label></div>
+      <div class="spell-stat-box"><div class="spell-calc-num">${rages}</div><label>${isEn ? 'RAGE USES' : 'USI DI IRA'}</label></div>
+      <div class="spell-stat-box"><div class="spell-calc-num">${rageDmg}</div><label>${isEn ? 'RAGE DAMAGE' : 'DANNI EXTRA IRA'}</label></div>
+      <div class="spell-stat-box"><div class="spell-calc-num">${8 + profBonus + mods.str}</div><label>${isEn ? 'BRUTAL STRIKE DC' : 'CD COLPO BRUTALE'}</label></div>
     `;
 
     grid.innerHTML = `
       <div class="box-panel">
         <div>
-          <strong style="font-size:0.72rem;">Contatore Ire Giornaliere</strong>
+          <strong style="font-size:0.72rem;">${isEn ? 'Daily Rages Counter' : 'Contatore Ire Giornaliere'}</strong>
           <div class="resource-pips-row">${buildPipsHtml('brb_rage', rages, '🔥')}</div>
-          <textarea class="martial-notes-area" data-field="classResourceNotes" placeholder="Privilegi del Cammino Primordiale e resistenze attive...">${charData.classResourceNotes || ''}</textarea>
+          <textarea class="martial-notes-area" data-field="classResourceNotes" placeholder="${isEn ? 'Primal Path features and active resistances...' : 'Privilegi del Cammino Primordiale e resistenze attive...'}">${charData.classResourceNotes || ''}</textarea>
         </div>
-        <div class="box-footer-title">IRA &amp; CAMMINO PRIMORDIALE</div>
+        <div class="box-footer-title">${isEn ? 'RAGE & PRIMAL PATH' : 'IRA & CAMMINO PRIMORDIALE'}</div>
       </div>
       <div class="box-panel">
         <ul class="maneuver-list">
-          <li><strong>Ira (Azione Bonus):</strong> Resistenza ai danni Contundenti, Perforanti e Taglienti; vantaggio prove/TS Forza.</li>
-          <li><strong>Attacco Irruento:</strong> Vantaggio agli attacchi su Forza, ma i nemici hanno vantaggio contro di te.</li>
-          <li><strong>Colpo Brutale (Liv. 9+):</strong> Rinuncia al vantaggio per +1d10 danni ed effetti di spinta/rallentamento.</li>
+          <li><strong>${isEn ? 'Rage (Bonus Action):' : 'Ira (Azione Bonus):'}</strong> ${isEn ? 'Resistance to Bludgeoning, Piercing, Slashing; Advantage on Str checks/saves.' : 'Resistenza ai danni Contundenti, Perforanti e Taglienti; vantaggio prove/TS Forza.'}</li>
+          <li><strong>${isEn ? 'Reckless Attack:' : 'Attacco Irruento:'}</strong> ${isEn ? 'Advantage on Str attacks, enemies have Advantage against you.' : 'Vantaggio agli attacchi su Forza, ma i nemici hanno vantaggio contro di te.'}</li>
+          <li><strong>${isEn ? 'Brutal Strike (Lvl 9+):' : 'Colpo Brutale (Liv. 9+):'}</strong> ${isEn ? 'Forgo Advantage for +1d10 damage and push/hamstring effects.' : 'Rinuncia al vantaggio per +1d10 danni ed effetti di spinta/rallentamento.'}</li>
         </ul>
-        <div class="box-footer-title">MANOVRE DEL BARBARO (5.5E)</div>
+        <div class="box-footer-title">${isEn ? 'BARBARIAN MANEUVERS (5.5E)' : 'MANOVRE DEL BARBARO (5.5E)'}</div>
       </div>
       <div class="box-panel">
-        <textarea class="martial-notes-area" data-field="classExtraNotes" placeholder="Maestrie nelle Armi e note di combattimento...">${charData.classExtraNotes || ''}</textarea>
-        <div class="box-footer-title">MAESTRIE ARMI &amp; NOTE</div>
+        <textarea class="martial-notes-area" data-field="classExtraNotes" placeholder="${isEn ? 'Weapon Masteries and combat notes...' : 'Maestrie nelle Armi e note di combattimento...'}">${charData.classExtraNotes || ''}</textarea>
+        <div class="box-footer-title">${isEn ? 'WEAPON MASTERIES & NOTES' : 'MAESTRIE ARMI & NOTE'}</div>
       </div>
     `;
   } else {
@@ -416,32 +691,32 @@ function renderDynamicPage3(classKey, subKey, level, profBonus, mods) {
     const focusDc = 8 + profBonus + mods.wis;
 
     kpiBar.innerHTML = `
-      <div class="spell-stat-box"><div class="spell-calc-num">${focusPts}</div><label>PUNTI CONCENTRAZIONE</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${maDie}</div><label>DADO ARTI MARZIALI</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${focusDc}</div><label>CD CONCENTRAZIONE (SAG)</label></div>
+      <div class="spell-stat-box"><div class="spell-calc-num">${focusPts}</div><label>${isEn ? 'FOCUS POINTS' : 'PUNTI CONCENTRAZIONE'}</label></div>
+      <div class="spell-stat-box"><div class="spell-calc-num">${maDie}</div><label>${isEn ? 'MARTIAL ARTS DIE' : 'DADO ARTI MARZIALI'}</label></div>
+      <div class="spell-stat-box"><div class="spell-calc-num">${focusDc}</div><label>${isEn ? 'FOCUS SAVE DC (WIS)' : 'CD CONCENTRAZIONE (SAG)'}</label></div>
     `;
 
     grid.innerHTML = `
       <div class="box-panel">
         <div>
-          <strong style="font-size:0.72rem;">Punti Concentrazione (Focus)</strong>
+          <strong style="font-size:0.72rem;">${isEn ? 'Focus Points' : 'Punti Concentrazione (Focus)'}</strong>
           <div class="resource-pips-row">${buildPipsHtml('mnk_focus', Math.max(focusPts, 2), '☯')}</div>
-          <textarea class="martial-notes-area" data-field="classResourceNotes" placeholder="Privilegi della Sottoclasse Monastica...">${charData.classResourceNotes || ''}</textarea>
+          <textarea class="martial-notes-area" data-field="classResourceNotes" placeholder="${isEn ? 'Monastic Subclass features...' : 'Privilegi della Sottoclasse Monastica...'}">${charData.classResourceNotes || ''}</textarea>
         </div>
-        <div class="box-footer-title">CONCENTRAZIONE &amp; SOTTOCLASSE</div>
+        <div class="box-footer-title">${isEn ? 'FOCUS & SUBCLASS' : 'CONCENTRAZIONE & SOTTOCLASSE'}</div>
       </div>
       <div class="box-panel">
         <ul class="maneuver-list">
-          <li><strong>Raffica di Colpi (1 Punto):</strong> Due attacchi senz'armi con Azione Bonus (3 dal liv. 10).</li>
-          <li><strong>Difesa Paziente (Azione Bonus):</strong> Disimpegno gratis; 1 Punto per aggiungere Schivata.</li>
-          <li><strong>Passo del Vento (Azione Bonus):</strong> Scatto gratis; 1 Punto per Disimpegno + Scatto e salto raddoppiato.</li>
-          <li><strong>Deviare Attacchi (Reazione):</strong> Riduci i danni subiti di 1d10 + mod Des + livello Monaco.</li>
+          <li><strong>${isEn ? 'Flurry of Blows (1 Focus):' : 'Raffica di Colpi (1 Punto):'}</strong> ${isEn ? 'Two unarmed strikes as Bonus Action (3 at lvl 10).' : 'Due attacchi senz\'armi con Azione Bonus (3 dal liv. 10).'}</li>
+          <li><strong>${isEn ? 'Patient Defense (Bonus Action):' : 'Difesa Paziente (Azione Bonus):'}</strong> ${isEn ? 'Free Disengage; 1 Focus to add Dodge.' : 'Disimpegno gratis; 1 Punto per aggiungere Schivata.'}</li>
+          <li><strong>${isEn ? 'Step of the Wind (Bonus Action):' : 'Passo del Vento (Azione Bonus):'}</strong> ${isEn ? 'Free Dash; 1 Focus for Disengage + Dash and doubled jump.' : 'Scatto gratis; 1 Punto per Disimpegno + Scatto e salto raddoppiato.'}</li>
+          <li><strong>${isEn ? 'Deflect Attacks (Reaction):' : 'Deviare Attacchi (Reazione):'}</strong> ${isEn ? 'Reduce damage by 1d10 + Dex mod + Monk level.' : 'Riduci i danni subiti di 1d10 + mod Des + livello Monaco.'}</li>
         </ul>
-        <div class="box-footer-title">DISCIPLINA DEL MONACO (5.5E)</div>
+        <div class="box-footer-title">${isEn ? 'MONK DISCIPLINE (5.5E)' : 'DISCIPLINA DEL MONACO (5.5E)'}</div>
       </div>
       <div class="box-panel">
-        <textarea class="martial-notes-area" data-field="classExtraNotes" placeholder="Maestrie nelle Armi da Monaco e note...">${charData.classExtraNotes || ''}</textarea>
-        <div class="box-footer-title">NOTE TATTICHE</div>
+        <textarea class="martial-notes-area" data-field="classExtraNotes" placeholder="${isEn ? 'Monk Weapon Masteries and tactical notes...' : 'Maestrie nelle Armi da Monaco e note...'}">${charData.classExtraNotes || ''}</textarea>
+        <div class="box-footer-title">${isEn ? 'TACTICAL NOTES' : 'NOTE TATTICHE'}</div>
       </div>
     `;
   }
@@ -494,6 +769,18 @@ function bindEvents() {
       }
     });
   });
+
+  // Cambio lingua IT / EN
+  const langSelect = document.getElementById('select-lang');
+  if (langSelect) {
+    langSelect.addEventListener('change', (e) => {
+      charData.lang = e.target.value;
+      buildSpellsGrid();
+      populateFormFromData();
+      applyLanguage();
+      saveAndRecalc();
+    });
+  }
 
   document.querySelectorAll('.mini-mode-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -603,6 +890,7 @@ function getProficiencyBonus(level) {
 function applyClassDefaults(classKey, subKey = '') {
   const info = BASE_CLASSES_55E[classKey];
   if (!info) return;
+  const lang = getLang();
 
   ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach(stat => {
     const key = `prof_save_${stat}`;
@@ -620,7 +908,7 @@ function applyClassDefaults(classKey, subKey = '') {
   const spellClassEl = document.getElementById('input-spell-class');
   const spellAbilEl = document.getElementById('select-spell-ability');
   if (effectiveSpellAbility) {
-    const label = subInfo && subInfo.spellAbility ? `${info.label} (${subInfo.label})` : info.label;
+    const label = subInfo && subInfo.spellAbility ? `${info.label[lang]} (${subInfo.label[lang]})` : info.label[lang];
     if (spellClassEl) { spellClassEl.value = label; charData.spellcastingClass = label; }
     if (spellAbilEl) { spellAbilEl.value = effectiveSpellAbility; charData.spellAbility = effectiveSpellAbility; }
   }
@@ -715,6 +1003,7 @@ function recalculateAll() {
 function renderDatabaseFeatures(classKey, subKey, lvl) {
   const container = document.getElementById('auto-features-badges');
   if (!container) return;
+  const lang = getLang();
 
   if (!rulesDatabase || !rulesDatabase.classes || !rulesDatabase.classes[classKey]) {
     container.innerHTML = '';
@@ -727,7 +1016,11 @@ function renderDatabaseFeatures(classKey, subKey, lvl) {
   if (clsData.features) {
     Object.entries(clsData.features).forEach(([fLvl, feats]) => {
       if (parseInt(fLvl, 10) <= lvl && Array.isArray(feats)) {
-        feats.forEach(f => badges.push({ title: `${f.name} (Liv. ${fLvl})`, desc: f.summary || '' }));
+        feats.forEach(f => {
+          const title = (typeof f.name === 'object') ? (f.name[lang] || f.name.it) : f.name;
+          const desc = (typeof f.summary === 'object') ? (f.summary[lang] || f.summary.it) : (f.summary || '');
+          badges.push({ title: `${title} (${lang === 'en' ? 'Lvl' : 'Liv.'} ${fLvl})`, desc });
+        });
       }
     });
   }
@@ -735,7 +1028,11 @@ function renderDatabaseFeatures(classKey, subKey, lvl) {
   if (subKey && clsData.subclasses && clsData.subclasses[subKey] && clsData.subclasses[subKey].features) {
     Object.entries(clsData.subclasses[subKey].features).forEach(([fLvl, feats]) => {
       if (parseInt(fLvl, 10) <= lvl && Array.isArray(feats)) {
-        feats.forEach(f => badges.push({ title: `${f.name} (Sottoclasse Liv. ${fLvl})`, desc: f.summary || '' }));
+        feats.forEach(f => {
+          const title = (typeof f.name === 'object') ? (f.name[lang] || f.name.it) : f.name;
+          const desc = (typeof f.summary === 'object') ? (f.summary[lang] || f.summary.it) : (f.summary || '');
+          badges.push({ title: `${title} (${lang === 'en' ? 'Subclass Lvl' : 'Sottoclasse Liv.'} ${fLvl})`, desc });
+        });
       }
     });
   }
@@ -758,7 +1055,8 @@ function saveToLocalStorage() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(charData));
     const status = document.getElementById('sync-status');
     if (status && !charData.firebaseUrl) {
-      status.textContent = 'Salvato in locale • ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const prefix = getLang() === 'en' ? 'Saved locally • ' : 'Salvato in locale • ';
+      status.textContent = prefix + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
   } catch (err) {
     console.warn('Errore salvataggio locale:', err);
@@ -771,7 +1069,6 @@ function loadFromLocalStorage() {
     if (!raw) return;
     const parsed = JSON.parse(raw);
     charData = { ...charData, ...parsed, proficiencies: parsed.proficiencies || {}, spentPips: parsed.spentPips || {} };
-    populateFormFromData();
   } catch (err) {
     console.warn('Errore caricamento locale:', err);
   }
@@ -827,12 +1124,16 @@ function importCharacterJson(e) {
     try {
       const imported = JSON.parse(ev.target.result);
       charData = { ...charData, ...imported, proficiencies: imported.proficiencies || {}, spentPips: imported.spentPips || {} };
+      const langSel = document.getElementById('select-lang');
+      if (langSel) langSel.value = getLang();
+      populateClassDropdown(charData.charClass || '');
       populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
       populateFormFromData();
+      applyLanguage();
       saveAndRecalc();
-      alert('Scheda personaggio importata con successo!');
+      alert(getLang() === 'en' ? 'Character imported successfully!' : 'Scheda personaggio importata con successo!');
     } catch (err) {
-      alert('File JSON non valido.');
+      alert(getLang() === 'en' ? 'Invalid JSON file.' : 'File JSON non valido.');
     }
   };
   reader.readAsText(file);
@@ -840,10 +1141,10 @@ function importCharacterJson(e) {
 
 async function configureOrSyncFirebase() {
   const currentUrl = charData.firebaseUrl || '';
-  const url = prompt(
-    'Incolla l’URL del tuo Firebase Realtime Database (es. https://tuo-progetto-default-rtdb.europe-west1.firebasedatabase.app):',
-    currentUrl
-  );
+  const msg = getLang() === 'en'
+    ? 'Paste your Firebase Realtime Database URL (e.g. https://your-project-default-rtdb.europe-west1.firebasedatabase.app):'
+    : 'Incolla l’URL del tuo Firebase Realtime Database (es. https://tuo-progetto-default-rtdb.europe-west1.firebasedatabase.app):';
+  const url = prompt(msg, currentUrl);
   if (!url) return;
 
   const cleanUrl = url.replace(/\/+$/, '');
@@ -851,7 +1152,7 @@ async function configureOrSyncFirebase() {
   saveToLocalStorage();
 
   const status = document.getElementById('sync-status');
-  if (status) status.textContent = 'Connessione a Firebase...';
+  if (status) status.textContent = getLang() === 'en' ? 'Connecting to Firebase...' : 'Connessione a Firebase...';
 
   try {
     const res = await fetch(`${cleanUrl}/dnd_rules_55e.json`);
@@ -859,30 +1160,31 @@ async function configureOrSyncFirebase() {
       rulesDatabase = await res.json();
       populateDatalistsFromFirebase();
       recalculateAll();
-      if (status) status.textContent = 'Connesso a Firebase (Manuale 5.5e attivo)';
-      alert('Collegamento a Firebase riuscito!');
+      if (status) status.textContent = getLang() === 'en' ? 'Connected to Firebase (5.5e Manual active)' : 'Connesso a Firebase (Manuale 5.5e attivo)';
+      alert(getLang() === 'en' ? 'Connected to Firebase!' : 'Collegamento a Firebase riuscito!');
     } else {
-      if (status) status.textContent = 'Firebase salvato (nodo regole non ancora popolato)';
-      alert('URL salvato! Ora possiamo caricare i file JSON del manuale su Firebase.');
+      if (status) status.textContent = getLang() === 'en' ? 'Firebase saved (rules node empty)' : 'Firebase salvato (nodo regole non ancora popolato)';
+      alert(getLang() === 'en' ? 'URL saved! Now we can upload the manual JSON blocks.' : 'URL salvato! Ora possiamo caricare i file JSON del manuale su Firebase.');
     }
   } catch (err) {
-    if (status) status.textContent = 'Errore connessione Firebase';
-    alert('Impossibile raggiungere il database. Verifica URL e regole di lettura.');
+    if (status) status.textContent = getLang() === 'en' ? 'Firebase connection error' : 'Errore connessione Firebase';
+    alert(getLang() === 'en' ? 'Cannot reach database. Check URL and read rules.' : 'Impossibile raggiungere il database. Verifica URL e regole di lettura.');
   }
 }
 
 function populateDatalistsFromFirebase() {
   if (!rulesDatabase) return;
+  const lang = getLang();
   const spList = document.getElementById('list-species');
   const bgList = document.getElementById('list-backgrounds');
 
   if (spList && rulesDatabase.species) {
     spList.innerHTML = Object.values(rulesDatabase.species)
-      .map(s => `<option value="${s.name}">`).join('');
+      .map(s => `<option value="${typeof s.name === 'object' ? (s.name[lang] || s.name.it) : s.name}">`).join('');
   }
   if (bgList && rulesDatabase.backgrounds) {
     bgList.innerHTML = Object.values(rulesDatabase.backgrounds)
-      .map(b => `<option value="${b.name}">`).join('');
+      .map(b => `<option value="${typeof b.name === 'object' ? (b.name[lang] || b.name.it) : b.name}">`).join('');
   }
 }
 
