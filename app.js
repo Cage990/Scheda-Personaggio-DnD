@@ -15,6 +15,100 @@ const XP_NEXT_LEVEL = {
   16: 225000, 17: 265000, 18: 305000, 19: 355000, 20: 'MAX'
 };
 
+// CATALOGO INTEGRATO TALENTI 2024 (PHB 2024) CON TESTO COMPLETO E PAGINA
+const BUILTIN_FEATS_2024 = {
+  allerta: {
+    name: { it: 'Allerta', en: 'Alert' },
+    cat: 'Talento di Origine',
+    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 200',
+    desc: `Prerequisito: Nessuno (Talento di Origine).\n\nOttieni i seguenti benefici:\n• Competenza all'Iniziativa: Quando tiri per l'Iniziativa, puoi aggiungere il tuo Bonus di Competenza al tiro.\n• Scambio di Iniziativa: Subito dopo aver tirato per l'Iniziativa, puoi scambiare il tuo risultato di Iniziativa con quello di un alleato consenziente nello stesso combattimento. Non puoi effettuare questo scambio se tu o l'alleato avete la condizione Incapacitato.`
+  },
+  artigiano: {
+    name: { it: 'Artigiano', en: 'Crafter' },
+    cat: 'Talento di Origine',
+    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 200',
+    desc: `Prerequisito: Nessuno (Talento di Origine).\n\nOttieni i seguenti benefici:\n• Competenza negli Strumenti: Ottieni competenza in tre diversi Strumenti da Artigiano a tua scelta dalla tabella Fabbricazione Rapida.\n• Sconto: Ogni volta che acquisti un oggetto non magico, ricevi uno sconto del 20% sul prezzo.\n• Fabbricazione Rapida: Quando termini un Riposo Lungo, puoi fabbricare un pezzo di equipaggiamento dalla tabella Fabbricazione Rapida, purché tu possieda gli Strumenti da Artigiano associati e sia competente nel loro utilizzo. L'oggetto dura finché non termini un altro Riposo Lungo, dopodiché cade in pezzi.`
+  },
+  fortunato: {
+    name: { it: 'Fortunato', en: 'Lucky' },
+    cat: 'Talento di Origine',
+    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 201',
+    desc: `Prerequisito: Nessuno (Talento di Origine).\n\nOttieni i seguenti benefici:\n• Punti Fortuna: Hai un numero di Punti Fortuna pari al tuo Bonus di Competenza e puoi spenderli per i benefici sottostanti. Recuperi tutti i Punti Fortuna spesi quando termini un Riposo Lungo.\n• Vantaggio: Quando tiri un d20 per un Test d20, puoi spendere 1 Punto Fortuna per darti Vantaggio al tiro.\n• Svantaggio: Quando una creatura tira un d20 per un tiro per colpire contro di te, puoi spendere 1 Punto Fortuna per imporre Svantaggio a quel tiro.`
+  },
+  guaritore: {
+    name: { it: 'Guaritore', en: 'Healer' },
+    cat: 'Talento di Origine',
+    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 201',
+    desc: `Prerequisito: Nessuno (Talento di Origine).\n\nOttieni i seguenti benefici:\n• Medico da Battaglia: Se possiedi un Kit da Guaritore, puoi spendere un suo utilizzo e usare l'azione Aiuto per curare una creatura entro 1,5 metri da te. Quella creatura può spendere uno dei suoi Dadi Vita e tu tiri quel dado: la creatura recupera un numero di Punti Ferita pari al risultato del tiro più il tuo Bonus di Competenza.\n• Ritirare le Cure: Ogni volta che tiri un dado per determinare il numero di Punti Ferita che fai recuperare con un incantesimo o con il beneficio Medico da Battaglia di questo talento, puoi ritirare il dado se ottieni un 1, e devi usare il nuovo risultato.`
+  },
+  iniziato_magia: {
+    name: { it: 'Iniziato alla Magia', en: 'Magic Initiate' },
+    cat: 'Talento di Origine',
+    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 201',
+    desc: `Prerequisito: Nessuno (Talento di Origine).\n\nOttieni i seguenti benefici:\n• Due Trucchetti: Impari due trucchetti a tua scelta dalla lista degli incantesimi del Chierico, del Druido o del Mago. Intelligenza, Saggezza o Carisma è la tua caratteristica da incantatore per gli incantesimi di questo talento (scegli quando selezioni il talento).\n• Incantesimo di 1° Livello: Scegli un incantesimo di 1° livello dalla stessa lista selezionata per i trucchetti. Hai quell'incantesimo sempre preparato. Puoi lanciarlo una volta senza spendere uno slot incantesimo e recuperi la capacità di farlo in questo modo quando termini un Riposo Lungo. Puoi anche lanciare l'incantesimo usando qualsiasi slot incantesimo tu possieda.\n• Cambio Incantesimo: Ogni volta che ottieni un nuovo livello, puoi sostituire uno degli incantesimi scelti per questo talento con un altro incantesimo dello stesso livello dalla lista selezionata.\n• Ripetibile: Puoi selezionare questo talento più volte, scegliendo ogni volta una lista di incantesimi diversa.`
+  },
+  lottatore_taverna: {
+    name: { it: 'Lottatore da Taverna', en: 'Tavern Brawler' },
+    cat: 'Talento di Origine',
+    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 202',
+    desc: `Prerequisito: Nessuno (Talento di Origine).\n\nOttieni i seguenti benefici:\n• Colpo Senz'Armi Potenziato: Quando colpisci con il tuo Colpo Senz'Armi e infliggi danni, puoi infliggere danni contundenti pari a 1d4 più il tuo modificatore di Forza invece dei normali danni di un Colpo Senz'Armi.\n• Ritirare i Danni: Ogni volta che tiri un dado di danno per il tuo Colpo Senz'Armi, puoi ritirare il dado se ottieni un 1, e devi usare il nuovo risultato.\n• Armi Improvvisate: Hai competenza con le armi improvvisate.\n• Spinta: Quando colpisci una creatura con un Colpo Senz'Armi come parte dell'azione Attacco nel tuo turno, puoi infliggere danni al bersaglio e anche spingerlo di 1,5 metri lontano da te. Puoi usare questo beneficio solo una volta per turno.`
+  },
+  musicista: {
+    name: { it: 'Musicista', en: 'Musician' },
+    cat: 'Talento di Origine',
+    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 202',
+    desc: `Prerequisito: Nessuno (Talento di Origine).\n\nOttieni i seguenti benefici:\n• Competenza negli Strumenti: Ottieni competenza in tre Strumenti Musicali a tua scelta.\n• Canto Incoraggiante: Quando termini un Riposo Breve o un Riposo Lungo, puoi suonare una melodia su uno Strumento Musicale in cui sei competente e concedere Ispirazione Eroica agli alleati che ascoltano la melodia. Il numero di alleati che puoi influenzare in questo modo è pari al tuo Bonus di Competenza.`
+  },
+  abile: {
+    name: { it: 'Abile', en: 'Skilled' },
+    cat: 'Talento di Origine',
+    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 201',
+    desc: `Prerequisito: Nessuno (Talento di Origine).\n\nOttieni competenza in tre abilità o strumenti qualsiasi a tua scelta.\n• Ripetibile: Puoi selezionare questo talento più volte.`
+  },
+  robusto: {
+    name: { it: 'Robusto', en: 'Tough' },
+    cat: 'Talento di Origine',
+    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 202',
+    desc: `Prerequisito: Nessuno (Talento di Origine).\n\nIl tuo massimo dei Punti Ferita aumenta di un ammontare pari al doppio del tuo livello del personaggio quando ottieni questo talento. Ogni volta che ottieni un livello da quel momento in poi, il tuo massimo dei Punti Ferita aumenta di ulteriori 2 Punti Ferita.`
+  },
+  selvaggio_attaccante: {
+    name: { it: 'Selvaggio Attaccante', en: 'Savage Attacker' },
+    cat: 'Talento di Origine',
+    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 201',
+    desc: `Prerequisito: Nessuno (Talento di Origine).\n\nTi sei addestrato a sferrare colpi particolarmente devastanti. Una volta per turno, quando colpisci un bersaglio con un'arma, puoi tirare due volte i dadi di danno dell'arma e usare uno qualsiasi dei due tiri contro il bersaglio.`
+  },
+  maestro_armi_pesanti: {
+    name: { it: "Maestro d'Armi Pesanti", en: 'Great Weapon Master' },
+    cat: 'Talento Generale (Liv. 4+)',
+    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 204',
+    desc: `Prerequisito: Livello 4+, Forza 13+.\n\nOttieni i seguenti benefici:\n• Aumento Punteggio di Caratteristica: Aumenta il tuo punteggio di Forza di 1, fino a un massimo di 20.\n• Maestria nelle Armi Pesanti: Quando colpisci una creatura con un'arma che possiede la proprietà Pesante come parte dell'azione Attacco nel tuo turno, puoi infliggere danni extra al bersaglio. I danni extra sono pari al tuo Bonus di Competenza.\n• Fendente: Subito dopo aver messo a segno un Colpo Critico con un'arma da mischia o aver ridotto una creatura a 0 Punti Ferita con una di esse, puoi effettuare un attacco con la stessa arma come Azione Bonus.`
+  },
+  sentinella: {
+    name: { it: 'Sentinella', en: 'Sentinel' },
+    cat: 'Talento Generale (Liv. 4+)',
+    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 207',
+    desc: `Prerequisito: Livello 4+, Forza o Destrezza 13+.\n\nOttieni i seguenti benefici:\n• Aumento Punteggio di Caratteristica: Aumenta il tuo punteggio di Forza o Destrezza di 1, fino a un massimo di 20.\n• Guardiano: Subito dopo che una creatura entro 1,5 metri da te esegue l'azione Disimpegno o colpisce un bersaglio diverso da te con un attacco, puoi effettuare un Attacco d'Opportunità contro quella creatura.\n• Arresto: Quando colpisci una creatura con un Attacco d'Opportunità, la Velocità della creatura diventa 0 per il resto del turno attuale.`
+  },
+  incantatore_guerra: {
+    name: { it: 'Incantatore da Guerra', en: 'War Caster' },
+    cat: 'Talento Generale (Liv. 4+)',
+    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 209',
+    desc: `Prerequisito: Livello 4+, Privilegio Incantesimi o Magia del Patto.\n\nOttieni i seguenti benefici:\n• Aumento Punteggio di Caratteristica: Aumenta il tuo punteggio di Intelligenza, Saggezza o Carisma di 1, fino a un massimo di 20.\n• Concentrazione: Hai Vantaggio ai Tiri Salvezza su Costituzione che effettui per mantenere la Concentrazione.\n• Incantesimi Reattivi: Quando una creatura provoca un Attacco d'Opportunità da te uscendo dalla tua portata, puoi usare la tua Reazione per lanciare un incantesimo contro la creatura invece di effettuare un Attacco d'Opportunità. L'incantesimo deve avere un tempo di lancio di 1 azione e deve bersagliare solo quella creatura.\n• Componenti Somatiche: Puoi eseguire le componenti somatiche degli incantesimi anche quando impugni armi o uno scudo in una o entrambe le mani.`
+  },
+  tiratore_scelto: {
+    name: { it: 'Tiratore Scelto', en: 'Sharpshooter' },
+    cat: 'Talento Generale (Liv. 4+)',
+    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 207',
+    desc: `Prerequisito: Livello 4+, Destrezza 13+.\n\nOttieni i seguenti benefici:\n• Aumento Punteggio di Caratteristica: Aumenta il tuo punteggio di Destrezza di 1, fino a un massimo di 20.\n• Aggirare Copertura: I tuoi attacchi a distanza con armi ignorano la Copertura Parziale e la Copertura a Tre Quarti.\n• Tirare in Mischia: Trovarsi entro 1,5 metri da un nemico non impone Svantaggio ai tuoi tiri per colpire con armi a distanza.\n• Tiri a Lunga Gittata: Attaccare a gittata lunga non impone Svantaggio ai tuoi tiri per colpire con armi a distanza.`
+  },
+  duellante_difensivo: {
+    name: { it: 'Duellante Difensivo', en: 'Defensive Duelist' },
+    cat: 'Talento Generale (Liv. 4+)',
+    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 203',
+    desc: `Prerequisito: Livello 4+, Destrezza 13+.\n\nOttieni i seguenti benefici:\n• Aumento Punteggio di Caratteristica: Aumenta il tuo punteggio di Destrezza di 1, fino a un massimo di 20.\n• Parata: Se impugni un'arma Accurata e un'altra creatura ti colpisce con un attacco in mischia, puoi usare la tua Reazione per aggiungere il tuo Bonus di Competenza alla tua Classe Armatura contro quell'attacco, facendo potenzialmente mancare l'attacco. Ottieni questo bonus alla CA contro gli attacchi in mischia fino all'inizio del tuo turno successivo.`
+  }
+};
+
 // DIZIONARIO INTERFACCIA IT / EN
 const I18N = {
   it: {
@@ -384,6 +478,13 @@ function makeItemId(prefix = 'it') {
   return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 }
 
+function getMergedFeatsCatalog() {
+  return {
+    ...BUILTIN_FEATS_2024,
+    ...(rulesDatabase && rulesDatabase.feats ? rulesDatabase.feats : {})
+  };
+}
+
 // =========================================================================
 // INIZIALIZZAZIONE
 // =========================================================================
@@ -398,6 +499,7 @@ document.addEventListener('DOMContentLoaded', () => {
   populateClassDropdown(charData.charClass || '');
   populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
   populateFormFromData();
+  populateDatalistsFromFirebase();
   renderAllStructuredSections();
   refreshCharacterSelector();
   applyLanguage();
@@ -410,7 +512,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // =========================================================================
-// COMPENDIO FIREBASE (SPECIES, BACKGROUNDS, WEAPONS, ITEMS, FEATS, CLASSES, SPELLS)
+// COMPENDIO FIREBASE + CATALOGO INTEGRATO
 // =========================================================================
 function loadCachedRulesDatabase() {
   try {
@@ -440,23 +542,34 @@ async function fetchRulesDatabaseSilently() {
 }
 
 function populateDatalistsFromFirebase() {
+  // 1. Talenti (sempre popolati grazie a BUILTIN_FEATS_2024 + Firebase)
+  const featList = document.getElementById('list-feats');
+  const mergedFeats = getMergedFeatsCatalog();
+  if (featList) {
+    featList.innerHTML = Object.values(mergedFeats)
+      .map(f => {
+        const fName = getLocalizedLabel(f.name);
+        return `<option value="${fName}" label="${fName} [${f.cat || 'Talento 2024'}]">`;
+      }).join('');
+  }
+
   if (!rulesDatabase) return;
 
-  // 1. Specie
+  // 2. Specie
   const spList = document.getElementById('list-species');
   if (spList && rulesDatabase.species) {
     spList.innerHTML = Object.values(rulesDatabase.species)
       .map(s => `<option value="${getLocalizedLabel(s.name)}">`).join('');
   }
 
-  // 2. Background
+  // 3. Background
   const bgList = document.getElementById('list-backgrounds');
   if (bgList && rulesDatabase.backgrounds) {
     bgList.innerHTML = Object.values(rulesDatabase.backgrounds)
       .map(b => `<option value="${getLocalizedLabel(b.name)}">`).join('');
   }
 
-  // 3. Armi
+  // 4. Armi
   const wpList = document.getElementById('list-weapons');
   if (wpList && rulesDatabase.weapons) {
     wpList.innerHTML = Object.values(rulesDatabase.weapons)
@@ -468,7 +581,7 @@ function populateDatalistsFromFirebase() {
       }).join('');
   }
 
-  // 4. Oggetti, Armature, Scudi e Pozioni
+  // 5. Oggetti, Armature, Scudi e Pozioni
   const itList = document.getElementById('list-items');
   if (itList && rulesDatabase.items) {
     itList.innerHTML = Object.values(rulesDatabase.items)
@@ -479,17 +592,7 @@ function populateDatalistsFromFirebase() {
       }).join('');
   }
 
-  // 5. Talenti (Feats)
-  const featList = document.getElementById('list-feats');
-  if (featList && rulesDatabase.feats) {
-    featList.innerHTML = Object.values(rulesDatabase.feats)
-      .map(f => {
-        const fName = getLocalizedLabel(f.name);
-        return `<option value="${fName}" label="${fName} [${f.cat || ''}]">`;
-      }).join('');
-  }
-
-  // 6. Privilegi di Classe & Sottoclasse (tutte le voci ricercabili)
+  // 6. Privilegi di Classe & Sottoclasse
   const cfList = document.getElementById('list-class-features');
   const allAbilList = document.getElementById('list-all-abilities');
   const collectedNames = new Set();
@@ -517,7 +620,7 @@ function populateDatalistsFromFirebase() {
     cfList.innerHTML = Array.from(collectedNames).map(n => `<option value="${n}">`).join('');
   }
   if (allAbilList) {
-    const featNames = rulesDatabase.feats ? Object.values(rulesDatabase.feats).map(f => getLocalizedLabel(f.name)) : [];
+    const featNames = Object.values(mergedFeats).map(f => getLocalizedLabel(f.name));
     const combined = Array.from(new Set([...collectedNames, ...featNames]));
     allAbilList.innerHTML = combined.map(n => `<option value="${n}">`).join('');
   }
@@ -539,22 +642,60 @@ function populateDatalistsFromFirebase() {
 }
 
 // =========================================================================
-// POPUP MODALE DESCRIZIONE DAL MANUALE (ICONA i)
+// POPUP MODALE CONSULTAZIONE REGOLA DAL MANUALE (SOLA LETTURA PER VOCI UFFICIALI)
 // =========================================================================
-function openManualInfoModal({ badge = 'MANUALE 5.5E', title = '', meta = '', desc = '', onSave = null }) {
+function openManualInfoModal({
+  badge = 'MANUALE DEL GIOCATORE 2024',
+  title = '',
+  pageRef = 'Manuale del Giocatore 2024 (PHB)',
+  meta = '',
+  desc = '',
+  isOfficial = true,
+  onSaveCustom = null
+}) {
   const modal = document.getElementById('manual-info-modal');
   if (!modal) return;
 
   document.getElementById('modal-info-badge').textContent = badge;
   document.getElementById('modal-info-title').textContent = title;
+
+  const pageEl = document.getElementById('modal-info-page-ref');
+  if (pageEl) {
+    pageEl.textContent = pageRef || 'Manuale del Giocatore 2024 (5.5e)';
+    pageEl.style.display = pageRef ? 'inline-block' : 'none';
+  }
+
   const metaEl = document.getElementById('modal-info-meta');
-  metaEl.textContent = meta;
-  metaEl.style.display = meta ? 'block' : 'none';
+  if (metaEl) {
+    metaEl.textContent = meta;
+    metaEl.style.display = meta ? 'block' : 'none';
+  }
 
-  const descArea = document.getElementById('modal-info-desc');
-  descArea.value = desc || '';
+  const readOnlyBox = document.getElementById('modal-info-desc-readonly');
+  const customTextarea = document.getElementById('modal-info-desc-custom');
+  const saveBtn = document.getElementById('btn-save-info-modal');
+  const footerNote = document.getElementById('modal-info-footer-note');
 
-  activeModalContext = { onSave };
+  if (isOfficial) {
+    if (readOnlyBox) {
+      readOnlyBox.hidden = false;
+      readOnlyBox.textContent = desc || 'Nessuna descrizione aggiuntiva disponibile.';
+    }
+    if (customTextarea) customTextarea.hidden = true;
+    if (saveBtn) saveBtn.hidden = true;
+    if (footerNote) footerNote.textContent = 'Testo ufficiale di consultazione • Sola lettura';
+    activeModalContext = null;
+  } else {
+    if (readOnlyBox) readOnlyBox.hidden = true;
+    if (customTextarea) {
+      customTextarea.hidden = false;
+      customTextarea.value = desc || '';
+    }
+    if (saveBtn) saveBtn.hidden = false;
+    if (footerNote) footerNote.textContent = 'Voce personalizzata • Puoi modificare la tua nota';
+    activeModalContext = { onSaveCustom };
+  }
+
   modal.hidden = false;
 }
 
@@ -565,9 +706,9 @@ function closeManualInfoModal() {
 }
 
 function saveManualInfoModal() {
-  const descArea = document.getElementById('modal-info-desc');
-  if (activeModalContext && typeof activeModalContext.onSave === 'function' && descArea) {
-    activeModalContext.onSave(descArea.value);
+  const customTextarea = document.getElementById('modal-info-desc-custom');
+  if (activeModalContext && typeof activeModalContext.onSaveCustom === 'function' && customTextarea) {
+    activeModalContext.onSaveCustom(customTextarea.value);
   }
   closeManualInfoModal();
 }
@@ -580,7 +721,7 @@ function renderAllStructuredSections() {
   renderInventoryList();
   renderGenericStructuredList('racialTraitsList', 'racial-traits-container', 'RAZZA / SPECIE');
   renderGenericStructuredList('classFeaturesList', 'class-features-container', 'PRIVILEGIO DI CLASSE');
-  renderGenericStructuredList('featsList', 'feats-container', 'TALENTO');
+  renderGenericStructuredList('featsList', 'feats-container', 'TALENTO 2024');
   renderQuickRefList();
 }
 
@@ -610,13 +751,17 @@ function computeWeaponStatsFromDb(w) {
   const dmgType = getLocalizedLabel(w.dmgType);
   const masteryTag = w.mastery ? ` (${w.mastery})` : '';
 
+  const fullDesc = getLocalizedLabel(w.desc) ||
+    `Danni base: ${w.dice} ${dmgType}.\nProprietà: ${w.finesse ? 'Accurata, ' : ''}${w.ranged ? 'A Distanza' : 'Mischia'}.\nMaestria nell'Arma (2024): ${w.mastery || 'Nessuna'}.`;
+
   return {
     name: getLocalizedLabel(w.name),
     bonus: atkBonus,
     dmg: `${w.dice}${dmgModStr} ${dmgType}${masteryTag}`,
     range: w.range || (w.ranged ? '24/96 m' : '1,5 m'),
     weight: typeof w.weight === 'number' ? w.weight : 1,
-    desc: getLocalizedLabel(w.desc) || `Danni: ${w.dice} ${dmgType}. Proprietà Maestria 2024: ${w.mastery || 'Nessuna'}.`
+    pageRef: w.pageRef || 'Manuale del Giocatore 2024 (PHB) • Cap. 6 Equipaggiamento (Pag. 213–215)',
+    desc: fullDesc
   };
 }
 
@@ -633,6 +778,8 @@ function addWeaponItem() {
     charData.weaponsList.push({
       id: makeItemId('wp'),
       dbKey: Object.keys(rulesDatabase.weapons).find(k => rulesDatabase.weapons[k] === dbWeapon) || '',
+      isOfficial: true,
+      pageRef: stats.pageRef,
       name: stats.name,
       bonus: stats.bonus,
       dmg: stats.dmg,
@@ -644,12 +791,14 @@ function addWeaponItem() {
     charData.weaponsList.push({
       id: makeItemId('wp'),
       dbKey: '',
+      isOfficial: false,
+      pageRef: 'Arma Personalizzata',
       name: query,
       bonus: '+0',
       dmg: '1d6',
       range: '1,5 m',
       weight: 1,
-      desc: 'Arma personalizzata. Clicca qui per aggiungere note, proprietà o maestrie.'
+      desc: 'Arma personalizzata.'
     });
   }
 
@@ -667,6 +816,9 @@ function recalculateAllWeapons() {
       const stats = computeWeaponStatsFromDb(dbWeapon);
       wp.bonus = stats.bonus;
       wp.dmg = stats.dmg;
+      wp.isOfficial = true;
+      wp.pageRef = stats.pageRef;
+      wp.desc = stats.desc;
     }
   });
   renderWeaponsList();
@@ -689,7 +841,7 @@ function renderWeaponsList() {
       <input type="text" data-wp-field="range" value="${escapeHtml(wp.range || '')}" placeholder="1,5 m">
       <input type="number" step="0.1" data-wp-field="weight" value="${wp.weight ?? 0}" placeholder="kg">
       <div class="row-actions-pair">
-        <button type="button" class="info-i-btn" title="Descrizione / Proprietà">i</button>
+        <button type="button" class="info-i-btn" title="Consulta regola arma">i</button>
         <button type="button" class="remove-x-btn" title="Rimuovi arma">×</button>
       </div>
     `;
@@ -704,12 +856,16 @@ function renderWeaponsList() {
     });
 
     row.querySelector('.info-i-btn').addEventListener('click', () => {
+      const dbWeapon = (wp.dbKey && rulesDatabase?.weapons?.[wp.dbKey]) || findWeaponInDb(wp.name);
+      const stats = dbWeapon ? computeWeaponStatsFromDb(dbWeapon) : null;
       openManualInfoModal({
-        badge: 'ARMA & MAESTRIA',
+        badge: 'ARMA & MAESTRIA 2024',
         title: wp.name || 'Arma',
+        pageRef: stats ? stats.pageRef : (wp.pageRef || 'Arma Personalizzata'),
         meta: `Attacco: ${wp.bonus} • Danni: ${wp.dmg} • Gittata: ${wp.range || '—'}`,
-        desc: wp.desc || '',
-        onSave: (newDesc) => {
+        desc: stats ? stats.desc : (wp.desc || ''),
+        isOfficial: Boolean(dbWeapon || wp.isOfficial),
+        onSaveCustom: (newDesc) => {
           wp.desc = newDesc;
           saveToLocalStorage();
         }
@@ -749,13 +905,14 @@ function addInventoryItem() {
   if (dbItem) {
     const isEquip = dbItem.cat === 'armor' || dbItem.cat === 'shield';
     if (dbItem.cat === 'armor') {
-      // Un'armatura indossata alla volta
       charData.inventoryList.forEach(existing => {
         if (existing.cat === 'armor') existing.worn = false;
       });
     }
     charData.inventoryList.push({
       id: makeItemId('inv'),
+      isOfficial: true,
+      pageRef: dbItem.pageRef || 'Manuale del Giocatore 2024 (PHB) • Cap. 6 Equipaggiamento (Pag. 219–229)',
       name: getLocalizedLabel(dbItem.name),
       qty: 1,
       weight: typeof dbItem.weight === 'number' ? dbItem.weight : 0.5,
@@ -771,6 +928,8 @@ function addInventoryItem() {
   } else {
     charData.inventoryList.push({
       id: makeItemId('inv'),
+      isOfficial: false,
+      pageRef: 'Oggetto Personalizzato',
       name: query,
       qty: 1,
       weight: 0.5,
@@ -809,7 +968,7 @@ function renderInventoryList() {
       <input type="checkbox" data-inv-field="inPocket" ${item.inPocket ? 'checked' : ''} title="In Tasca (T)">
       <input type="checkbox" data-inv-field="worn" ${item.worn ? 'checked' : ''} title="Indossato / Equipaggiato (I)">
       <div class="row-actions-pair">
-        <button type="button" class="info-i-btn" title="Descrizione oggetto">i</button>
+        <button type="button" class="info-i-btn" title="Consulta descrizione oggetto">i</button>
         <button type="button" class="remove-x-btn" title="Rimuovi oggetto">×</button>
       </div>
     `;
@@ -840,12 +999,15 @@ function renderInventoryList() {
     });
 
     row.querySelector('.info-i-btn').addEventListener('click', () => {
+      const dbItem = findItemInDb(item.name);
       openManualInfoModal({
-        badge: 'EQUIPAGGIAMENTO',
+        badge: 'EQUIPAGGIAMENTO 2024',
         title: item.name || 'Oggetto',
+        pageRef: dbItem ? (dbItem.pageRef || 'Manuale del Giocatore 2024 (PHB) • Pag. 219–229') : (item.pageRef || 'Oggetto Personalizzato'),
         meta: `Quantità: ${item.qty} • Peso unitario: ${item.weight} kg${item.worn ? ' • [Indossato]' : ''}`,
-        desc: item.desc || '',
-        onSave: (newDesc) => {
+        desc: dbItem ? getLocalizedLabel(dbItem.note) : (item.desc || ''),
+        isOfficial: Boolean(dbItem || item.isOfficial),
+        onSaveCustom: (newDesc) => {
           item.desc = newDesc;
           saveToLocalStorage();
         }
@@ -961,6 +1123,15 @@ function recalculateEncumbrance() {
 }
 
 // 3. TRATTI RAZZIALI, PRIVILEGI DI CLASSE, TALENTI & RIFERIMENTO RAPIDO
+function findFeatInCatalog(query) {
+  if (!query) return null;
+  const q = query.trim().toLowerCase();
+  const catalog = getMergedFeatsCatalog();
+  return Object.values(catalog).find(f =>
+    (f.name?.it || '').toLowerCase() === q || (f.name?.en || '').toLowerCase() === q
+  ) || null;
+}
+
 function renderGenericStructuredList(listKey, containerId, badgeLabel) {
   const container = document.getElementById(containerId);
   if (!container) return;
@@ -973,10 +1144,10 @@ function renderGenericStructuredList(listKey, containerId, badgeLabel) {
     card.innerHTML = `
       <div class="struct-item-main">
         <input type="text" class="struct-item-title-input" value="${escapeHtml(entry.name)}" placeholder="Titolo...">
-        <div class="struct-item-sub">${escapeHtml(entry.desc || '')}</div>
+        <div class="struct-item-sub">${escapeHtml((entry.desc || '').replace(/\n+/g, ' '))}</div>
       </div>
       <div class="row-actions-pair">
-        <button type="button" class="info-i-btn" title="Leggi/Modifica descrizione">i</button>
+        <button type="button" class="info-i-btn" title="Consulta regola completa dal manuale">i</button>
         <button type="button" class="remove-x-btn" title="Rimuovi voce">×</button>
       </div>
     `;
@@ -987,12 +1158,17 @@ function renderGenericStructuredList(listKey, containerId, badgeLabel) {
     });
 
     card.querySelector('.info-i-btn').addEventListener('click', () => {
+      // Se è un talento ufficiale presente nel catalogo, mostra sempre la regola integrale e la pagina aggiornata
+      const liveFeat = listKey === 'featsList' ? findFeatInCatalog(entry.name) : null;
+      const isOfficial = Boolean(liveFeat || entry.isOfficial || entry.autoGenerated);
       openManualInfoModal({
         badge: badgeLabel,
         title: entry.name,
+        pageRef: liveFeat ? liveFeat.pageRef : (entry.pageRef || (isOfficial ? 'Manuale del Giocatore 2024 (PHB)' : 'Voce Personalizzata')),
         meta: entry.source || '',
-        desc: entry.desc || '',
-        onSave: (newDesc) => {
+        desc: liveFeat ? getLocalizedLabel(liveFeat.desc) : (entry.desc || ''),
+        isOfficial,
+        onSaveCustom: (newDesc) => {
           entry.desc = newDesc;
           renderGenericStructuredList(listKey, containerId, badgeLabel);
           saveToLocalStorage();
@@ -1029,11 +1205,11 @@ function renderQuickRefList() {
     card.innerHTML = `
       <div class="struct-item-main">
         <input type="text" class="struct-item-title-input" value="${escapeHtml(entry.name)}" placeholder="Nome potere...">
-        <div class="struct-item-sub">${escapeHtml(entry.usesLabel || entry.desc || '')}</div>
+        <div class="struct-item-sub">${escapeHtml(entry.usesLabel || (entry.desc || '').replace(/\n+/g, ' '))}</div>
       </div>
       <div class="struct-uses-pips">${pipsHtml}</div>
       <div class="row-actions-pair">
-        <button type="button" class="info-i-btn" title="Descrizione dal manuale">i</button>
+        <button type="button" class="info-i-btn" title="Consulta regola completa">i</button>
         <button type="button" class="remove-x-btn" title="Rimuovi">×</button>
       </div>
     `;
@@ -1053,12 +1229,16 @@ function renderQuickRefList() {
     });
 
     card.querySelector('.info-i-btn').addEventListener('click', () => {
+      const liveFeat = findFeatInCatalog(entry.name);
+      const isOfficial = Boolean(liveFeat || entry.isOfficial || entry.autoGenerated);
       openManualInfoModal({
         badge: 'RIFERIMENTO RAPIDO',
         title: entry.name,
+        pageRef: liveFeat ? liveFeat.pageRef : (entry.pageRef || (isOfficial ? 'Manuale del Giocatore 2024 (PHB)' : 'Voce Personalizzata')),
         meta: entry.usesLabel || '',
-        desc: entry.desc || '',
-        onSave: (newDesc) => {
+        desc: liveFeat ? getLocalizedLabel(liveFeat.desc) : (entry.desc || ''),
+        isOfficial,
+        onSaveCustom: (newDesc) => {
           entry.desc = newDesc;
           renderQuickRefList();
           saveToLocalStorage();
@@ -1082,12 +1262,15 @@ function addManualRacialTrait() {
   const q = (input?.value || '').trim();
   if (!q) return;
 
+  if (!Array.isArray(charData.racialTraitsList)) charData.racialTraitsList = [];
   const foundSp = rulesDatabase?.species
     ? Object.values(rulesDatabase.species).find(s => getLocalizedLabel(s.name).toLowerCase() === q.toLowerCase())
     : null;
 
   charData.racialTraitsList.push({
     id: makeItemId('rt'),
+    isOfficial: Boolean(foundSp),
+    pageRef: foundSp ? (foundSp.pageRef || 'Manuale del Giocatore 2024 (PHB) • Cap. 4 Origini (Pag. 184–197)') : 'Tratto Personalizzato',
     name: foundSp ? getLocalizedLabel(foundSp.name) : q,
     source: 'Razza / Specie',
     desc: foundSp ? getLocalizedLabel(foundSp.traits) : 'Tratto razziale personalizzato.'
@@ -1102,6 +1285,7 @@ function addManualClassFeature() {
   const q = (input?.value || '').trim();
   if (!q) return;
 
+  if (!Array.isArray(charData.classFeaturesList)) charData.classFeaturesList = [];
   let matchedFeat = null;
   if (rulesDatabase?.classes) {
     Object.values(rulesDatabase.classes).forEach(cls => {
@@ -1116,6 +1300,8 @@ function addManualClassFeature() {
 
   charData.classFeaturesList.push({
     id: makeItemId('cf'),
+    isOfficial: Boolean(matchedFeat),
+    pageRef: matchedFeat ? (matchedFeat.pageRef || 'Manuale del Giocatore 2024 (PHB) • Cap. 3 Classi') : 'Privilegio Personalizzato',
     name: matchedFeat ? getLocalizedLabel(matchedFeat.name) : q,
     source: 'Privilegio di Classe',
     desc: matchedFeat ? getLocalizedLabel(matchedFeat.desc) : 'Privilegio di classe personalizzato.'
@@ -1130,18 +1316,19 @@ function addManualFeat() {
   const q = (input?.value || '').trim();
   if (!q) return;
 
-  const foundFeat = rulesDatabase?.feats
-    ? Object.values(rulesDatabase.feats).find(f => getLocalizedLabel(f.name).toLowerCase() === q.toLowerCase())
-    : null;
+  if (!Array.isArray(charData.featsList)) charData.featsList = [];
+  const foundFeat = findFeatInCatalog(q);
 
   charData.featsList.push({
     id: makeItemId('ft'),
+    isOfficial: Boolean(foundFeat),
+    pageRef: foundFeat ? foundFeat.pageRef : 'Talento Personalizzato',
     name: foundFeat ? getLocalizedLabel(foundFeat.name) : q,
-    source: foundFeat ? `Talento ${foundFeat.cat || ''}` : 'Talento',
+    source: foundFeat ? (foundFeat.cat || 'Talento 2024') : 'Talento Custom',
     desc: foundFeat ? getLocalizedLabel(foundFeat.desc) : 'Descrizione talento personalizzato.'
   });
   if (input) input.value = '';
-  renderGenericStructuredList('featsList', 'feats-container', 'TALENTO');
+  renderGenericStructuredList('featsList', 'feats-container', 'TALENTO 2024');
   saveToLocalStorage();
 }
 
@@ -1150,19 +1337,18 @@ function addManualQuickRef() {
   const q = (input?.value || '').trim();
   if (!q) return;
 
-  let foundDesc = 'Abilità o risorsa in riferimento rapido.';
-  if (rulesDatabase?.feats) {
-    const f = Object.values(rulesDatabase.feats).find(x => getLocalizedLabel(x.name).toLowerCase() === q.toLowerCase());
-    if (f) foundDesc = getLocalizedLabel(f.desc);
-  }
+  if (!Array.isArray(charData.quickRefList)) charData.quickRefList = [];
+  const foundFeat = findFeatInCatalog(q);
 
   charData.quickRefList.push({
     id: makeItemId('qr'),
-    name: q,
+    isOfficial: Boolean(foundFeat),
+    pageRef: foundFeat ? foundFeat.pageRef : 'Risorsa Personalizzata',
+    name: foundFeat ? getLocalizedLabel(foundFeat.name) : q,
     usesLabel: 'Riposo Breve / Lungo',
     maxUses: 2,
     usedFlags: [false, false],
-    desc: foundDesc
+    desc: foundFeat ? getLocalizedLabel(foundFeat.desc) : 'Abilità o risorsa in riferimento rapido.'
   });
   if (input) input.value = '';
   renderQuickRefList();
@@ -1176,16 +1362,17 @@ function syncClassFeaturesFromRules(classKey, subKey, lvl) {
   if (!rulesDatabase?.classes?.[classKey]) return;
   const clsData = rulesDatabase.classes[classKey];
 
-  // Rimuove solo le voci precedentemente auto-generate (mantiene intatte quelle custom dell'utente)
   charData.classFeaturesList = (charData.classFeaturesList || []).filter(item => !item.autoGenerated);
   charData.quickRefList = (charData.quickRefList || []).filter(item => !item.autoGenerated);
 
-  const pushFeature = (f, sourceTag) => {
+  const pushFeature = (f, sourceTag, pageRef) => {
     const fName = getLocalizedLabel(f.name);
     const fDesc = getLocalizedLabel(f.desc);
     charData.classFeaturesList.push({
       id: makeItemId('cf'),
       autoGenerated: true,
+      isOfficial: true,
+      pageRef,
       name: fName,
       source: sourceTag,
       desc: fDesc
@@ -1196,6 +1383,8 @@ function syncClassFeaturesFromRules(classKey, subKey, lvl) {
       charData.quickRefList.push({
         id: makeItemId('qr'),
         autoGenerated: true,
+        isOfficial: true,
+        pageRef,
         name: fName,
         usesLabel: f.uses,
         maxUses: isNaN(parsedCount) ? 2 : Math.min(6, Math.max(1, parsedCount)),
@@ -1208,7 +1397,7 @@ function syncClassFeaturesFromRules(classKey, subKey, lvl) {
   if (clsData.features) {
     Object.entries(clsData.features).forEach(([fLvl, feats]) => {
       if (parseInt(fLvl, 10) <= lvl && Array.isArray(feats)) {
-        feats.forEach(f => pushFeature(f, `Classe Liv. ${fLvl}`));
+        feats.forEach(f => pushFeature(f, `Classe Liv. ${fLvl}`, f.pageRef || 'Manuale del Giocatore 2024 (PHB) • Cap. 3 Classi'));
       }
     });
   }
@@ -1216,7 +1405,7 @@ function syncClassFeaturesFromRules(classKey, subKey, lvl) {
   if (subKey && clsData.subclasses?.[subKey]?.features) {
     Object.entries(clsData.subclasses[subKey].features).forEach(([fLvl, feats]) => {
       if (parseInt(fLvl, 10) <= lvl && Array.isArray(feats)) {
-        feats.forEach(f => pushFeature(f, `Sottoclasse Liv. ${fLvl}`));
+        feats.forEach(f => pushFeature(f, `Sottoclasse Liv. ${fLvl}`, f.pageRef || 'Manuale del Giocatore 2024 (PHB) • Cap. 3 Sottoclassi'));
       }
     });
   }
@@ -1243,6 +1432,8 @@ function handleSpeciesAutoFill(speciesText) {
   charData.racialTraitsList.push({
     id: makeItemId('rt'),
     autoGenerated: true,
+    isOfficial: true,
+    pageRef: found.pageRef || 'Manuale del Giocatore 2024 (PHB) • Cap. 4 Origini (Pag. 184–197)',
     name: getLocalizedLabel(found.name),
     source: `Velocità: ${found.speed || '9 m'}`,
     desc: getLocalizedLabel(found.traits)
@@ -1271,22 +1462,20 @@ function handleBackgroundAutoFill(bgText) {
   }
 
   if (found.feat) {
-    charData.featsList = (charData.featsList || []).filter(item => !item.autoGenerated);
-    const dbFeat = rulesDatabase.feats
-      ? Object.values(rulesDatabase.feats).find(f =>
-          (f.name?.it || '').toLowerCase() === found.feat.toLowerCase() ||
-          (f.name?.en || '').toLowerCase() === found.feat.toLowerCase()
-        )
-      : null;
+    if (!Array.isArray(charData.featsList)) charData.featsList = [];
+    charData.featsList = charData.featsList.filter(item => !item.autoGenerated);
+    const dbFeat = findFeatInCatalog(found.feat);
 
     charData.featsList.push({
       id: makeItemId('ft'),
       autoGenerated: true,
+      isOfficial: true,
+      pageRef: dbFeat ? dbFeat.pageRef : 'Manuale del Giocatore 2024 (PHB) • Cap. 4 Background (Pag. 177–185)',
       name: dbFeat ? getLocalizedLabel(dbFeat.name) : found.feat,
       source: `Talento Origine (${getLocalizedLabel(found.name)})`,
       desc: dbFeat ? getLocalizedLabel(dbFeat.desc) : `Talento conferito dal background ${getLocalizedLabel(found.name)}.`
     });
-    renderGenericStructuredList('featsList', 'feats-container', 'TALENTO');
+    renderGenericStructuredList('featsList', 'feats-container', 'TALENTO 2024');
   }
 }
 
@@ -1361,7 +1550,7 @@ function buildSpellsGrid() {
         line.innerHTML = `
           ${prepHtml}
           <input type="text" data-field="spell_name_${lvl}_${i}" list="list-spells-${lvl}" placeholder="${lvl === 0 ? t('phCantrip') : t('phSpell')}">
-          <button type="button" class="info-i-btn no-print" data-spell-info="${lvl}_${i}" title="Descrizione incantesimo">i</button>
+          <button type="button" class="info-i-btn no-print" data-spell-info="${lvl}_${i}" title="Consulta incantesimo nel manuale">i</button>
           <button type="button" class="remove-x-btn no-print" data-spell-clear="${lvl}_${i}" title="Cancella riga">×</button>
         `;
         card.appendChild(line);
@@ -1390,19 +1579,39 @@ function buildSpellsGrid() {
 
       const customDescKey = `spell_desc_${lvl}_${idx}`;
       const dbSpell = findSpellInDb(lvl, spName);
-      const currentDesc = charData[customDescKey] || (dbSpell ? dbSpell.desc : 'Descrizione incantesimo personalizzato.');
-      const meta = dbSpell ? `Livello ${lvl} • Scuola: ${dbSpell.school || '—'}` : `Livello ${lvl}`;
 
-      openManualInfoModal({
-        badge: 'INCANTESIMO',
-        title: spName,
-        meta,
-        desc: currentDesc,
-        onSave: (newDesc) => {
-          charData[customDescKey] = newDesc;
-          saveToLocalStorage();
-        }
-      });
+      if (dbSpell) {
+        const metaParts = [
+          lvl === '0' ? 'Trucchetto' : `Incantesimo di ${lvl}° livello`,
+          dbSpell.school ? `Scuola: ${dbSpell.school}` : '',
+          dbSpell.castingTime ? `Tempo di lancio: ${dbSpell.castingTime}` : '',
+          dbSpell.range ? `Gittata: ${dbSpell.range}` : '',
+          dbSpell.components ? `Componenti: ${dbSpell.components}` : '',
+          dbSpell.duration ? `Durata: ${dbSpell.duration}` : ''
+        ].filter(Boolean).join(' • ');
+
+        openManualInfoModal({
+          badge: 'GRIMORIO INCANTESIMI 2024',
+          title: getLocalizedLabel(dbSpell.name) || spName,
+          pageRef: dbSpell.pageRef || 'Manuale del Giocatore 2024 (PHB) • Cap. 7 Incantesimi (Pag. 239–343)',
+          meta: metaParts,
+          desc: getLocalizedLabel(dbSpell.desc) || dbSpell.desc || '',
+          isOfficial: true
+        });
+      } else {
+        openManualInfoModal({
+          badge: 'INCANTESIMO PERSONALIZZATO',
+          title: spName,
+          pageRef: 'Incantesimo Custom / Homebrew',
+          meta: lvl === '0' ? 'Trucchetto' : `Livello ${lvl}`,
+          desc: charData[customDescKey] || 'Incantesimo non presente nel compendio. Puoi annotare qui tempo di lancio, gittata ed effetto.',
+          isOfficial: false,
+          onSaveCustom: (newDesc) => {
+            charData[customDescKey] = newDesc;
+            saveToLocalStorage();
+          }
+        });
+      }
     });
   });
 
@@ -1801,12 +2010,28 @@ function bindEvents() {
   });
 
   document.getElementById('btn-add-racial-trait')?.addEventListener('click', addManualRacialTrait);
+  document.getElementById('search-racial-trait')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); addManualRacialTrait(); }
+  });
+
   document.getElementById('btn-add-class-feature')?.addEventListener('click', addManualClassFeature);
+  document.getElementById('search-class-feature')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); addManualClassFeature(); }
+  });
+
   document.getElementById('btn-add-feat')?.addEventListener('click', addManualFeat);
+  document.getElementById('search-feat')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); addManualFeat(); }
+  });
+
   document.getElementById('btn-add-quickref')?.addEventListener('click', addManualQuickRef);
+  document.getElementById('search-quickref')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); addManualQuickRef(); }
+  });
 
   // Popup Modale i
   document.getElementById('btn-close-info-modal')?.addEventListener('click', closeManualInfoModal);
+  document.getElementById('btn-ok-info-modal')?.addEventListener('click', closeManualInfoModal);
   document.getElementById('btn-save-info-modal')?.addEventListener('click', saveManualInfoModal);
   document.getElementById('manual-info-modal')?.addEventListener('click', (e) => {
     if (e.target.id === 'manual-info-modal') closeManualInfoModal();
