@@ -1,5 +1,7 @@
 # Scheda Personaggio D&D 5.5e (Edizione 2024)
 
+🔗 **Apri la Web App:** [https://cage990.github.io/Scheda-Personaggio-DnD/](https://cage990.github.io/Scheda-Personaggio-DnD/)
+
 Web App progressiva (PWA) installabile e offline-first per creare, gestire, sincronizzare in cloud e stampare la scheda personaggio di **Dungeons & Dragons 5.5e (Manuale del Giocatore 2024)** su **4 pagine A4**, con autocompilazione completa dal compendio integrale 2024 e sincronizzazione **Firebase Realtime Database**.
 
 ---
