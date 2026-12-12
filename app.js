@@ -14,9 +14,20 @@ const XP_NEXT_LEVEL = {
   16: 225000, 17: 265000, 18: 305000, 19: 355000, 20: 'MAX'
 };
 
+function toNameString(val, lang = 'it') {
+  if (typeof val === 'string') return val.trim();
+  if (val && typeof val === 'object') {
+    const picked = val[lang] || val.it || val.en || '';
+    return typeof picked === 'string' ? picked.trim() : '';
+  }
+  return '';
+}
+
 function toArraySafe(val) {
-  if (Array.isArray(val)) return val;
-  if (val && typeof val === 'object') return Object.values(val);
+  if (Array.isArray(val)) return val.flat(2).filter((x) => x !== null && x !== undefined);
+  if (val && typeof val === 'object') {
+    return Object.values(val).flat(2).filter((x) => x !== null && x !== undefined);
+  }
   return [];
 }
 
@@ -206,7 +217,9 @@ function getAllWeaponsCatalog() {
   const fromComp = toArraySafe(comp.equipment && comp.equipment.weapons);
   const map = new Map();
   [...WEAPONS_2024, ...fromComp].forEach((w) => {
-    if (w && w.name) map.set(w.name.toLowerCase(), w);
+    if (!w || typeof w !== 'object') return;
+    const n = toNameString(w.name, currentLang);
+    if (n) map.set(n.toLowerCase(), { ...w, name: n });
   });
   return Array.from(map.values());
 }
@@ -216,7 +229,9 @@ function getAllItemsCatalog() {
   const fromComp = toArraySafe(comp.equipment && comp.equipment.items);
   const map = new Map();
   [...ITEMS_2024, ...fromComp].forEach((it) => {
-    if (it && it.name) map.set(it.name.toLowerCase(), it);
+    if (!it || typeof it !== 'object') return;
+    const n = toNameString(it.name, currentLang);
+    if (n) map.set(n.toLowerCase(), { ...it, name: n });
   });
   return Array.from(map.values());
 }
@@ -226,7 +241,10 @@ function getAllSpellsCatalog() {
   const fromComp = toArraySafe(comp.spells);
   const map = new Map();
   [...SPELLS_2024, ...fromComp].forEach((sp) => {
-    if (sp && sp.name) map.set(`${sp.level}_${sp.name.toLowerCase()}`, sp);
+    if (!sp || typeof sp !== 'object') return;
+    const n = toNameString(sp.name, currentLang);
+    const lvl = Number(sp.level) || 0;
+    if (n) map.set(`${lvl}_${n.toLowerCase()}`, { ...sp, name: n, level: lvl });
   });
   return Array.from(map.values());
 }
@@ -253,6 +271,7 @@ function createDefaultCharacterData(name = 'Personaggio Senza Nome') {
     charClass: '',
     charLevel: 1,
     charSubclass: '',
+    customSubclassData: null,
     background: '',
     customBackgroundData: null,
     species: '',
@@ -507,7 +526,7 @@ function renderCharacterSelect() {
     opt.value = id;
     const nm = (ch.charName || 'Personaggio Senza Nome').trim();
     const resolved = resolveClassEntry(ch.charClass);
-    const clLabel = resolved ? (resolved.data.name?.it || resolved.key) : (ch.charClass || '');
+    const clLabel = resolved ? (toNameString(resolved.data.name, currentLang) || resolved.key) : (ch.charClass || '');
     const cl = clLabel ? `${clLabel} Lv.${ch.charLevel || 1}` : `Lv.${ch.charLevel || 1}`;
     opt.textContent = `${nm} (${cl})`;
     if (id === archive.activeId) opt.selected = true;
@@ -579,7 +598,7 @@ function populateDropdownsAndDatalists() {
       if (!cls || typeof cls !== 'object') return;
       const opt = document.createElement('option');
       opt.value = key;
-      opt.textContent = cls.name?.[currentLang] || cls.name?.it || key;
+      opt.textContent = toNameString(cls.name, currentLang) || key;
       classSel.appendChild(opt);
     });
     classSel.value = prev;
@@ -595,7 +614,7 @@ function populateDropdownsAndDatalists() {
       if (!bg || typeof bg !== 'object') return;
       const opt = document.createElement('option');
       opt.value = key;
-      opt.textContent = bg.name?.[currentLang] || bg.name?.it || key;
+      opt.textContent = toNameString(bg.name, currentLang) || key;
       bgSel.appendChild(opt);
     });
     if (prev && !comp.backgrounds?.[prev] && prev !== '__custom__') {
@@ -619,7 +638,7 @@ function populateDropdownsAndDatalists() {
       if (!sp || typeof sp !== 'object') return;
       const opt = document.createElement('option');
       opt.value = key;
-      opt.textContent = sp.name?.[currentLang] || sp.name?.it || key;
+      opt.textContent = toNameString(sp.name, currentLang) || key;
       spSel.appendChild(opt);
     });
     if (prev && !comp.species?.[prev] && prev !== '__custom__') {
@@ -671,8 +690,10 @@ function populateDropdownsAndDatalists() {
   if (featList) {
     featList.innerHTML = '';
     Object.values(getAllFeatsCatalog()).forEach((f) => {
+      const n = toNameString(f?.name, currentLang);
+      if (!n) return;
       const opt = document.createElement('option');
-      opt.value = f.name?.[currentLang] || f.name?.it || '';
+      opt.value = n;
       featList.appendChild(opt);
     });
   }
@@ -683,18 +704,20 @@ function populateDropdownsAndDatalists() {
     Object.values(comp.classes || {}).forEach((cls) => {
       if (!cls || typeof cls !== 'object') return;
       toArraySafe(cls.features).forEach((f) => {
-        if (!f || !f.name) return;
+        const n = toNameString(f?.name, currentLang);
+        if (!n) return;
         const opt = document.createElement('option');
-        opt.value = f.name;
+        opt.value = n;
         cfList.appendChild(opt);
       });
       if (cls.subclasses && typeof cls.subclasses === 'object') {
         Object.values(cls.subclasses).forEach((sub) => {
           if (!sub || typeof sub !== 'object') return;
           toArraySafe(sub.features).forEach((sf) => {
-            if (!sf || !sf.name) return;
+            const n = toNameString(sf?.name, currentLang);
+            if (!n) return;
             const opt = document.createElement('option');
-            opt.value = sf.name;
+            opt.value = n;
             cfList.appendChild(opt);
           });
         });
@@ -706,16 +729,19 @@ function populateDropdownsAndDatalists() {
   if (qrList) {
     qrList.innerHTML = '';
     Object.values(getAllFeatsCatalog()).forEach((f) => {
+      const n = toNameString(f?.name, currentLang);
+      if (!n) return;
       const opt = document.createElement('option');
-      opt.value = f.name?.[currentLang] || f.name?.it || '';
+      opt.value = n;
       qrList.appendChild(opt);
     });
     Object.values(comp.classes || {}).forEach((cls) => {
       if (!cls || typeof cls !== 'object') return;
       toArraySafe(cls.features).forEach((f) => {
-        if (!f || !f.name) return;
+        const n = toNameString(f?.name, currentLang);
+        if (!n) return;
         const opt = document.createElement('option');
-        opt.value = f.name;
+        opt.value = n;
         qrList.appendChild(opt);
       });
     });
@@ -736,10 +762,23 @@ function populateSubclassesDropdown() {
       if (!sub || typeof sub !== 'object') return;
       const opt = document.createElement('option');
       opt.value = key;
-      opt.textContent = sub.name?.[currentLang] || sub.name?.it || key;
+      opt.textContent = toNameString(sub.name, currentLang) || key;
       subSel.appendChild(opt);
     });
   }
+
+  if (prev && prev !== '__custom__' && !subclasses?.[prev]) {
+    const opt = document.createElement('option');
+    opt.value = prev;
+    opt.textContent = `${prev} (Custom)`;
+    subSel.appendChild(opt);
+  }
+
+  const customSubOpt = document.createElement('option');
+  customSubOpt.value = '__custom__';
+  customSubOpt.textContent = '✨ Sottoclasse Personalizzata...';
+  subSel.appendChild(customSubOpt);
+
   subSel.value = prev;
 }
 
@@ -789,12 +828,13 @@ function syncClassFeaturesFromCompendium() {
     state[`prof_save_${s}`] = 1;
   });
 
+  const clsLabel = toNameString(clsObj.name, currentLang) || resolved.key;
   const manualFeatures = toArraySafe(clsObj.features)
     .filter((f) => f && (f.level || 1) <= lvl)
     .map((f) => ({
-      name: f.name,
+      name: toNameString(f.name, currentLang) || 'Privilegio',
       level: `Liv. ${f.level || 1}`,
-      source: clsObj.name?.it || resolved.key,
+      source: clsLabel,
       desc: f.desc || '',
       pageRef: f.pageRef || clsObj.pageRef || 'Manuale del Giocatore 2024 (PHB)',
       isOfficial: true,
@@ -802,14 +842,14 @@ function syncClassFeaturesFromCompendium() {
     }));
 
   let subFeatures = [];
-  if (subKey && clsObj.subclasses?.[subKey]) {
+  if (subKey && subKey !== '__custom__' && clsObj.subclasses?.[subKey]) {
     const subObj = clsObj.subclasses[subKey];
-    const subTitle = subObj.name?.[currentLang] || subObj.name?.it || subKey;
+    const subTitle = toNameString(subObj.name, currentLang) || subKey;
     const allSubFeats = toArraySafe(subObj.features);
     const unlocked = allSubFeats.filter((sf) => sf && (sf.level || 3) <= lvl);
     const listToShow = unlocked.length > 0 ? unlocked : allSubFeats.slice(0, 1);
     subFeatures = listToShow.map((sf) => ({
-      name: sf.name,
+      name: toNameString(sf.name, currentLang) || 'Privilegio Sottoclasse',
       level: `Liv. ${sf.level || 3}`,
       source: subTitle,
       desc: sf.desc || '',
@@ -857,9 +897,9 @@ function applySpeciesFromCompendium(spKeyOrCustom) {
   if (sp.size) state.size = sp.size;
   if (sp.languages) state.languages = sp.languages;
 
-  const spLabel = sp.name?.[currentLang] || sp.name?.it || spKeyOrCustom;
+  const spLabel = toNameString(sp.name, currentLang) || spKeyOrCustom;
   const newTraits = toArraySafe(sp.traitsList).map((t) => ({
-    name: t.name,
+    name: toNameString(t.name, currentLang) || 'Tratto',
     source: spLabel,
     desc: t.desc || '',
     pageRef: t.pageRef || sp.pageRef || 'Manuale del Giocatore 2024 (PHB)',
@@ -899,14 +939,14 @@ function applyBackgroundFromCompendium(bgKeyOrCustom) {
     state.otherProficiencies = state.otherProficiencies ? `${state.otherProficiencies}; ${bg.tools}` : bg.tools;
   }
 
-  const bgLabel = bg.name?.[currentLang] || bg.name?.it || bgKeyOrCustom;
+  const bgLabel = toNameString(bg.name, currentLang) || bgKeyOrCustom;
   const originFeat = bg.originFeat;
   const existingCustomFeats = toArraySafe(state.featsList).filter((f) => !f.isOfficial);
 
   const featsArr = [...existingCustomFeats];
   if (originFeat) {
     featsArr.unshift({
-      name: originFeat.name,
+      name: toNameString(originFeat.name, currentLang) || 'Talento di Origine',
       source: `Origine • ${bgLabel}`,
       desc: originFeat.desc || '',
       pageRef: originFeat.pageRef || bg.pageRef || 'Manuale del Giocatore 2024 (PHB)',
@@ -936,6 +976,7 @@ function collectActiveCustomModifiers() {
 
   if (state.customSpeciesData?.mods) addMods(state.customSpeciesData.mods);
   if (state.customBackgroundData?.mods) addMods(state.customBackgroundData.mods);
+  if (state.customSubclassData?.mods) addMods(state.customSubclassData.mods);
 
   toArraySafe(state.racialTraitsList).forEach((it) => { if (!it.isOfficial) addMods(it.mods); });
   toArraySafe(state.classFeaturesList).forEach((it) => { if (!it.isOfficial) addMods(it.mods); });
@@ -1146,7 +1187,7 @@ function recalculateAllStats() {
   recalculateACFromInventory(mods);
   recalculateSpeeds(mods);
   recalculateWeaponsBonusAndDamage(effMods, profBonus);
-  recalculateEncumbranceAndWeights(effMods.str ?? 0);
+  recalculateEncumbranceAndWeights();
   recalculateSpellcasting(effMods, profBonus);
   updatePage4ModeVisibility();
 }
@@ -1655,7 +1696,7 @@ function updatePage4ModeVisibility() {
     if (labelEl) labelEl.textContent = 'Vista Plancia di Classe Marziale';
     if (tab4 && currentLang === 'it') {
       const resolved = resolveClassEntry(clsKey);
-      const cName = resolved?.data?.name?.it || 'Classe Marziale';
+      const cName = toNameString(resolved?.data?.name, currentLang) || 'Classe Marziale';
       tab4.textContent = `4. ${cName}`;
     }
     renderMartialDashboard();
@@ -1674,8 +1715,8 @@ function renderMartialDashboard() {
 
   const subDisp = document.getElementById('p3-subclass-display');
   if (subDisp) {
-    const cName = resolved?.data?.name?.it || clsKey;
-    const sName = resolved?.data?.subclasses?.[state.charSubclass]?.name?.it || state.charSubclass || 'Nessuna sottoclasse';
+    const cName = toNameString(resolved?.data?.name, currentLang) || clsKey;
+    const sName = toNameString(resolved?.data?.subclasses?.[state.charSubclass]?.name, currentLang) || state.charSubclass || 'Nessuna sottoclasse';
     subDisp.value = `${cName} • ${sName} (Liv. ${lvl})`;
   }
 
@@ -1989,6 +2030,21 @@ function saveCustomEditor() {
       mods
     });
     populateDropdownsAndDatalists();
+  } else if (ctx.target === 'subclass') {
+    state.charSubclass = nameVal;
+    state.customSubclassData = { name: nameVal, desc: descVal, mods };
+    state.classFeaturesList = toArraySafe(state.classFeaturesList).filter((f) => !f.isSubclassCustomMain);
+    state.classFeaturesList.push({
+      name: `${nameVal} (Sottoclasse Custom)`,
+      level: subVal || `Liv. ${state.charLevel || 1}`,
+      source: 'Sottoclasse Personalizzata',
+      desc: descVal,
+      pageRef: 'Sottoclasse Personalizzata',
+      isOfficial: false,
+      isSubclassCustomMain: true,
+      mods
+    });
+    populateDropdownsAndDatalists();
   } else if (ctx.target === 'background') {
     state.background = nameVal;
     state.customBackgroundData = { name: nameVal, desc: descVal, mods };
@@ -2184,6 +2240,25 @@ function bindUIEvents() {
         return;
       }
 
+      if (field === 'charSubclass') {
+        if (el.value === '__custom__') {
+          openCustomEditor({
+            target: 'subclass',
+            badge: 'SOTTOCLASSE CUSTOM',
+            heading: 'Crea Sottoclasse Personalizzata',
+            subtitleDefault: `Liv. ${Math.max(3, parseInt(state.charLevel, 10) || 3)}`,
+            initialData: state.customSubclassData || {}
+          });
+          return;
+        }
+        state.charSubclass = el.value;
+        state.customSubclassData = null;
+        syncClassFeaturesFromCompendium();
+        recalculateAllStats();
+        saveArchive(false);
+        return;
+      }
+
       if (field === 'alignment') {
         if (el.value === '__custom__') {
           openCustomEditor({
@@ -2210,6 +2285,7 @@ function bindUIEvents() {
 
       if (field === 'charClass') {
         state.charSubclass = '';
+        state.customSubclassData = null;
         populateSubclassesDropdown();
         syncClassFeaturesFromCompendium();
         renderCharacterSelect();
@@ -2217,8 +2293,6 @@ function bindUIEvents() {
         populateSubclassesDropdown();
         syncClassFeaturesFromCompendium();
         renderCharacterSelect();
-      } else if (field === 'charSubclass') {
-        syncClassFeaturesFromCompendium();
       } else if (field === 'charName') {
         renderCharacterSelect();
       }
@@ -2278,13 +2352,14 @@ function bindUIEvents() {
     const q = (document.getElementById('search-racial-trait')?.value || '').trim();
     const comp = getCompendium();
     const spEntry = Object.entries(comp.species || {}).find(
-      ([k, v]) => k.toLowerCase() === q.toLowerCase() || (v.name?.it || '').toLowerCase() === q.toLowerCase()
+      ([k, v]) => k.toLowerCase() === q.toLowerCase() || toNameString(v?.name, currentLang).toLowerCase() === q.toLowerCase()
     );
     if (spEntry) {
       const [k, v] = spEntry;
       toArraySafe(v.traitsList).forEach((t) => {
         state.racialTraitsList.push({
-          name: t.name, source: v.name?.it || k, desc: t.desc, pageRef: t.pageRef || v.pageRef || 'PHB 2024',
+          name: toNameString(t.name, currentLang) || 'Tratto', source: toNameString(v.name, currentLang) || k,
+          desc: t.desc, pageRef: t.pageRef || v.pageRef || 'PHB 2024',
           isOfficial: true, mods: emptyCustomMods()
         });
       });
@@ -2306,13 +2381,15 @@ function bindUIEvents() {
     Object.values(comp.classes || {}).forEach((cls) => {
       if (!cls || typeof cls !== 'object') return;
       toArraySafe(cls.features).forEach((f) => {
-        if (f && f.name && f.name.toLowerCase() === q.toLowerCase()) foundFeat = { ...f, source: cls.name?.it || '' };
+        const fn = toNameString(f?.name, currentLang);
+        if (fn && fn.toLowerCase() === q.toLowerCase()) foundFeat = { ...f, name: fn, source: toNameString(cls.name, currentLang) || '' };
       });
       if (cls.subclasses && typeof cls.subclasses === 'object') {
         Object.values(cls.subclasses).forEach((sub) => {
           if (!sub || typeof sub !== 'object') return;
           toArraySafe(sub.features).forEach((sf) => {
-            if (sf && sf.name && sf.name.toLowerCase() === q.toLowerCase()) foundFeat = { ...sf, source: sub.name?.it || '' };
+            const sn = toNameString(sf?.name, currentLang);
+            if (sn && sn.toLowerCase() === q.toLowerCase()) foundFeat = { ...sf, name: sn, source: toNameString(sub.name, currentLang) || '' };
           });
         });
       }
@@ -2337,11 +2414,11 @@ function bindUIEvents() {
     const q = (document.getElementById('search-feat')?.value || '').trim();
     const featsCat = getAllFeatsCatalog();
     const match = Object.values(featsCat).find(
-      (f) => (f.name?.it || '').toLowerCase() === q.toLowerCase() || (f.name?.en || '').toLowerCase() === q.toLowerCase()
+      (f) => toNameString(f?.name, 'it').toLowerCase() === q.toLowerCase() || toNameString(f?.name, 'en').toLowerCase() === q.toLowerCase()
     );
     if (match) {
       state.featsList.push({
-        name: match.name?.[currentLang] || match.name?.it || q, source: match.cat || 'Talento 2024', desc: match.desc || '',
+        name: toNameString(match.name, currentLang) || q, source: match.cat || 'Talento 2024', desc: match.desc || '',
         pageRef: match.pageRef || 'Manuale del Giocatore 2024 (PHB)', isOfficial: true, mods: emptyCustomMods()
       });
       document.getElementById('search-feat').value = '';
@@ -2378,10 +2455,10 @@ function bindUIEvents() {
       return;
     }
     const featsCat = getAllFeatsCatalog();
-    const matchFeat = Object.values(featsCat).find((f) => (f.name?.it || '').toLowerCase() === q.toLowerCase());
+    const matchFeat = Object.values(featsCat).find((f) => toNameString(f?.name, 'it').toLowerCase() === q.toLowerCase());
     if (matchFeat) {
       state.quickRefList.push({
-        name: matchFeat.name?.it || q, source: matchFeat.cat || 'Talento', desc: matchFeat.desc || '',
+        name: toNameString(matchFeat.name, currentLang) || q, source: matchFeat.cat || 'Talento', desc: matchFeat.desc || '',
         pageRef: matchFeat.pageRef || 'PHB 2024', isOfficial: true, uses: [false, false, false], mods: emptyCustomMods()
       });
       document.getElementById('search-quickref').value = '';
