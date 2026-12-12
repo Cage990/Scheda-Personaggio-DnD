@@ -190,12 +190,60 @@
     "attacco", "furtivo", "astuta", "astuti", "schivata", "lame", "psichich",
     "colpo", "colpi", "impetuosa", "extra", "furia", "difesa", "parata",
     "reazione", "azione bonus", "danni", "iniziativa", "scudo", "armatura",
-    "selvaggio", "robusto", "allerta", "incantatore", "concentrazione", "ritirata"
+    "selvaggio", "robusto", "allerta", "incantatore", "concentrazione", "ritirata",
+    "danno", "gittata", "d20"
   ];
 
   function isCombatRelevant(entry) {
     const text = `${entry?.name || ""} ${entry?.desc || ""} ${entry?.subtitle || ""}`.toLowerCase();
     return COMBAT_KEYWORDS.some((kw) => text.includes(kw));
+  }
+
+  /**
+   * Estrae un appunto sintetico stile "appunti a mano" (dadi, gittata, azioni, effetti chiave)
+   * senza duplicare la descrizione estesa presente nel popup "i".
+   */
+  function buildCompactNotes(item) {
+    if (item?.compactNote && String(item.compactNote).trim()) {
+      return String(item.compactNote).trim();
+    }
+    const raw = String(item?.desc || "");
+    if (!raw.trim()) return "";
+
+    const notes = [];
+    const diceMatches = raw.match(/\b\d+d\d+(?:\s*[+\-]\s*\d+)?\b/gi);
+    if (diceMatches && diceMatches.length > 0) {
+      notes.push("Dadi: " + [...new Set(diceMatches.map((d) => d.trim()))].slice(0, 3).join(", "));
+    }
+
+    const rangeMatch = raw.match(/gittata\s+\d+(?:\/\d+)?\s*m/i);
+    if (rangeMatch) {
+      notes.push(rangeMatch[0].replace(/^gittata\s+/i, "Gittata "));
+    }
+
+    const actionTags = [];
+    if (/azione bonus/i.test(raw)) actionTags.push("Azione Bonus");
+    if (/reazione/i.test(raw)) actionTags.push("Reazione");
+    if (/una volta per turno/i.test(raw)) actionTags.push("1/turno");
+    if (/riposo lungo/i.test(raw)) actionTags.push("Riposo Lungo");
+    if (/riposo breve/i.test(raw)) actionTags.push("Riposo Breve");
+    if (actionTags.length > 0) notes.push(actionTags.join(" • "));
+
+    const effectHints = [];
+    if (/vantaggio/i.test(raw)) effectHints.push("Vantaggio");
+    if (/dimezzare/i.test(raw)) effectHints.push("Dimezza danni");
+    if (/avvelenato|sbilanciato|ritirata/i.test(raw)) effectHints.push("Effetti Colpi Astuti");
+    if (/barriera/i.test(raw)) effectHints.push("Barriera PF");
+    if (/raddoppi il bonus di competenza/i.test(raw)) effectHints.push("2x Competenza");
+    if (effectHints.length > 0) notes.push(effectHints.join(", "));
+
+    if (notes.length > 0) {
+      return notes.join(" | ");
+    }
+
+    // Fallback breve (max ~85 caratteri)
+    const firstSentence = raw.split(".")[0].trim();
+    return firstSentence.length > 88 ? firstSentence.slice(0, 85).trim() + "…" : firstSentence;
   }
 
   function getCompendium() {
@@ -492,6 +540,7 @@
           name: item.name,
           subtitle: item.subtitle || "Combattimento",
           desc: item.desc || "",
+          compactNote: buildCompactNotes(item),
           pageRef: item.pageRef || "Manuale del Giocatore 2024",
           isCustom: false,
           mods: emptyMods()
@@ -539,6 +588,7 @@
           name: t.name || "Tratto di Specie",
           subtitle: `${sp.name} • Liv. ${t.level || 1}`,
           desc: t.desc || "",
+          compactNote: buildCompactNotes(t),
           pageRef: t.pageRef || sp.pageRef || "Manuale del Giocatore 2024",
           isCustom: false,
           mods: emptyMods()
@@ -578,6 +628,7 @@
             name: feat.name || "Privilegio di Classe",
             subtitle: `${cls.name} • Liv. ${feat.level || 1}`,
             desc: feat.desc || "",
+            compactNote: buildCompactNotes(feat),
             pageRef: feat.pageRef || cls.pageRef || "Manuale del Giocatore 2024",
             isCustom: false,
             mods: emptyMods()
@@ -593,6 +644,7 @@
               name: feat.name || "Privilegio di Sottoclasse",
               subtitle: `${cls.name} (${sub.name}) • Liv. ${feat.level || 3}`,
               desc: feat.desc || "",
+              compactNote: buildCompactNotes(feat),
               pageRef: feat.pageRef || sub.pageRef || "Manuale del Giocatore 2024",
               isCustom: false,
               mods: emptyMods()
@@ -634,6 +686,7 @@
               name: featObj.name,
               subtitle: `Talento di Origine (${bg.name})`,
               desc: featObj.desc || "",
+              compactNote: buildCompactNotes(featObj),
               pageRef: featObj.pageRef || bg.pageRef || "Manuale del Giocatore 2024",
               isCustom: false,
               mods: emptyMods()
@@ -922,8 +975,68 @@
   }
 
   /* ------------------------------------------------------------------------
-     5. RENDERING INTERFACCIA
+     5. RENDERING INTERFACCIA & MENÙ A TENDINA (<select>)
      ------------------------------------------------------------------------ */
+  function ensureDropdownSelects(comp) {
+    const pickers = [
+      { inputId: "search-weapon", selectId: "picker-select-weapon", addBtnId: "btn-add-weapon", items: Object.values(comp.equipment?.weapons || {}).map((w) => w.name) },
+      { inputId: "search-quickref", selectId: "picker-select-quickref", addBtnId: "btn-add-quickref", items: collectAllAbilityNames(comp) },
+      { inputId: "search-racial-trait", selectId: "picker-select-racial-trait", addBtnId: "btn-add-racial-trait", items: Object.values(comp.species || {}).map((s) => s.name) },
+      { inputId: "search-class-feature", selectId: "picker-select-class-feature", addBtnId: "btn-add-class-feature", items: collectClassFeatureNames(comp) },
+      { inputId: "search-feat", selectId: "picker-select-feat", addBtnId: "btn-add-feat", items: Object.values(comp.feats || {}).map((ft) => ft.name) },
+      { inputId: "search-item", selectId: "picker-select-item", addBtnId: "btn-add-item", items: [
+        ...Object.values(comp.equipment?.armor || {}).map((a) => a.name),
+        ...toArraySafe(comp.equipment?.items).map((i) => i.name)
+      ] }
+    ];
+
+    for (const cfg of pickers) {
+      const inp = document.getElementById(cfg.inputId);
+      if (!inp || !inp.parentElement) continue;
+      let sel = document.getElementById(cfg.selectId);
+      if (!sel) {
+        sel = document.createElement("select");
+        sel.id = cfg.selectId;
+        sel.className = "picker-dropdown-select";
+        sel.style.maxWidth = "190px";
+        sel.addEventListener("change", () => {
+          if (sel.value) {
+            inp.value = sel.value;
+            document.getElementById(cfg.addBtnId)?.click();
+            sel.value = "";
+          }
+        });
+        inp.insertAdjacentElement("afterend", sel);
+      }
+
+      const unique = [...new Set(cfg.items.filter(Boolean))];
+      sel.innerHTML = `<option value="">▾ Scegli...</option>` + unique.map((n) => `<option value="${escapeAttr(n)}">${escapeHtml(n)}</option>`).join("");
+    }
+  }
+
+  function collectClassFeatureNames(comp) {
+    const names = [];
+    for (const cls of Object.values(comp.classes || {})) {
+      for (const ft of toArraySafe(cls.features)) {
+        if (ft.name) names.push(ft.name);
+      }
+      for (const sub of Object.values(cls.subclasses || {})) {
+        for (const ft of toArraySafe(sub.features)) {
+          if (ft.name) names.push(ft.name);
+        }
+      }
+    }
+    return names;
+  }
+
+  function collectAllAbilityNames(comp) {
+    return [
+      ...Object.values(comp.feats || {}).map((x) => x.name),
+      ...collectClassFeatureNames(comp),
+      ...Object.values(comp.species || {}).flatMap((s) => toArraySafe(s.traits).map((t) => t.name))
+    ];
+  }
+
   function renderAll() {
     const ch = getActiveChar();
     const comp = getCompendium();
@@ -935,6 +1048,7 @@
 
     renderCharacterSelect();
     populateDatalists(comp);
+    ensureDropdownSelects(comp);
     populateIdentitySelects(comp, f);
     syncAllDataFields(f);
     renderWeaponsList(ch);
@@ -1019,26 +1133,8 @@
     fillDatalist("list-weapons", Object.values(comp.equipment?.weapons || {}).map((w) => w.name));
     fillDatalist("list-species", Object.values(comp.species || {}).map((s) => s.name));
     fillDatalist("list-feats", Object.values(comp.feats || {}).map((ft) => ft.name));
-
-    const classFeatNames = [];
-    for (const cls of Object.values(comp.classes || {})) {
-      for (const ft of toArraySafe(cls.features)) {
-        if (ft.name) classFeatNames.push(ft.name);
-      }
-      for (const sub of Object.values(cls.subclasses || {})) {
-        for (const ft of toArraySafe(sub.features)) {
-          if (ft.name) classFeatNames.push(ft.name);
-        }
-      }
-    }
-    fillDatalist("list-class-features", classFeatNames);
-
-    const allAbilityNames = [
-      ...Object.values(comp.feats || {}).map((x) => x.name),
-      ...classFeatNames,
-      ...Object.values(comp.species || {}).flatMap((s) => toArraySafe(s.traits).map((t) => t.name))
-    ];
-    fillDatalist("list-all-abilities", allAbilityNames);
+    fillDatalist("list-class-features", collectClassFeatureNames(comp));
+    fillDatalist("list-all-abilities", collectAllAbilityNames(comp));
 
     const itemNames = [
       ...Object.values(comp.equipment?.armor || {}).map((a) => a.name),
@@ -1097,50 +1193,41 @@
     }
   }
 
-  function renderQuickRefList(ch) {
-    const box = document.getElementById("quickref-list-container");
-    if (!box) return;
-    box.innerHTML = "";
-
-    for (const item of toArraySafe(ch.quickRef)) {
-      const row = document.createElement("div");
-      row.className = "structured-row";
-      row.innerHTML = `
+  /**
+   * Card compatta in stile appunti: solo titolo + appunto sintetico (dadi/gittata/effetti),
+   * mentre la descrizione estesa rimane nel popup del tasto "i".
+   */
+  function renderCompactCardItem(item, colName) {
+    const note = buildCompactNotes(item);
+    return `
+      <div class="structured-row compact-note-row">
         <div class="row-main">
           <strong>${escapeHtml(item.name)}</strong>
           ${item.subtitle ? `<small class="row-sub">(${escapeHtml(item.subtitle)})</small>` : ""}
-          <p class="row-desc">${escapeHtml(item.desc || "")}</p>
-        </div>
-        <span class="row-actions">
-          <button type="button" class="mini-btn" data-info-item="quickRef" data-item-id="${item.id}">ℹ️</button>
-          <button type="button" class="mini-btn danger" data-del-item="quickRef" data-item-id="${item.id}">✕</button>
-        </span>
-      `;
-      box.appendChild(row);
-    }
-  }
-
-  function renderEntryCollection(containerId, list, colName) {
-    const box = document.getElementById(containerId);
-    if (!box) return;
-    box.innerHTML = "";
-
-    for (const item of toArraySafe(list)) {
-      const row = document.createElement("div");
-      row.className = "structured-row";
-      row.innerHTML = `
-        <div class="row-main">
-          <strong>${escapeHtml(item.name)}</strong>
-          ${item.subtitle ? `<small class="row-sub">(${escapeHtml(item.subtitle)})</small>` : ""}
-          <p class="row-desc">${escapeHtml(item.desc || "")}</p>
+          ${note ? `<div class="row-handnote">✎ ${escapeHtml(note)}</div>` : ""}
         </div>
         <span class="row-actions">
           <button type="button" class="mini-btn" data-info-item="${colName}" data-item-id="${item.id}">ℹ️</button>
           <button type="button" class="mini-btn danger" data-del-item="${colName}" data-item-id="${item.id}">✕</button>
         </span>
-      `;
-      box.appendChild(row);
-    }
+      </div>
+    `;
+  }
+
+  function renderQuickRefList(ch) {
+    const box = document.getElementById("quickref-list-container");
+    if (!box) return;
+    box.innerHTML = toArraySafe(ch.quickRef)
+      .map((item) => renderCompactCardItem(item, "quickRef"))
+      .join("");
+  }
+
+  function renderEntryCollection(containerId, list, colName) {
+    const box = document.getElementById(containerId);
+    if (!box) return;
+    box.innerHTML = toArraySafe(list)
+      .map((item) => renderCompactCardItem(item, colName))
+      .join("");
   }
 
   function renderInventoryList(ch) {
@@ -1226,19 +1313,16 @@
     if (martialView) martialView.hidden = !showMartial;
     if (spellsView) spellsView.hidden = showMartial;
 
-    // Aggiorna eventuali etichette/titoli di Pagina 4 quando non è un incantatore
-    const p4Section = document.getElementById("page-4");
-    if (p4Section) {
-      const p4Sub = p4Section.querySelector(".page-subtitle, .sheet-page-subtitle, .page-footer-label");
-      if (p4Sub && showMartial) {
-        p4Sub.textContent = p4Sub.textContent.replace("Grimorio Incantesimi", "Plancia di Classe");
-      }
-      const p4HeaderTitle = p4Section.querySelector(".page4-header-title");
-      if (p4HeaderTitle) {
-        p4HeaderTitle.textContent = showMartial
-          ? `PLANCIA DI CLASSE — ${cls?.name || ch.fields.charClass || "CLASSE"}`
-          : `GRIMORIO INCANTESIMI — ${cls?.name || ch.fields.charClass || "CLASSE"}`;
-      }
+    const tab4 = document.getElementById("tab-page-4");
+    if (tab4 && !tab4.dataset.i18nLocked) {
+      tab4.textContent = showMartial ? "4. Plancia Classe" : "4. Incantesimi";
+    }
+
+    const p4Footer = document.getElementById("page-4-footer");
+    if (p4Footer) {
+      p4Footer.textContent = showMartial
+        ? "Scheda Personaggio D&D 5.5e (Edizione 2024) • Pagina 4 di 4 — Plancia di Classe"
+        : "Scheda Personaggio D&D 5.5e (Edizione 2024) • Pagina 4 di 4 — Plancia di Classe & Grimorio Incantesimi";
     }
 
     const subDisp = document.getElementById("p3-subclass-display");
@@ -1259,14 +1343,15 @@
     const panelsGrid = document.getElementById("martial-panels-grid");
     if (panelsGrid) {
       panelsGrid.innerHTML = toArraySafe(ch.classFeatures)
-        .map(
-          (cf) => `
-          <div class="box-panel">
-            <strong>${escapeHtml(cf.name)}</strong>
-            <p class="row-desc">${escapeHtml(cf.desc || "")}</p>
-            <div class="box-footer-title">${escapeHtml(cf.subtitle || "PRIVILEGIO")}</div>
-          </div>`
-        )
+        .map((cf) => {
+          const note = buildCompactNotes(cf);
+          return `
+            <div class="box-panel">
+              <strong>${escapeHtml(cf.name)}</strong>
+              ${note ? `<div class="row-handnote">✎ ${escapeHtml(note)}</div>` : ""}
+              <div class="box-footer-title">${escapeHtml(cf.subtitle || "PRIVILEGIO")}</div>
+            </div>`;
+        })
         .join("");
     }
   }
@@ -1445,6 +1530,7 @@
         name,
         subtitle,
         desc,
+        compactNote: buildCompactNotes({ name, subtitle, desc }),
         pageRef: "Elemento Custom",
         isCustom: true,
         mods
@@ -1472,10 +1558,24 @@
     const style = document.createElement("style");
     style.id = "dnd55-print-fix-style";
     style.textContent = `
+      .row-handnote {
+        font-size: 11px;
+        font-style: italic;
+        color: #44403c;
+        margin-top: 2px;
+        line-height: 1.25;
+      }
+      .picker-dropdown-select {
+        padding: 4px 6px;
+        border: 1px solid #a8a29e;
+        border-radius: 4px;
+        background: #fff;
+        font-size: 12px;
+      }
       @media print {
         @page { size: A4 portrait; margin: 7mm; }
         body { zoom: 0.84; overflow: visible !important; }
-        .no-print, .toolbar, .tabs-bar, #btn-download-log, #btn-recalc-hp { display: none !important; }
+        .no-print, .toolbar, .tabs-bar, #btn-download-log, #btn-recalc-hp, .picker-dropdown-select { display: none !important; }
         .sheet-page {
           display: block !important;
           break-after: page;
@@ -1497,10 +1597,9 @@
           padding: 6px 8px !important;
           break-inside: avoid;
         }
-        #martial-panels-grid .row-desc {
+        .row-handnote {
           font-size: 9px !important;
-          line-height: 1.25 !important;
-          margin: 3px 0 !important;
+          line-height: 1.2 !important;
         }
       }
     `;
@@ -1724,6 +1823,7 @@
           name: found.name,
           subtitle: found.sourceName || found.category || "Compendio 2024",
           desc: found.desc || "",
+          compactNote: buildCompactNotes(found),
           pageRef: found.pageRef || "Manuale del Giocatore 2024",
           isCustom: false,
           mods: emptyMods()
@@ -1748,6 +1848,7 @@
             name: t.name,
             subtitle: found.name,
             desc: t.desc || "",
+            compactNote: buildCompactNotes(t),
             pageRef: t.pageRef || found.pageRef || "Manuale del Giocatore 2024",
             isCustom: false,
             mods: emptyMods()
@@ -1774,6 +1875,7 @@
           name: found.name,
           subtitle: `${found.sourceName || "Classe"} • Liv. ${found.level || 1}`,
           desc: found.desc || "",
+          compactNote: buildCompactNotes(found),
           pageRef: found.pageRef || "Manuale del Giocatore 2024",
           isCustom: false,
           mods: emptyMods()
@@ -1798,6 +1900,7 @@
           name: found.name,
           subtitle: found.category || "Talento 2024",
           desc: found.desc || "",
+          compactNote: buildCompactNotes(found),
           pageRef: found.pageRef || "Manuale del Giocatore 2024",
           isCustom: false,
           mods: emptyMods()
