@@ -14,6 +14,12 @@ const XP_NEXT_LEVEL = {
   16: 225000, 17: 265000, 18: 305000, 19: 355000, 20: 'MAX'
 };
 
+function toArraySafe(val) {
+  if (Array.isArray(val)) return val;
+  if (val && typeof val === 'object') return Object.values(val);
+  return [];
+}
+
 // CATALOGO TALENTI AGGIUNTIVI (COMPLEMENTA compendium_2024.js)
 const EXTRA_FEATS_2024 = {
   robusto: {
@@ -197,25 +203,31 @@ function getAllFeatsCatalog() {
 
 function getAllWeaponsCatalog() {
   const comp = getCompendium();
-  const fromComp = (comp.equipment && Array.isArray(comp.equipment.weapons)) ? comp.equipment.weapons : [];
+  const fromComp = toArraySafe(comp.equipment && comp.equipment.weapons);
   const map = new Map();
-  [...WEAPONS_2024, ...fromComp].forEach((w) => map.set(w.name.toLowerCase(), w));
+  [...WEAPONS_2024, ...fromComp].forEach((w) => {
+    if (w && w.name) map.set(w.name.toLowerCase(), w);
+  });
   return Array.from(map.values());
 }
 
 function getAllItemsCatalog() {
   const comp = getCompendium();
-  const fromComp = (comp.equipment && Array.isArray(comp.equipment.items)) ? comp.equipment.items : [];
+  const fromComp = toArraySafe(comp.equipment && comp.equipment.items);
   const map = new Map();
-  [...ITEMS_2024, ...fromComp].forEach((it) => map.set(it.name.toLowerCase(), it));
+  [...ITEMS_2024, ...fromComp].forEach((it) => {
+    if (it && it.name) map.set(it.name.toLowerCase(), it);
+  });
   return Array.from(map.values());
 }
 
 function getAllSpellsCatalog() {
   const comp = getCompendium();
-  const fromComp = Array.isArray(comp.spells) ? comp.spells : [];
+  const fromComp = toArraySafe(comp.spells);
   const map = new Map();
-  [...SPELLS_2024, ...fromComp].forEach((sp) => map.set(`${sp.level}_${sp.name.toLowerCase()}`, sp));
+  [...SPELLS_2024, ...fromComp].forEach((sp) => {
+    if (sp && sp.name) map.set(`${sp.level}_${sp.name.toLowerCase()}`, sp);
+  });
   return Array.from(map.values());
 }
 
@@ -480,9 +492,6 @@ async function syncWithFirebaseCloud(forceFull = false) {
   } catch (err) {
     console.warn('Sync Firebase:', err);
     updateSyncStatus('Cloud non raggiungibile (Locale attivo)', true);
-    if (forceFull) {
-      alert(`Sincronizzazione Cloud non riuscita (${err.message || 'rete/regole Firebase'}). I dati restano salvati in locale.`);
-    }
   }
 }
 
@@ -562,12 +571,12 @@ async function deleteCurrentCharacter() {
 function populateDropdownsAndDatalists() {
   const comp = getCompendium();
 
-  // Classi
   const classSel = document.getElementById('select-class');
   if (classSel) {
     const prev = state.charClass || '';
     classSel.innerHTML = '<option value="">— Scegli Classe —</option>';
     Object.entries(comp.classes || {}).forEach(([key, cls]) => {
+      if (!cls || typeof cls !== 'object') return;
       const opt = document.createElement('option');
       opt.value = key;
       opt.textContent = cls.name?.[currentLang] || cls.name?.it || key;
@@ -578,12 +587,12 @@ function populateDropdownsAndDatalists() {
 
   populateSubclassesDropdown();
 
-  // Background
   const bgSel = document.getElementById('select-background');
   if (bgSel) {
     const prev = state.background || '';
     bgSel.innerHTML = '<option value="">— Scegli Background —</option>';
     Object.entries(comp.backgrounds || {}).forEach(([key, bg]) => {
+      if (!bg || typeof bg !== 'object') return;
       const opt = document.createElement('option');
       opt.value = key;
       opt.textContent = bg.name?.[currentLang] || bg.name?.it || key;
@@ -602,12 +611,12 @@ function populateDropdownsAndDatalists() {
     bgSel.value = prev;
   }
 
-  // Razza / Specie
   const spSel = document.getElementById('select-species');
   if (spSel) {
     const prev = state.species || '';
     spSel.innerHTML = '<option value="">— Scegli Razza / Specie —</option>';
     Object.entries(comp.species || {}).forEach(([key, sp]) => {
+      if (!sp || typeof sp !== 'object') return;
       const opt = document.createElement('option');
       opt.value = key;
       opt.textContent = sp.name?.[currentLang] || sp.name?.it || key;
@@ -626,7 +635,6 @@ function populateDropdownsAndDatalists() {
     spSel.value = prev;
   }
 
-  // Allineamento
   const alignSel = document.getElementById('select-alignment');
   if (alignSel && state.alignment) {
     const exists = Array.from(alignSel.options).some((o) => o.value === state.alignment);
@@ -639,7 +647,6 @@ function populateDropdownsAndDatalists() {
     alignSel.value = state.alignment;
   }
 
-  // Datalist Armi
   const wpList = document.getElementById('list-weapons');
   if (wpList) {
     wpList.innerHTML = '';
@@ -650,7 +657,6 @@ function populateDropdownsAndDatalists() {
     });
   }
 
-  // Datalist Oggetti
   const itemList = document.getElementById('list-items');
   if (itemList) {
     itemList.innerHTML = '';
@@ -661,7 +667,6 @@ function populateDropdownsAndDatalists() {
     });
   }
 
-  // Datalist Talenti
   const featList = document.getElementById('list-feats');
   if (featList) {
     featList.innerHTML = '';
@@ -672,27 +677,31 @@ function populateDropdownsAndDatalists() {
     });
   }
 
-  // Datalist Privilegi di Classe & Sottoclasse
   const cfList = document.getElementById('list-class-features');
   if (cfList) {
     cfList.innerHTML = '';
     Object.values(comp.classes || {}).forEach((cls) => {
-      (cls.features || []).forEach((f) => {
+      if (!cls || typeof cls !== 'object') return;
+      toArraySafe(cls.features).forEach((f) => {
+        if (!f || !f.name) return;
         const opt = document.createElement('option');
         opt.value = f.name;
         cfList.appendChild(opt);
       });
-      Object.values(cls.subclasses || {}).forEach((sub) => {
-        (sub.features || []).forEach((sf) => {
-          const opt = document.createElement('option');
-          opt.value = sf.name;
-          cfList.appendChild(opt);
+      if (cls.subclasses && typeof cls.subclasses === 'object') {
+        Object.values(cls.subclasses).forEach((sub) => {
+          if (!sub || typeof sub !== 'object') return;
+          toArraySafe(sub.features).forEach((sf) => {
+            if (!sf || !sf.name) return;
+            const opt = document.createElement('option');
+            opt.value = sf.name;
+            cfList.appendChild(opt);
+          });
         });
-      });
+      }
     });
   }
 
-  // Datalist Riferimento Rapido
   const qrList = document.getElementById('list-all-abilities');
   if (qrList) {
     qrList.innerHTML = '';
@@ -702,7 +711,9 @@ function populateDropdownsAndDatalists() {
       qrList.appendChild(opt);
     });
     Object.values(comp.classes || {}).forEach((cls) => {
-      (cls.features || []).forEach((f) => {
+      if (!cls || typeof cls !== 'object') return;
+      toArraySafe(cls.features).forEach((f) => {
+        if (!f || !f.name) return;
         const opt = document.createElement('option');
         opt.value = f.name;
         qrList.appendChild(opt);
@@ -719,13 +730,16 @@ function populateSubclassesDropdown() {
   subSel.innerHTML = `<option value="">${lvl < 3 ? '— Sottoclasse (Liv. 3+, anteprima) —' : '— Scegli Sottoclasse —'}</option>`;
 
   const resolved = resolveClassEntry(state.charClass);
-  const subclasses = resolved?.data?.subclasses || {};
-  Object.entries(subclasses).forEach(([key, sub]) => {
-    const opt = document.createElement('option');
-    opt.value = key;
-    opt.textContent = sub.name?.[currentLang] || sub.name?.it || key;
-    subSel.appendChild(opt);
-  });
+  const subclasses = resolved?.data?.subclasses;
+  if (subclasses && typeof subclasses === 'object') {
+    Object.entries(subclasses).forEach(([key, sub]) => {
+      if (!sub || typeof sub !== 'object') return;
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = sub.name?.[currentLang] || sub.name?.it || key;
+      subSel.appendChild(opt);
+    });
+  }
   subSel.value = prev;
 }
 
@@ -748,7 +762,6 @@ function syncClassFeaturesFromCompendium() {
     state.hitDiceCurrent = String(lvl);
   }
 
-  // Competenze di classe
   if (clsObj.proficiencies) {
     if (Array.isArray(clsObj.proficiencies.armor)) {
       state.prof_armor_light = clsObj.proficiencies.armor.includes('light');
@@ -765,22 +778,19 @@ function syncClassFeaturesFromCompendium() {
     }
   }
 
-  // Linguaggi speciali di classe
   if (clsObj.specialLanguage && !state.languages.includes(clsObj.specialLanguage)) {
     state.languages = `${state.languages}, ${clsObj.specialLanguage}`;
   }
 
-  // Tiri salvezza di classe
   ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach((s) => {
     state[`prof_save_${s}`] = 0;
   });
-  (clsObj.saves || []).forEach((s) => {
+  toArraySafe(clsObj.saves).forEach((s) => {
     state[`prof_save_${s}`] = 1;
   });
 
-  // Privilegi di classe fino al livello attuale
-  const manualFeatures = (clsObj.features || [])
-    .filter((f) => (f.level || 1) <= lvl)
+  const manualFeatures = toArraySafe(clsObj.features)
+    .filter((f) => f && (f.level || 1) <= lvl)
     .map((f) => ({
       name: f.name,
       level: `Liv. ${f.level || 1}`,
@@ -791,13 +801,13 @@ function syncClassFeaturesFromCompendium() {
       mods: emptyCustomMods()
     }));
 
-  // Privilegi di sottoclasse selezionata
   let subFeatures = [];
   if (subKey && clsObj.subclasses?.[subKey]) {
     const subObj = clsObj.subclasses[subKey];
     const subTitle = subObj.name?.[currentLang] || subObj.name?.it || subKey;
-    const unlocked = (subObj.features || []).filter((sf) => (sf.level || 3) <= lvl);
-    const listToShow = unlocked.length > 0 ? unlocked : (subObj.features || []).slice(0, 1);
+    const allSubFeats = toArraySafe(subObj.features);
+    const unlocked = allSubFeats.filter((sf) => sf && (sf.level || 3) <= lvl);
+    const listToShow = unlocked.length > 0 ? unlocked : allSubFeats.slice(0, 1);
     subFeatures = listToShow.map((sf) => ({
       name: sf.name,
       level: `Liv. ${sf.level || 3}`,
@@ -809,7 +819,7 @@ function syncClassFeaturesFromCompendium() {
     }));
   }
 
-  const customOrExtra = (state.classFeaturesList || []).filter((item) => !item.isOfficial);
+  const customOrExtra = toArraySafe(state.classFeaturesList).filter((item) => !item.isOfficial);
   const combined = [...manualFeatures, ...subFeatures, ...customOrExtra];
 
   const seen = new Set();
@@ -848,7 +858,7 @@ function applySpeciesFromCompendium(spKeyOrCustom) {
   if (sp.languages) state.languages = sp.languages;
 
   const spLabel = sp.name?.[currentLang] || sp.name?.it || spKeyOrCustom;
-  const newTraits = (sp.traitsList || []).map((t) => ({
+  const newTraits = toArraySafe(sp.traitsList).map((t) => ({
     name: t.name,
     source: spLabel,
     desc: t.desc || '',
@@ -857,7 +867,7 @@ function applySpeciesFromCompendium(spKeyOrCustom) {
     mods: emptyCustomMods()
   }));
 
-  const existingCustomTraits = (state.racialTraitsList || []).filter((t) => !t.isOfficial);
+  const existingCustomTraits = toArraySafe(state.racialTraitsList).filter((t) => !t.isOfficial);
   state.racialTraitsList = [...newTraits, ...existingCustomTraits];
 
   renderRacialTraitsList();
@@ -891,7 +901,7 @@ function applyBackgroundFromCompendium(bgKeyOrCustom) {
 
   const bgLabel = bg.name?.[currentLang] || bg.name?.it || bgKeyOrCustom;
   const originFeat = bg.originFeat;
-  const existingCustomFeats = (state.featsList || []).filter((f) => !f.isOfficial);
+  const existingCustomFeats = toArraySafe(state.featsList).filter((f) => !f.isOfficial);
 
   const featsArr = [...existingCustomFeats];
   if (originFeat) {
@@ -927,12 +937,12 @@ function collectActiveCustomModifiers() {
   if (state.customSpeciesData?.mods) addMods(state.customSpeciesData.mods);
   if (state.customBackgroundData?.mods) addMods(state.customBackgroundData.mods);
 
-  (state.racialTraitsList || []).forEach((it) => { if (!it.isOfficial) addMods(it.mods); });
-  (state.classFeaturesList || []).forEach((it) => { if (!it.isOfficial) addMods(it.mods); });
-  (state.featsList || []).forEach((it) => { if (!it.isOfficial) addMods(it.mods); });
-  (state.quickRefList || []).forEach((it) => { if (!it.isOfficial) addMods(it.mods); });
+  toArraySafe(state.racialTraitsList).forEach((it) => { if (!it.isOfficial) addMods(it.mods); });
+  toArraySafe(state.classFeaturesList).forEach((it) => { if (!it.isOfficial) addMods(it.mods); });
+  toArraySafe(state.featsList).forEach((it) => { if (!it.isOfficial) addMods(it.mods); });
+  toArraySafe(state.quickRefList).forEach((it) => { if (!it.isOfficial) addMods(it.mods); });
 
-  (state.inventoryList || []).forEach((it) => {
+  toArraySafe(state.inventoryList).forEach((it) => {
     if (!it.isOfficial && it.equipped) addMods(it.mods);
   });
 
@@ -965,7 +975,7 @@ function recalculateACFromInventory(activeMods) {
   let shieldBonus = 0;
   const wornLabels = [];
 
-  (state.inventoryList || []).forEach((item) => {
+  toArraySafe(state.inventoryList).forEach((item) => {
     if (!item.equipped) return;
     const nLow = (item.name || '').toLowerCase();
     const kind = item.kind || 'gear';
@@ -1143,7 +1153,7 @@ function recalculateAllStats() {
 
 function recalculateWeaponsBonusAndDamage(effMods, profBonus) {
   const isProficient = Boolean(state.prof_wp_martial || state.prof_wp_simple);
-  (state.weaponsList || []).forEach((wp) => {
+  toArraySafe(state.weaponsList).forEach((wp) => {
     let statKey = wp.stat || 'str';
     if (statKey === 'finesse') {
       statKey = (effMods.dex ?? 0) >= (effMods.str ?? 0) ? 'dex' : 'str';
@@ -1156,7 +1166,7 @@ function recalculateWeaponsBonusAndDamage(effMods, profBonus) {
   renderWeaponsList();
 }
 
-function recalculateEncumbranceAndWeights(strMod) {
+function recalculateEncumbranceAndWeights() {
   const strScore = Math.max(1, parseInt(state.score_str, 10) || 10);
   const lightLimit = Number((strScore * 2.5).toFixed(1));
   const heavyLimit = Number((strScore * 5).toFixed(1));
@@ -1185,7 +1195,7 @@ function recalculateEncumbranceAndWeights(strMod) {
   let totalAll = 0;
   let totalCarried = coinsKg;
 
-  (state.inventoryList || []).forEach((it) => {
+  toArraySafe(state.inventoryList).forEach((it) => {
     const qty = parseFloat(it.qty) || 0;
     const w = parseFloat(it.weight) || 0;
     const lineW = qty * w;
@@ -1195,7 +1205,7 @@ function recalculateEncumbranceAndWeights(strMod) {
     }
   });
 
-  (state.weaponsList || []).forEach((wp) => {
+  toArraySafe(state.weaponsList).forEach((wp) => {
     const ww = parseFloat(wp.weight) || 0;
     totalCarried += ww;
     totalAll += ww;
@@ -1243,7 +1253,7 @@ function renderWeaponsList() {
   const cont = document.getElementById('weapons-rows-container');
   if (!cont) return;
   cont.innerHTML = '';
-  (state.weaponsList || []).forEach((wp, idx) => {
+  toArraySafe(state.weaponsList).forEach((wp, idx) => {
     const row = document.createElement('div');
     row.className = 'weapon-struct-row';
 
@@ -1350,7 +1360,7 @@ function renderStructuredTextList(containerId, listKey, defaultBadgeOfficial, de
   const cont = document.getElementById(containerId);
   if (!cont) return;
   cont.innerHTML = '';
-  const arr = state[listKey] || [];
+  const arr = toArraySafe(state[listKey]);
   arr.forEach((item, idx) => {
     const row = document.createElement('div');
     row.className = 'struct-row';
@@ -1426,7 +1436,7 @@ function renderQuickRefList() {
   const cont = document.getElementById('quickref-list-container');
   if (!cont) return;
   cont.innerHTML = '';
-  (state.quickRefList || []).forEach((qr, idx) => {
+  toArraySafe(state.quickRefList).forEach((qr, idx) => {
     const row = document.createElement('div');
     row.className = 'struct-row';
 
@@ -1498,7 +1508,7 @@ function renderInventoryList() {
   if (!cont) return;
   cont.innerHTML = '';
 
-  (state.inventoryList || []).forEach((it, idx) => {
+  toArraySafe(state.inventoryList).forEach((it, idx) => {
     const row = document.createElement('div');
     row.className = 'inv-struct-row';
 
@@ -1761,7 +1771,7 @@ function renderSpellsGrid() {
     const ul = document.createElement('ul');
     ul.className = 'spell-list';
 
-    (levelData.list || []).forEach((sp, sIdx) => {
+    toArraySafe(levelData.list).forEach((sp, sIdx) => {
       const li = document.createElement('li');
       const chk = document.createElement('input');
       chk.type = 'checkbox';
@@ -1968,7 +1978,7 @@ function saveCustomEditor() {
     state.vision = spVision;
     state.size = spSize;
 
-    state.racialTraitsList = (state.racialTraitsList || []).filter((t) => !t.isSpeciesCustomMain);
+    state.racialTraitsList = toArraySafe(state.racialTraitsList).filter((t) => !t.isSpeciesCustomMain);
     state.racialTraitsList.unshift({
       name: `${nameVal} (Specie Custom)`,
       source: subVal || 'Specie Personalizzata',
@@ -2272,7 +2282,7 @@ function bindUIEvents() {
     );
     if (spEntry) {
       const [k, v] = spEntry;
-      (v.traitsList || []).forEach((t) => {
+      toArraySafe(v.traitsList).forEach((t) => {
         state.racialTraitsList.push({
           name: t.name, source: v.name?.it || k, desc: t.desc, pageRef: t.pageRef || v.pageRef || 'PHB 2024',
           isOfficial: true, mods: emptyCustomMods()
@@ -2294,14 +2304,18 @@ function bindUIEvents() {
     let foundFeat = null;
 
     Object.values(comp.classes || {}).forEach((cls) => {
-      (cls.features || []).forEach((f) => {
-        if (f.name.toLowerCase() === q.toLowerCase()) foundFeat = { ...f, source: cls.name?.it || '' };
+      if (!cls || typeof cls !== 'object') return;
+      toArraySafe(cls.features).forEach((f) => {
+        if (f && f.name && f.name.toLowerCase() === q.toLowerCase()) foundFeat = { ...f, source: cls.name?.it || '' };
       });
-      Object.values(cls.subclasses || {}).forEach((sub) => {
-        (sub.features || []).forEach((sf) => {
-          if (sf.name.toLowerCase() === q.toLowerCase()) foundFeat = { ...sf, source: sub.name?.it || '' };
+      if (cls.subclasses && typeof cls.subclasses === 'object') {
+        Object.values(cls.subclasses).forEach((sub) => {
+          if (!sub || typeof sub !== 'object') return;
+          toArraySafe(sub.features).forEach((sf) => {
+            if (sf && sf.name && sf.name.toLowerCase() === q.toLowerCase()) foundFeat = { ...sf, source: sub.name?.it || '' };
+          });
         });
-      });
+      }
     });
 
     if (foundFeat) {
