@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 </head>
 <body>
@@ -655,27 +655,30 @@
 
   </main>
 
-  <!-- POPUP MODALE DESCRIZIONE DAL MANUALE (ICONA i) -->
+  <!-- POPUP MODALE CONSULTAZIONE REGOLA DAL MANUALE (ICONA i - SOLA LETTURA) -->
   <div id="manual-info-modal" class="info-modal-backdrop no-print" hidden>
     <div class="info-modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-info-title">
       <div class="info-modal-header">
         <div>
-          <span id="modal-info-badge" class="modal-badge">MANUALE 5.5E</span>
+          <span id="modal-info-badge" class="modal-badge">MANUALE DEL GIOCATORE 2024</span>
           <h3 id="modal-info-title">Titolo Voce</h3>
         </div>
         <button type="button" id="btn-close-info-modal" class="modal-close-btn" aria-label="Chiudi">✕</button>
       </div>
       <div class="info-modal-body">
+        <div id="modal-info-page-ref" class="modal-page-ref">Manuale del Giocatore 2024 (5.5e)</div>
         <p id="modal-info-meta" class="modal-meta"></p>
-        <textarea id="modal-info-desc" rows="6" placeholder="Descrizione / regola da manuale (modificabile)..."></textarea>
+        <div id="modal-info-desc-readonly" class="modal-rule-text"></div>
+        <textarea id="modal-info-desc-custom" rows="5" placeholder="Descrizione voce personalizzata..." hidden></textarea>
       </div>
       <div class="info-modal-footer">
-        <small>Puoi modificare liberamente il testo della descrizione e salvarlo.</small>
-        <button type="button" id="btn-save-info-modal" class="picker-add-btn">Salva Modifica</button>
+        <small id="modal-info-footer-note">Testo ufficiale di consultazione • Manuale D&amp;D 5.5e (2024)</small>
+        <button type="button" id="btn-save-info-modal" class="picker-add-btn" hidden>Salva Nota Custom</button>
+        <button type="button" id="btn-ok-info-modal" class="picker-add-btn">Chiudi</button>
       </div>
     </div>
   </div>
 
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
