@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 </head>
 <body>
@@ -88,19 +88,34 @@
           </div>
 
           <div class="meta-cell">
-            <input type="text" id="input-background" data-field="background" list="list-backgrounds" data-i18n-ph="phBackground" placeholder="es. Nobile, Accolito...">
-            <datalist id="list-backgrounds"></datalist>
+            <select id="select-background" data-field="background" aria-label="Background">
+              <option value="">— Scegli Background —</option>
+            </select>
             <label data-i18n="lblBackground">BACKGROUND</label>
           </div>
 
           <div class="meta-cell">
-            <input type="text" id="input-species" data-field="species" list="list-species" data-i18n-ph="phSpecies" placeholder="es. Umano, Elfo, Nano...">
-            <datalist id="list-species"></datalist>
+            <select id="select-species" data-field="species" aria-label="Razza / Specie">
+              <option value="">— Scegli Razza / Specie —</option>
+            </select>
             <label data-i18n="lblSpecies">RAZZA / SPECIE</label>
           </div>
 
           <div class="meta-cell">
-            <input type="text" data-field="alignment" data-i18n-ph="phAlignment" placeholder="es. Caotico Buono">
+            <select id="select-alignment" data-field="alignment" aria-label="Allineamento">
+              <option value="">— Scegli Allineamento —</option>
+              <option value="Legale Buono">Legale Buono (LB)</option>
+              <option value="Neutrale Buono">Neutrale Buono (NB)</option>
+              <option value="Caotico Buono">Caotico Buono (CB)</option>
+              <option value="Legale Neutrale">Legale Neutrale (LN)</option>
+              <option value="Neutrale Puro">Neutrale Puro (N)</option>
+              <option value="Caotico Neutrale">Caotico Neutrale (CN)</option>
+              <option value="Legale Malvagio">Legale Malvagio (LM)</option>
+              <option value="Neutrale Malvagio">Neutrale Malvagio (NM)</option>
+              <option value="Caotico Malvagio">Caotico Malvagio (CM)</option>
+              <option value="Senza Allineamento">Senza Allineamento</option>
+              <option value="__custom__">✨ Allineamento Personalizzato...</option>
+            </select>
             <label data-i18n="lblAlignment">ALLINEAMENTO</label>
           </div>
 
@@ -408,9 +423,9 @@
           <!-- ARMI & MUNIZIONI -->
           <div class="box-panel">
             <div class="quick-picker-bar no-print">
-              <input type="text" id="search-weapon" list="list-weapons" data-i18n-ph="phSearchWeapon" placeholder="🔍 Cerca arma dal manuale 2024 (o scrivi arma custom)...">
+              <input type="text" id="search-weapon" list="list-weapons" data-i18n-ph="phSearchWeapon" placeholder="🔍 Cerca arma dal manuale 2024 o lascia vuoto per Editor Custom...">
               <datalist id="list-weapons"></datalist>
-              <button type="button" id="btn-add-weapon" class="picker-add-btn" data-i18n="btnAddWeapon">+ Arma</button>
+              <button type="button" id="btn-add-weapon" class="picker-add-btn" data-i18n="btnAddWeapon">+ Arma / Custom</button>
               <button type="button" id="btn-recalc-weapons" class="picker-add-btn" title="Ricalcola bonus attacco e danni" style="background:#57534e;">🔄</button>
             </div>
             <div class="dl-weapons-header">
@@ -443,11 +458,11 @@
                   </div>
                   <div>
                     <label class="mini-field-lbl" data-i18n="lblPerHour">ALL'ORA</label>
-                    <input type="text" data-field="speedHour" value="4,5 km">
+                    <input type="text" id="input-speed-hour" data-field="speedHour" value="4,5 km">
                   </div>
                   <div>
                     <label class="mini-field-lbl" data-i18n="lblPerDay">AL GIORNO</label>
-                    <input type="text" data-field="speedDay" value="36 km">
+                    <input type="text" id="input-speed-day" data-field="speedDay" value="36 km">
                   </div>
                 </div>
               </div>
@@ -458,7 +473,7 @@
           <!-- RIFERIMENTO RAPIDO -->
           <div class="box-panel" style="flex:1;">
             <div class="quick-picker-bar no-print">
-              <input type="text" id="search-quickref" list="list-all-abilities" placeholder="🔍 Aggiungi potere/abilità rapida o risorsa da tracciare...">
+              <input type="text" id="search-quickref" list="list-all-abilities" placeholder="🔍 Cerca potere/abilità rapida o lascia vuoto per Editor Custom...">
               <datalist id="list-all-abilities"></datalist>
               <button type="button" id="btn-add-quickref" class="picker-add-btn">+ Aggiungi</button>
             </div>
@@ -505,7 +520,8 @@
 
           <div class="box-panel structured-section-box">
             <div class="quick-picker-bar no-print">
-              <input type="text" id="search-racial-trait" list="list-species" placeholder="🔍 Aggiungi Specie o tratto razziale...">
+              <input type="text" id="search-racial-trait" list="list-species" placeholder="🔍 Cerca specie/tratto o lascia vuoto per Tratto Custom...">
+              <datalist id="list-species"></datalist>
               <button type="button" id="btn-add-racial-trait" class="picker-add-btn">+ Tratto</button>
             </div>
             <div id="racial-traits-container" class="structured-list"></div>
@@ -514,7 +530,7 @@
 
           <div class="box-panel structured-section-box" style="flex:1;">
             <div class="quick-picker-bar no-print">
-              <input type="text" id="search-class-feature" list="list-class-features" placeholder="🔍 Cerca privilegio dal manuale 2024 o aggiungi custom...">
+              <input type="text" id="search-class-feature" list="list-class-features" placeholder="🔍 Cerca privilegio dal manuale o lascia vuoto per Editor Custom...">
               <datalist id="list-class-features"></datalist>
               <button type="button" id="btn-add-class-feature" class="picker-add-btn">+ Privilegio</button>
             </div>
@@ -558,7 +574,7 @@
 
           <div class="box-panel structured-section-box">
             <div class="quick-picker-bar no-print">
-              <input type="text" id="search-feat" list="list-feats" placeholder="🔍 Cerca talento 2024 (es. Allerta, Robusto, Sentinella)...">
+              <input type="text" id="search-feat" list="list-feats" placeholder="🔍 Cerca talento 2024 o lascia vuoto per Talento Custom...">
               <datalist id="list-feats"></datalist>
               <button type="button" id="btn-add-feat" class="picker-add-btn">+ Talento</button>
             </div>
@@ -585,7 +601,7 @@
       <div class="dl-p3-grid">
         <div class="box-panel" style="min-height: 1080px;">
           <div class="quick-picker-bar no-print">
-            <input type="text" id="search-item" list="list-items" placeholder="🔍 Cerca oggetto, armatura o equipaggiamento dal manuale 2024...">
+            <input type="text" id="search-item" list="list-items" placeholder="🔍 Cerca oggetto/armatura 2024 o lascia vuoto per Oggetto Custom...">
             <datalist id="list-items"></datalist>
             <button type="button" id="btn-add-item" class="picker-add-btn">+ Oggetto</button>
           </div>
@@ -738,6 +754,7 @@
       <div class="info-modal-footer">
         <span id="modal-info-footer-note">Testo ufficiale del Manuale 2024 • Sola lettura</span>
         <div style="display:flex;gap:6px;">
+          <button type="button" id="btn-edit-custom-from-info" class="action-btn" hidden>✏️ Apri Editor Modificatori</button>
           <button type="button" id="btn-save-info-modal" class="action-btn primary" hidden>Salva Nota</button>
           <button type="button" id="btn-ok-info-modal" class="action-btn">Chiudi</button>
         </div>
@@ -745,7 +762,144 @@
     </div>
   </div>
 
+  <!-- ===================================================================
+       SCHEDA EDITOR CUSTOM UNIVERSALE CON MODIFICATORI & CALCOLO AUTOMATICO
+  ==================================================================== -->
+  <div id="custom-editor-modal" class="info-modal-backdrop no-print" hidden>
+    <div class="info-modal-card custom-editor-card" role="dialog" aria-modal="true" aria-labelledby="custom-editor-heading">
+      <div class="info-modal-header">
+        <div>
+          <span class="modal-badge" id="custom-editor-badge">CREAZIONE ELEMENTO CUSTOM</span>
+          <h3 id="custom-editor-heading">Nuovo Elemento Personalizzato</h3>
+        </div>
+        <button type="button" id="btn-close-custom-editor" class="modal-close-btn" title="Chiudi">✕</button>
+      </div>
+
+      <div class="info-modal-body custom-editor-body">
+        <div class="ce-grid-two">
+          <div class="ce-field">
+            <label for="ce-name">Nome / Titolo *</label>
+            <input type="text" id="ce-name" placeholder="es. Lama d'Ombra, Elfo delle Stelle, Benedizione...">
+          </div>
+          <div class="ce-field">
+            <label for="ce-subtitle">Categoria / Origine / Livello</label>
+            <input type="text" id="ce-subtitle" placeholder="es. Custom • Liv. 1, Talento Custom...">
+          </div>
+        </div>
+
+        <!-- CAMPI SPECIFICI ARMA CUSTOM -->
+        <div id="ce-weapon-section" class="ce-subbox" hidden>
+          <div class="ce-subbox-title">⚔️ Statistiche Arma Custom</div>
+          <div class="ce-grid-four">
+            <div class="ce-field">
+              <label for="ce-wp-stat">Caratteristica</label>
+              <select id="ce-wp-stat">
+                <option value="str">Forza (FOR)</option>
+                <option value="dex">Destrezza (DES)</option>
+                <option value="finesse">Accurata (Migl. FOR/DES)</option>
+                <option value="int">Intelligenza (INT)</option>
+                <option value="wis">Saggezza (SAG)</option>
+                <option value="cha">Carisma (CAR)</option>
+              </select>
+            </div>
+            <div class="ce-field">
+              <label for="ce-wp-damage">Dado &amp; Tipo Danno</label>
+              <input type="text" id="ce-wp-damage" value="1d8 taglienti" placeholder="es. 1d8 + 1d6 fuoco">
+            </div>
+            <div class="ce-field">
+              <label for="ce-wp-range">Gittata</label>
+              <input type="text" id="ce-wp-range" value="1,5 m" placeholder="es. 1,5 m o 24/96 m">
+            </div>
+            <div class="ce-field">
+              <label for="ce-wp-magic">Bonus Magico (+X)</label>
+              <input type="number" id="ce-wp-magic" value="0" min="-5" max="10">
+            </div>
+          </div>
+        </div>
+
+        <!-- CAMPI SPECIFICI OGGETTO / ARMATURA CUSTOM -->
+        <div id="ce-item-section" class="ce-subbox" hidden>
+          <div class="ce-subbox-title">🛡️ Proprietà Oggetto / Equipaggiamento Custom</div>
+          <div class="ce-grid-four">
+            <div class="ce-field">
+              <label for="ce-item-kind">Tipo Oggetto</label>
+              <select id="ce-item-kind">
+                <option value="gear">Oggetto / Strumento</option>
+                <option value="light">Armatura Leggera</option>
+                <option value="medium">Armatura Media</option>
+                <option value="heavy">Armatura Pesante</option>
+                <option value="shield">Scudo</option>
+              </select>
+            </div>
+            <div class="ce-field">
+              <label for="ce-item-ac">CA Base / Bonus Scudo</label>
+              <input type="number" id="ce-item-ac" value="0" min="0" max="25">
+            </div>
+            <div class="ce-field">
+              <label for="ce-item-weight">Peso Unitario (kg)</label>
+              <input type="number" id="ce-item-weight" value="0.5" step="0.1" min="0">
+            </div>
+            <div class="ce-field">
+              <label for="ce-item-qty">Quantità</label>
+              <input type="number" id="ce-item-qty" value="1" min="1">
+            </div>
+          </div>
+        </div>
+
+        <!-- CAMPI SPECIFICI SPECIE / SENSI / MOVIMENTO -->
+        <div id="ce-species-section" class="ce-subbox" hidden>
+          <div class="ce-subbox-title">🧬 Parametri Razza / Specie Custom</div>
+          <div class="ce-grid-three">
+            <div class="ce-field">
+              <label for="ce-sp-speed">Velocità Base</label>
+              <input type="text" id="ce-sp-speed" value="9 m" placeholder="es. 9 m, 10,5 m">
+            </div>
+            <div class="ce-field">
+              <label for="ce-sp-vision">Visione / Sensi</label>
+              <input type="text" id="ce-sp-vision" value="Normale" placeholder="es. Scurovisione 18 m">
+            </div>
+            <div class="ce-field">
+              <label for="ce-sp-size">Taglia</label>
+              <input type="text" id="ce-sp-size" value="Media" placeholder="es. Media, Piccola">
+            </div>
+          </div>
+        </div>
+
+        <!-- MODIFICATORI AUTOMATICI APPLICATI ALLA SCHEDA -->
+        <div class="ce-subbox">
+          <div class="ce-subbox-title">⚙️ Modificatori Automatici alla Scheda (sommati in tempo reale)</div>
+          <div class="ce-mods-grid">
+            <div class="ce-mod-item"><label>FOR</label><input type="number" id="ce-mod-str" value="0" min="-10" max="10"></div>
+            <div class="ce-mod-item"><label>DES</label><input type="number" id="ce-mod-dex" value="0" min="-10" max="10"></div>
+            <div class="ce-mod-item"><label>COS</label><input type="number" id="ce-mod-con" value="0" min="-10" max="10"></div>
+            <div class="ce-mod-item"><label>INT</label><input type="number" id="ce-mod-int" value="0" min="-10" max="10"></div>
+            <div class="ce-mod-item"><label>SAG</label><input type="number" id="ce-mod-wis" value="0" min="-10" max="10"></div>
+            <div class="ce-mod-item"><label>CAR</label><input type="number" id="ce-mod-cha" value="0" min="-10" max="10"></div>
+            <div class="ce-mod-item"><label>CA</label><input type="number" id="ce-mod-ac" value="0" min="-10" max="20"></div>
+            <div class="ce-mod-item"><label>Iniz.</label><input type="number" id="ce-mod-init" value="0" min="-10" max="20"></div>
+            <div class="ce-mod-item"><label>PF Max</label><input type="number" id="ce-mod-hp" value="0" min="-100" max="500"></div>
+            <div class="ce-mod-item"><label>Vel. (m)</label><input type="number" id="ce-mod-speed" value="0" step="1.5" min="-9" max="30"></div>
+          </div>
+          <small class="ce-hint">Per gli oggetti nell'inventario, i modificatori si attivano automaticamente quando l'oggetto è spuntato come <strong>I (Indossato)</strong>.</small>
+        </div>
+
+        <div class="ce-field">
+          <label for="ce-desc">Descrizione, Regole ed Effetti</label>
+          <textarea id="ce-desc" rows="5" placeholder="Scrivi qui il testo completo della regola, prerequisiti, azioni bonus, usi per riposo, ecc..."></textarea>
+        </div>
+      </div>
+
+      <div class="info-modal-footer">
+        <span>I modificatori aggiornano automaticamente statistiche, CA, PF, Iniziativa e Velocità</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="btn-cancel-custom-editor" class="action-btn">Annulla</button>
+          <button type="button" id="btn-save-custom-editor" class="action-btn primary">💾 Salva e Applica</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="compendium_2024.js?v=2"></script>
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>
