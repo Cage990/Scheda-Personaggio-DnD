@@ -1,10 +1,10 @@
-// =========================================================================
-// MOTORE SCHEDA PERSONAGGIO D&D 5.5E (4 PAGINE) - ARCHITETTURA MODULARE 2024
-// =========================================================================
+// ============================================================================
+// MOTORE SCHEDA PERSONAGGIO D&D 5.5E (4 PAGINE) - COMPENDIO INTEGRALE 2024
+// ============================================================================
 
 const ARCHIVE_STORAGE_KEY = 'dnd55e_characters_archive_v1';
-const DELETED_IDS_STORAGE_KEY = 'dnd55e_deleted_ids_v1';
-const BRANCH_CACHE_PREFIX = 'dnd55e_branch_2024_';
+const DELETED_CHARS_KEY = 'dnd55e_deleted_char_ids_v1';
+const RULES_CACHE_KEY = 'dnd55e_rules_2024_cache_v1';
 const DEFAULT_FIREBASE_URL = 'https://scheda-dnd-5-5e-default-rtdb.europe-west1.firebasedatabase.app';
 
 const XP_NEXT_LEVEL = {
@@ -14,2774 +14,2634 @@ const XP_NEXT_LEVEL = {
   16: 225000, 17: 265000, 18: 305000, 19: 355000, 20: 'MAX'
 };
 
-// CATALOGO INTEGRATO TALENTI 2024 (PHB 2024) CON REGOLA INTEGRALE E PAGINA
-const BUILTIN_FEATS_2024 = {
-  allerta: {
-    name: { it: 'Allerta', en: 'Alert' },
+// CATALOGO TALENTI AGGIUNTIVI (COMPLEMENTA compendium_2024.js)
+const EXTRA_FEATS_2024 = {
+  robusto: {
+    name: { it: 'Robusto', en: 'Tough' },
     cat: 'Talento di Origine',
-    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 200',
-    desc: `Prerequisito: Nessuno (Talento di Origine).\n\nOttieni i seguenti benefici:\n• Competenza all'Iniziativa: Quando tiri per l'Iniziativa, puoi aggiungere il tuo Bonus di Competenza al tiro.\n• Scambio di Iniziativa: Subito dopo aver tirato per l'Iniziativa, puoi scambiare il tuo risultato di Iniziativa con quello di un alleato consenziente nello stesso combattimento. Non puoi effettuare questo scambio se tu o l'alleato avete la condizione Incapacitato.`
+    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 202',
+    desc: 'Prerequisito: Nessuno (Talento di Origine).\n\nQuando acquisisci questo talento, il tuo massimo dei Punti Ferita aumenta di un valore pari al doppio del tuo livello. Ogni volta che successivamente guadagni un livello di personaggio, il tuo massimo dei Punti Ferita aumenta di ulteriori 2 punti ferita.'
   },
-  artigiano: {
-    name: { it: 'Artigiano', en: 'Crafter' },
+  abile: {
+    name: { it: 'Abile', en: 'Skilled' },
     cat: 'Talento di Origine',
-    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 200',
-    desc: `Prerequisito: Nessuno (Talento di Origine).\n\nOttieni i seguenti benefici:\n• Competenza negli Strumenti: Ottieni competenza in tre diversi Strumenti da Artigiano a tua scelta dalla tabella Fabbricazione Rapida.\n• Sconto: Ogni volta che acquisti un oggetto non magico, ricevi uno sconto del 20% sul prezzo.\n• Fabbricazione Rapida: Quando termini un Riposo Lungo, puoi fabbricare un pezzo di equipaggiamento dalla tabella Fabbricazione Rapida, purché tu possieda gli Strumenti da Artigiano associati e sia competente nel loro utilizzo. L'oggetto dura finché non termini un altro Riposo Lungo, dopodiché cade in pezzi.`
+    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 202',
+    desc: 'Prerequisito: Nessuno (Talento di Origine).\n\nOttieni competenza in una combinazione di tre abilità o strumenti a tua scelta.'
   },
   fortunato: {
     name: { it: 'Fortunato', en: 'Lucky' },
     cat: 'Talento di Origine',
     pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 201',
-    desc: `Prerequisito: Nessuno (Talento di Origine).\n\nOttieni i seguenti benefici:\n• Punti Fortuna: Hai un numero di Punti Fortuna pari al tuo Bonus di Competenza e puoi spenderli per i benefici sottostanti. Recuperi tutti i Punti Fortuna spesi quando termini un Riposo Lungo.\n• Vantaggio: Quando tiri un d20 per un Test d20, puoi spendere 1 Punto Fortuna per darti Vantaggio al tiro.\n• Svantaggio: Quando una creatura tira un d20 per un tiro per colpire contro di te, puoi spendere 1 Punto Fortuna per imporre Svantaggio a quel tiro.`
-  },
-  guaritore: {
-    name: { it: 'Guaritore', en: 'Healer' },
-    cat: 'Talento di Origine',
-    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 201',
-    desc: `Prerequisito: Nessuno (Talento di Origine).\n\nOttieni i seguenti benefici:\n• Medico da Battaglia: Se possiedi un Kit da Guaritore, puoi spendere un suo utilizzo e usare l'azione Aiuto per curare una creatura entro 1,5 metri da te. Quella creatura può spendere uno dei suoi Dadi Vita e tu tiri quel dado: la creatura recupera un numero di Punti Ferita pari al risultato del tiro più il tuo Bonus di Competenza.\n• Ritirare le Cure: Ogni volta che tiri un dado per determinare il numero di Punti Ferita che fai recuperare con un incantesimo o con il beneficio Medico da Battaglia di questo talento, puoi ritirare il dado se ottieni un 1, e devi usare il nuovo risultato.`
-  },
-  iniziato_magia: {
-    name: { it: 'Iniziato alla Magia', en: 'Magic Initiate' },
-    cat: 'Talento di Origine',
-    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 201',
-    desc: `Prerequisito: Nessuno (Talento di Origine).\n\nOttieni i seguenti benefici:\n• Due Trucchetti: Impari due trucchetti a tua scelta dalla lista degli incantesimi del Chierico, del Druido o del Mago. Intelligenza, Saggezza o Carisma è la tua caratteristica da incantatore per gli incantesimi di questo talento (scegli quando selezioni il talento).\n• Incantesimo di 1° Livello: Scegli un incantesimo di 1° livello dalla stessa lista selezionata per i trucchetti. Hai quell'incantesimo sempre preparato. Puoi lanciarlo una volta senza spendere uno slot incantesimo e recuperi la capacità di farlo in questo modo quando termini un Riposo Lungo. Puoi anche lanciare l'incantesimo usando qualsiasi slot incantesimo tu possieda.\n• Cambio Incantesimo: Ogni volta che ottieni un nuovo livello, puoi sostituire uno degli incantesimi scelti per questo talento con un altro incantesimo dello stesso livello dalla lista selezionata.\n• Ripetibile: Puoi selezionare questo talento più volte, scegliendo ogni volta una lista di incantesimi diversa.`
-  },
-  lottatore_taverna: {
-    name: { it: 'Lottatore da Taverna', en: 'Tavern Brawler' },
-    cat: 'Talento di Origine',
-    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 202',
-    desc: `Prerequisito: Nessuno (Talento di Origine).\n\nOttieni i seguenti benefici:\n• Colpo Senz'Armi Potenziato: Quando colpisci con il tuo Colpo Senz'Armi e infliggi danni, puoi infliggere danni contundenti pari a 1d4 più il tuo modificatore di Forza invece dei normali danni di un Colpo Senz'Armi.\n• Ritirare i Danni: Ogni volta che tiri un dado di danno per il tuo Colpo Senz'Armi, puoi ritirare il dado se ottieni un 1, e devi usare il nuovo risultato.\n• Armi Improvvisate: Hai competenza con le armi improvvisate.\n• Spinta: Quando colpisci una creatura con un Colpo Senz'Armi come parte dell'azione Attacco nel tuo turno, puoi infliggere danni al bersaglio e anche spingerlo di 1,5 metri lontano da te. Puoi usare questo beneficio solo una volta per turno.`
-  },
-  musicista: {
-    name: { it: 'Musicista', en: 'Musician' },
-    cat: 'Talento di Origine',
-    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 202',
-    desc: `Prerequisito: Nessuno (Talento di Origine).\n\nOttieni i seguenti benefici:\n• Competenza negli Strumenti: Ottieni competenza in tre Strumenti Musicali a tua scelta.\n• Canto Incoraggiante: Quando termini un Riposo Breve o un Riposo Lungo, puoi suonare una melodia su uno Strumento Musicale in cui sei competente e concedere Ispirazione Eroica agli alleati che ascoltano la melodia. Il numero di alleati che puoi influenzare in questo modo è pari al tuo Bonus di Competenza.`
-  },
-  abile: {
-    name: { it: 'Abile', en: 'Skilled' },
-    cat: 'Talento di Origine',
-    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 201',
-    desc: `Prerequisito: Nessuno (Talento di Origine).\n\nOttieni competenza in tre abilità o strumenti qualsiasi a tua scelta.\n• Ripetibile: Puoi selezionare questo talento più volte.`
-  },
-  robusto: {
-    name: { it: 'Robusto', en: 'Tough' },
-    cat: 'Talento di Origine',
-    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 202',
-    desc: `Prerequisito: Nessuno (Talento di Origine).\n\nIl tuo massimo dei Punti Ferita aumenta di un ammontare pari al doppio del tuo livello del personaggio quando ottieni questo talento. Ogni volta che ottieni un livello da quel momento in poi, il tuo massimo dei Punti Ferita aumenta di ulteriori 2 Punti Ferita.`
-  },
-  selvaggio_attaccante: {
-    name: { it: 'Selvaggio Attaccante', en: 'Savage Attacker' },
-    cat: 'Talento di Origine',
-    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 201',
-    desc: `Prerequisito: Nessuno (Talento di Origine).\n\nTi sei addestrato a sferrare colpi particolarmente devastanti. Una volta per turno, quando colpisci un bersaglio con un'arma, puoi tirare due volte i dadi di danno dell'arma e usare uno qualsiasi dei due tiri contro il bersaglio.`
-  },
-  maestro_armi_pesanti: {
-    name: { it: "Maestro d'Armi Pesanti", en: 'Great Weapon Master' },
-    cat: 'Talento Generale (Liv. 4+)',
-    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 204',
-    desc: `Prerequisito: Livello 4+, Forza 13+.\n\nOttieni i seguenti benefici:\n• Aumento Punteggio di Caratteristica: Aumenta il tuo punteggio di Forza di 1, fino a un massimo di 20.\n• Maestria nelle Armi Pesanti: Quando colpisci una creatura con un'arma che possiede la proprietà Pesante come parte dell'azione Attacco nel tuo turno, puoi infliggere danni extra al bersaglio. I danni extra sono pari al tuo Bonus di Competenza.\n• Fendente: Subito dopo aver messo a segno un Colpo Critico con un'arma da mischia o aver ridotto una creatura a 0 Punti Ferita con una di esse, puoi effettuare un attacco con la stessa arma come Azione Bonus.`
+    desc: 'Prerequisito: Nessuno (Talento di Origine).\n\nHai un numero di Punti Fortuna pari al tuo bonus di competenza. Puoi spendere un Punto Fortuna per avere Vantaggio a un tiro di d20 o imporre Svantaggio a un tiro di d20 di un nemico contro di te.'
   },
   sentinella: {
     name: { it: 'Sentinella', en: 'Sentinel' },
-    cat: 'Talento Generale (Liv. 4+)',
-    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 207',
-    desc: `Prerequisito: Livello 4+, Forza o Destrezza 13+.\n\nOttieni i seguenti benefici:\n• Aumento Punteggio di Caratteristica: Aumenta il tuo punteggio di Forza o Destrezza di 1, fino a un massimo di 20.\n• Guardiano: Subito dopo che una creatura entro 1,5 metri da te esegue l'azione Disimpegno o colpisce un bersaglio diverso da te con un attacco, puoi effettuare un Attacco d'Opportunità contro quella creatura.\n• Arresto: Quando colpisci una creatura con un Attacco d'Opportunità, la Velocità della creatura diventa 0 per il resto del turno attuale.`
+    cat: 'Talento Generale',
+    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 208',
+    desc: 'Prerequisito: Livello 4+, Forza o Destrezza 13+.\n\n• Colpo di Guardia: Quando colpisci una creatura con un attacco di opportunità, la sua velocità scende a 0 per il resto del turno.\n• Reazione per Attacchi Vicini: Le creature entro 1,5 m da te provocano un attacco di opportunità anche se usano l\'azione Disimpegno.\n• Reazione contro Bersagli Vicini: Quando una creatura entro 1,5 m da te attacca un bersaglio diverso da te (e non ha Sentinella), puoi usare la tua Reazione per effettuare un attacco con un\'arma da mischia contro di essa.'
   },
-  incantatore_guerra: {
-    name: { it: 'Incantatore da Guerra', en: 'War Caster' },
-    cat: 'Talento Generale (Liv. 4+)',
-    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 209',
-    desc: `Prerequisito: Livello 4+, Privilegio Incantesimi o Magia del Patto.\n\nOttieni i seguenti benefici:\n• Aumento Punteggio di Caratteristica: Aumenta il tuo punteggio di Intelligenza, Saggezza o Carisma di 1, fino a un massimo di 20.\n• Concentrazione: Hai Vantaggio ai Tiri Salvezza su Costituzione che effettui per mantenere la Concentrazione.\n• Incantesimi Reattivi: Quando una creatura provoca un Attacco d'Opportunità da te uscendo dalla tua portata, puoi usare la tua Reazione per lanciare un incantesimo contro la creatura invece di effettuare un Attacco d'Opportunità. L'incantesimo deve avere un tempo di lancio di 1 azione e deve bersagliare solo quella creatura.\n• Componenti Somatiche: Puoi eseguire le componenti somatiche degli incantesimi anche quando impugni armi o uno scudo in una o entrambe le mani.`
+  maestro_armi_pesanti: {
+    name: { it: 'Maestro delle Armi Pesanti', en: 'Great Weapon Master' },
+    cat: 'Talento Generale',
+    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 205',
+    desc: 'Prerequisito: Livello 4+, Forza 13+.\n\n• Colpo Pesante: Quando colpisci con un\'arma con la proprietà Pesante, puoi aggiungere il tuo bonus di competenza ai danni dell\'attacco.\n• Fendente con Azione Bonus: Subito dopo aver inflitto un colpo critico con un\'arma da mischia o ridotto una creatura a 0 PF con essa, puoi effettuare un attacco con un\'arma da mischia come Azione Bonus.'
   },
   tiratore_scelto: {
     name: { it: 'Tiratore Scelto', en: 'Sharpshooter' },
-    cat: 'Talento Generale (Liv. 4+)',
-    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 207',
-    desc: `Prerequisito: Livello 4+, Destrezza 13+.\n\nOttieni i seguenti benefici:\n• Aumento Punteggio di Caratteristica: Aumenta il tuo punteggio di Destrezza di 1, fino a un massimo di 20.\n• Aggirare Copertura: I tuoi attacchi a distanza con armi ignorano la Copertura Parziale e la Copertura a Tre Quarti.\n• Tirare in Mischia: Trovarsi entro 1,5 metri da un nemico non impone Svantaggio ai tuoi tiri per colpire con armi a distanza.\n• Tiri a Lunga Gittata: Attaccare a gittata lunga non impone Svantaggio ai tuoi tiri per colpire con armi a distanza.`
-  },
-  duellante_difensivo: {
-    name: { it: 'Duellante Difensivo', en: 'Defensive Duelist' },
-    cat: 'Talento Generale (Liv. 4+)',
-    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 203',
-    desc: `Prerequisito: Livello 4+, Destrezza 13+.\n\nOttieni i seguenti benefici:\n• Aumento Punteggio di Caratteristica: Aumenta il tuo punteggio di Destrezza di 1, fino a un massimo di 20.\n• Parata: Se impugni un'arma Accurata e un'altra creatura ti colpisce con un attacco in mischia, puoi usare la tua Reazione per aggiungere il tuo Bonus di Competenza alla tua Classe Armatura contro quell'attacco, facendo potenzialmente mancare l'attacco. Ottieni questo bonus alla CA contro gli attacchi in mischia fino all'inizio del tuo turno successivo.`
+    cat: 'Talento Generale',
+    pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 208',
+    desc: 'Prerequisito: Livello 4+, Destrezza 13+.\n\n• Ignorare Copertura: I tuoi attacchi a distanza con le armi ignorano la copertura parziale e la copertura tre quarti.\n• Tiro Ravvicinato: Non subisci Svantaggio per aver effettuato un attacco a distanza con un\'arma entro 1,5 m da un nemico.'
   }
 };
 
-const I18N = {
-  it: {
-    appTitle: 'Scheda D&D 5.5e',
-    localSaveActive: 'Salvataggio locale attivo',
-    btnNewChar: '+ Nuovo',
-    btnImportPdf: '⬆️ PDF',
-    tabP1: '1. Combattimento',
-    tabP2: '2. Tratti & Talenti',
-    tabP3: '3. Inventario & Pesi',
-    tabAll: 'Tutte',
-    editionTag: 'EDIZIONE 2024 • 5.5E',
-    lblCharName: 'NOME PERSONAGGIO',
-    phCharName: 'Nome del Personaggio',
-    chooseClass: '— Scegli Classe —',
-    chooseSubclass: '— Sottoclasse (Liv. 3+) —',
-    lblClassLevel: 'CLASSE & LIVELLO',
-    lblSubclass: 'SOTTOCLASSE',
-    lblBackground: 'BACKGROUND',
-    phBackground: 'es. Nobile, Accolito...',
-    lblSpecies: 'RAZZA / SPECIE',
-    phSpecies: 'es. Umano, Elfo, Nano...',
-    lblAlignment: 'ALLINEAMENTO',
-    phAlignment: 'es. Caotico Buono',
-    lblPlayerXpNext: 'GIOCATORE • P.E. • PROSSIMO LIV.',
-    phPlayer: 'Giocatore',
-    statStr: 'FORZA', statDex: 'DESTREZZA', statCon: 'COSTITUZIONE',
-    statInt: 'INTELLIGENZA', statWis: 'SAGGEZZA', statCha: 'CARISMA',
-    lblSave: 'Tiro Salvezza',
-    lblInspiration: 'ISPIRAZIONE',
-    lblProfBonus: 'BONUS COMPETENZA',
-    profLegendFull: '○ Nessuna   ● Comp.   ◉ Maestria',
-    lblPassivePerception: 'SAGGEZZA (PERCEZIONE) PASSIVA',
-    lblPassiveInvestigation: 'INTELLIGENZA (INDAGARE) PASSIVO',
-    lblAc: 'CLASSE ARMATURA',
-    lblInitiative: 'INIZIATIVA',
-    boxArmorProt: 'ARMATURA, SCUDO, PROTEZIONI',
-    boxResistances: 'VANTAGGI, RESISTENZE, IMMUNITÀ',
-    lblHpMax: 'MASSIMO DEI PUNTI FERITA',
-    boxHpCurrent: 'PUNTI FERITA ATTUALI',
-    boxHpTemp: 'PUNTI FERITA TEMPORANEI',
-    lblTotal: 'Totali',
-    boxHitDice: 'DADI VITA',
-    lblSuccesses: 'Successi',
-    lblFailures: 'Fallimenti',
-    boxDeathSaves: 'TIRI VS. MORTE',
-    phSearchWeapon: '🔍 Cerca arma dal manuale (o scrivi arma custom)...',
-    btnAddWeapon: '+ Arma',
-    phAttacksNotes: 'Munizioni, proprietà speciali o trucchetti d\'attacco...',
-    boxWeapons: 'ARMI & MUNIZIONI',
-    lblVision: 'VISIONE',
-    lblSpecialMove: 'MOVIMENTO SPECIALE',
-    lblSpeed: 'VELOCITÀ',
-    lblPerHour: "ALL'ORA",
-    lblPerDay: 'AL GIORNO',
-    boxSensesMove: 'SENSI E MOVIMENTO',
-    boxQuickRef: 'RIFERIMENTO RAPIDO PER TALENTI, PRIVILEGI DI CLASSE E ALTRE ABILITÀ',
-    modeAuto: 'Auto', modeMartial: 'Plancia Classe', modeSpells: 'Incantesimi',
-    lblActiveClassSub: 'CLASSE & SOTTOCLASSE ATTIVA',
-    lblSpellClass: 'CLASSE DA INCANTATORE',
-    lblSpellAbility: 'CARATTERISTICA',
-    lblSpellDc: 'CD TIRO SALVEZZA',
-    lblSpellAtk: 'BONUS ATTACCO',
-    optWis: 'SAG', optCha: 'CAR',
-    cantrips: 'TRUCCHETTI', phCantrip: 'Trucchetto...', phSpell: 'Incantesimo...',
-    tabSpells: '4. Incantesimi', tabClassFallback: '4. Classe',
-    skills: {
-      acrobatics: 'Acrobazia', animal_handling: 'Addestrare animali', arcana: 'Arcano',
-      athletics: 'Atletica', stealth: 'Furtività', investigation: 'Indagare',
-      deception: 'Inganno', intimidation: 'Intimidire', performance: 'Intrattenere',
-      insight: 'Intuizione', medicine: 'Medicina', nature: 'Natura',
-      perception: 'Percepire', persuasion: 'Persuasione', sleight_of_hand: 'Rapidità di mano',
-      religion: 'Religione', survival: 'Sopravvivenza', history: 'Storia'
-    }
-  },
-  en: {
-    appTitle: 'D&D 5.5e Sheet',
-    localSaveActive: 'Local autosave active',
-    btnNewChar: '+ New',
-    btnImportPdf: '⬆️ PDF',
-    tabP1: '1. Combat',
-    tabP2: '2. Traits & Feats',
-    tabP3: '3. Gear & Weight',
-    tabAll: 'All Pages',
-    editionTag: '2024 EDITION • 5.5E',
-    lblCharName: 'CHARACTER NAME',
-    phCharName: 'Character Name',
-    chooseClass: '— Choose Class —',
-    chooseSubclass: '— Subclass (Lvl 3+) —',
-    lblClassLevel: 'CLASS & LEVEL',
-    lblSubclass: 'SUBCLASS',
-    lblBackground: 'BACKGROUND',
-    phBackground: 'e.g. Noble, Acolyte...',
-    lblSpecies: 'SPECIES (RACE)',
-    phSpecies: 'e.g. Human, Elf, Dwarf...',
-    lblAlignment: 'ALIGNMENT',
-    phAlignment: 'e.g. Chaotic Good',
-    lblPlayerXpNext: 'PLAYER • XP • NEXT LVL',
-    phPlayer: 'Player Name',
-    statStr: 'STRENGTH', statDex: 'DEXTERITY', statCon: 'CONSTITUTION',
-    statInt: 'INTELLIGENCE', statWis: 'WISDOM', statCha: 'CHARISMA',
-    lblSave: 'Saving Throw',
-    lblInspiration: 'INSPIRATION',
-    lblProfBonus: 'PROFICIENCY BONUS',
-    profLegendFull: '○ None   ● Prof.   ◉ Expertise',
-    lblPassivePerception: 'PASSIVE WISDOM (PERCEPTION)',
-    lblPassiveInvestigation: 'PASSIVE INTELLIGENCE (INVESTIGATION)',
-    lblAc: 'ARMOR CLASS',
-    lblInitiative: 'INITIATIVE',
-    boxArmorProt: 'ARMOR, SHIELD, PROTECTIONS',
-    boxResistances: 'ADVANTAGES, RESISTANCES, IMMUNITIES',
-    lblHpMax: 'HIT POINT MAXIMUM',
-    boxHpCurrent: 'CURRENT HIT POINTS',
-    boxHpTemp: 'TEMPORARY HIT POINTS',
-    lblTotal: 'Total',
-    boxHitDice: 'HIT DICE',
-    lblSuccesses: 'Successes',
-    lblFailures: 'Failures',
-    boxDeathSaves: 'DEATH SAVES',
-    phSearchWeapon: '🔍 Search manual weapon (or type custom weapon)...',
-    btnAddWeapon: '+ Weapon',
-    phAttacksNotes: 'Ammunition, special properties or attack cantrips...',
-    boxWeapons: 'WEAPONS & AMMUNITION',
-    lblVision: 'VISION',
-    lblSpecialMove: 'SPECIAL MOVEMENT',
-    lblSpeed: 'SPEED',
-    lblPerHour: 'PER HOUR',
-    lblPerDay: 'PER DAY',
-    boxSensesMove: 'SENSES & MOVEMENT',
-    boxQuickRef: 'QUICK REFERENCE FOR FEATS, CLASS FEATURES & OTHER ABILITIES',
-    modeAuto: 'Auto', modeMartial: 'Class Board', modeSpells: 'Spells',
-    lblActiveClassSub: 'ACTIVE CLASS & SUBCLASS',
-    lblSpellClass: 'SPELLCASTING CLASS',
-    lblSpellAbility: 'ABILITY',
-    lblSpellDc: 'SPELL SAVE DC',
-    lblSpellAtk: 'ATTACK BONUS',
-    optWis: 'WIS', optCha: 'CHA',
-    cantrips: 'CANTRIPS', phCantrip: 'Cantrip...', phSpell: 'Spell...',
-    tabSpells: '4. Spells', tabClassFallback: '4. Class',
-    skills: {
-      acrobatics: 'Acrobatics', animal_handling: 'Animal Handling', arcana: 'Arcana',
-      athletics: 'Athletics', stealth: 'Stealth', investigation: 'Investigation',
-      deception: 'Deception', intimidation: 'Intimidation', performance: 'Performance',
-      insight: 'Insight', medicine: 'Medicine', nature: 'Nature',
-      perception: 'Perception', persuasion: 'Persuasion', sleight_of_hand: 'Sleight of Hand',
-      religion: 'Religion', survival: 'Survival', history: 'History'
-    }
-  }
+// CATALOGO ARMI 2024 CON PROPRIETÀ & MAESTRIA
+const WEAPONS_2024 = [
+  { name: 'Pugnale', stat: 'finesse', damage: '1d4 perforanti', range: '1,5 m (6/18 m)', weight: 0.5, desc: 'Arma Semplice da Mischia (1d4 perforanti). Proprietà: Accurata, Leggera, Lancio (6/18 m). Maestria: Nick (Tacca).' },
+  { name: 'Spada Corta', stat: 'finesse', damage: '1d6 perforanti', range: '1,5 m', weight: 1, desc: 'Arma da Guerra da Mischia (1d6 perforanti). Proprietà: Accurata, Leggera. Maestria: Vex (Vessare).' },
+  { name: 'Scimitarra', stat: 'finesse', damage: '1d6 taglienti', range: '1,5 m', weight: 1.5, desc: 'Arma da Guerra da Mischia (1d6 taglienti). Proprietà: Accurata, Leggera. Maestria: Nick (Tacca).' },
+  { name: 'Stocco', stat: 'finesse', damage: '1d8 perforanti', range: '1,5 m', weight: 1, desc: 'Arma da Guerra da Mischia (1d8 perforanti). Proprietà: Accurata. Maestria: Vex (Vessare).' },
+  { name: 'Spada Lunga', stat: 'str', damage: '1d8 taglienti', range: '1,5 m', weight: 1.5, desc: 'Arma da Guerra da Mischia (1d8 taglienti; 1d10 a due mani). Proprietà: Versatile (1d10). Maestria: Sap (Spossare).' },
+  { name: 'Spadone', stat: 'str', damage: '2d6 taglienti', range: '1,5 m', weight: 3, desc: 'Arma da Guerra da Mischia (2d6 taglienti). Proprietà: Pesante, A Due Mani. Maestria: Graze (Strisciare).' },
+  { name: 'Ascia Bipenne', stat: 'str', damage: '1d12 taglienti', range: '1,5 m', weight: 3.5, desc: 'Arma da Guerra da Mischia (1d12 taglienti). Proprietà: Pesante, A Due Mani. Maestria: Cleave (Fendere).' },
+  { name: 'Ascia d\'Arme', stat: 'str', damage: '1d8 taglienti', range: '1,5 m', weight: 2, desc: 'Arma da Guerra da Mischia (1d8 taglienti; 1d10 a due mani). Proprietà: Versatile (1d10). Maestria: Topple (Abbattere).' },
+  { name: 'Mazza', stat: 'str', damage: '1d6 contundenti', range: '1,5 m', weight: 2, desc: 'Arma Semplice da Mischia (1d6 contundenti). Maestria: Sap (Spossare).' },
+  { name: 'Martello da Guerra', stat: 'str', damage: '1d8 contundenti', range: '1,5 m', weight: 2.5, desc: 'Arma da Guerra da Mischia (1d8 contundenti; 1d10 a due mani). Proprietà: Versatile (1d10). Maestria: Push (Spingere).' },
+  { name: 'Giavellotto', stat: 'str', damage: '1d6 perforanti', range: '1,5 m (9/36 m)', weight: 1, desc: 'Arma Semplice da Mischia (1d6 perforanti). Proprietà: Lancio (9/36 m). Maestria: Slow (Rallentare).' },
+  { name: 'Lancia', stat: 'str', damage: '1d6 perforanti', range: '1,5 m (6/18 m)', weight: 1.5, desc: 'Arma Semplice da Mischia (1d6 perforanti). Proprietà: Lancio (6/18 m), Versatile (1d8). Maestria: Sap (Spossare).' },
+  { name: 'Arco Corto', stat: 'dex', damage: '1d6 perforanti', range: '24/96 m', weight: 1, desc: 'Arma Semplice a Distanza (1d6 perforanti). Proprietà: Munizioni, A Due Mani. Maestria: Vex (Vessare).' },
+  { name: 'Arco Lungo', stat: 'dex', damage: '1d8 perforanti', range: '45/180 m', weight: 1, desc: 'Arma da Guerra a Distanza (1d8 perforanti). Proprietà: Pesante, Munizioni, A Due Mani. Maestria: Slow (Rallentare).' },
+  { name: 'Balestra Leggera', stat: 'dex', damage: '1d8 perforanti', range: '24/96 m', weight: 2.5, desc: 'Arma Semplice a Distanza (1d8 perforanti). Proprietà: Munizioni, Ricarica, A Due Mani. Maestria: Slow (Rallentare).' },
+  { name: 'Balestra a Mano', stat: 'dex', damage: '1d6 perforanti', range: '9/36 m', weight: 1.5, desc: 'Arma da Guerra a Distanza (1d6 perforanti). Proprietà: Munizioni, Leggera, Ricarica. Maestria: Vex (Vessare).' }
+];
+
+// CATALOGO ARMATURE, SCUDI & EQUIPAGGIAMENTO 2024
+const ITEMS_2024 = [
+  { name: 'Scudo', weight: 3, qty: 1, kind: 'shield', acBonus: 2, backpack: false, pocket: false, equipped: false, desc: 'Scudo (PHB 2024): +2 alla Classe Armatura. Richiede una mano per essere impugnato.' },
+  { name: 'Armatura di Cuoio', weight: 5, qty: 1, kind: 'light', acBase: 11, backpack: false, pocket: false, equipped: false, desc: 'Armatura Leggera: CA 11 + modificatore di Destrezza.' },
+  { name: 'Armatura di Cuoio Borchiato', weight: 6.5, qty: 1, kind: 'light', acBase: 12, backpack: false, pocket: false, equipped: false, desc: 'Armatura Leggera: CA 12 + modificatore di Destrezza.' },
+  { name: 'Cotta di Maglia (Shirt)', weight: 10, qty: 1, kind: 'medium', acBase: 13, backpack: false, pocket: false, equipped: false, desc: 'Armatura Media: CA 13 + modificatore di Destrezza (max +2).' },
+  { name: 'Corazza a Scaglie', weight: 22.5, qty: 1, kind: 'medium', acBase: 14, backpack: false, pocket: false, equipped: false, desc: 'Armatura Media: CA 14 + modificatore di Destrezza (max +2). Svantaggio alle prove di Furtività.' },
+  { name: 'Mezza Corazza', weight: 20, qty: 1, kind: 'medium', acBase: 15, backpack: false, pocket: false, equipped: false, desc: 'Armatura Media: CA 15 + modificatore di Destrezza (max +2). Svantaggio alle prove di Furtività.' },
+  { name: 'Cotta di Maglia (Chain Mail)', weight: 27.5, qty: 1, kind: 'heavy', acBase: 16, backpack: false, pocket: false, equipped: false, desc: 'Armatura Pesante: CA 16. Richiede Forza 13. Svantaggio alle prove di Furtività.' },
+  { name: 'Corazza a Piastre', weight: 32.5, qty: 1, kind: 'heavy', acBase: 18, backpack: false, pocket: false, equipped: false, desc: 'Armatura Pesante: CA 18. Richiede Forza 15. Svantaggio alle prove di Furtività.' },
+  { name: 'Zaino', weight: 2.5, qty: 1, kind: 'gear', backpack: false, pocket: false, equipped: true, desc: 'Zaino da avventuriero (capienza standard ~15 kg di oggetti).' },
+  { name: 'Razioni (1 giorno)', weight: 1, qty: 5, kind: 'gear', backpack: true, pocket: false, equipped: false, desc: 'Viveri da viaggio per 1 giorno.' },
+  { name: 'Corda di Canapa (15 m)', weight: 5, qty: 1, kind: 'gear', backpack: true, pocket: false, equipped: false, desc: 'Corda resistente in canapa lunga 15 metri.' },
+  { name: 'Borsa da Cintura', weight: 0.5, qty: 1, kind: 'gear', backpack: false, pocket: true, equipped: true, desc: 'Borsa legata alla cintura per monete o piccoli oggetti.' },
+  { name: 'Focilino / Acciarino', weight: 0.2, qty: 1, kind: 'gear', backpack: false, pocket: true, equipped: false, desc: 'Utensile per accendere fuochi o lanterne.' },
+  { name: 'Pozione di Guarigione', weight: 0.25, qty: 1, kind: 'gear', backpack: false, pocket: true, equipped: false, desc: 'Azione Bonus: recupera 2d4 + 2 Punti Ferita (PHB 2024).' }
+];
+
+// INCANTESIMI PRINCIPALI 2024
+const SPELLS_2024 = [
+  { level: 0, name: 'Dardo di Fuoco', school: 'Invocazione', pageRef: 'PHB 2024', desc: 'Trucchetto • Attacco a distanza con incantesimo (36 m): 1d10 danni da fuoco (scala a 5°/11°/17° liv.).' },
+  { level: 0, name: 'Fiamma Sacra', school: 'Invocazione', pageRef: 'PHB 2024', desc: 'Trucchetto • TS Destrezza su bersaglio entro 18 m: 1d8 danni radianti (ignora copertura).' },
+  { level: 0, name: 'Prestidigitazione', school: 'Trasmutazione', pageRef: 'PHB 2024', desc: 'Trucchetto • Effetti magici minori inoffensivi entro 3 m per 1 ora.' },
+  { level: 0, name: 'Mano Magica', school: 'Evocazione', pageRef: 'PHB 2024', desc: 'Trucchetto • Crea una mano spettrale entro 9 m per 1 minuto.' },
+  { level: 1, name: 'Dardo Incantato', school: 'Invocazione', pageRef: 'PHB 2024', desc: '1° livello • Crea 3 dardi di forza che colpiscono automaticamente bersagli visibili entro 36 m (1d4 + 1 ciascuno).' },
+  { level: 1, name: 'Scudo', school: 'Abiurazione', pageRef: 'PHB 2024', desc: '1° livello • Reazione quando vieni colpito o bersagliato da Dardo Incantato: +5 alla CA fino all\'inizio del tuo prossimo turno.' },
+  { level: 1, name: 'Cura Ferite', school: 'Abiurazione', pageRef: 'PHB 2024', desc: '1° livello • A contatto: il bersaglio recupera 2d8 + mod. caratteristica da incantatore Punti Ferita.' },
+  { level: 1, name: 'Parola Guaritrice', school: 'Abiurazione', pageRef: 'PHB 2024', desc: '1° livello • Azione Bonus entro 18 m: il bersaglio recupera 2d4 + mod. caratteristica da incantatore Punti Ferita.' },
+  { level: 2, name: 'Passo Velato', school: 'Evocazione', pageRef: 'PHB 2024', desc: '2° livello • Azione Bonus: ti teletrasporti fino a 9 m in uno spazio libero visibile.' },
+  { level: 3, name: 'Palla di Fuoco', school: 'Invocazione', pageRef: 'PHB 2024', desc: '3° livello • Esplosione di raggio 6 m entro 45 m: 8d6 danni da fuoco (TS Destrezza dimezza).' },
+  { level: 3, name: 'Dissolvi Magie', school: 'Abiurazione', pageRef: 'PHB 2024', desc: '3° livello • Termina incantesimi di 3° livello o inferiore su un bersaglio entro 36 m.' }
+];
+
+const ALL_SKILLS = [
+  'athletics', 'acrobatics', 'stealth', 'sleight_of_hand',
+  'arcana', 'investigation', 'nature', 'religion', 'history',
+  'animal_handling', 'insight', 'medicine', 'perception', 'survival',
+  'deception', 'intimidation', 'performance', 'persuasion'
+];
+
+const SKILL_NAMES_IT = {
+  athletics: 'Atletica', acrobatics: 'Acrobazia', stealth: 'Furtività', sleight_of_hand: 'Rapidità di mano',
+  arcana: 'Arcano', investigation: 'Indagare', nature: 'Natura', religion: 'Religione', history: 'Storia',
+  animal_handling: 'Addestrare animali', insight: 'Intuizione', medicine: 'Medicina', perception: 'Percepire',
+  survival: 'Sopravvivenza', deception: 'Inganno', intimidation: 'Intimidire', performance: 'Intrattenere', persuasion: 'Persuasione'
 };
 
-const BASE_CLASSES_55E = {
+const MARTIAL_CLASSES = ['barbaro', 'monaco', 'guerriero', 'ladro'];
+
+const CLASS_PANELS_CONFIG = {
   barbaro: {
-    hd: 12, saves: ['str', 'con'], spellAbility: '', p3Mode: 'martial',
-    label: { it: 'Barbaro', en: 'Barbarian' },
-    subclasses: {
-      berserker:       { label: { it: 'Cammino del Berserker', en: 'Path of the Berserker' } },
-      cuore_selvaggio: { label: { it: 'Cammino del Cuore Selvaggio', en: 'Path of the Wild Heart' } },
-      albero_mondo:    { label: { it: 'Cammino dell’Albero del Mondo', en: 'Path of the World Tree' } },
-      zelota:          { label: { it: 'Cammino dello Zelota', en: 'Path of the Zealot' } }
-    }
-  },
-  bardo: {
-    hd: 8, saves: ['dex', 'cha'], spellAbility: 'cha', p3Mode: 'spells',
-    label: { it: 'Bardo', en: 'Bard' },
-    subclasses: {
-      danza:    { label: { it: 'Collegio della Danza', en: 'College of Dance' } },
-      fascino:  { label: { it: 'Collegio del Fascino', en: 'College of Glamour' } },
-      sapienza: { label: { it: 'Collegio della Sapienza', en: 'College of Lore' } },
-      valore:   { label: { it: 'Collegio del Valore', en: 'College of Valor' } }
-    }
-  },
-  chierico: {
-    hd: 8, saves: ['wis', 'cha'], spellAbility: 'wis', p3Mode: 'spells',
-    label: { it: 'Chierico', en: 'Cleric' },
-    subclasses: {
-      guerra:  { label: { it: 'Dominio della Guerra', en: 'War Domain' } },
-      inganno: { label: { it: 'Dominio dell’Inganno', en: 'Trickery Domain' } },
-      luce:    { label: { it: 'Dominio della Luce', en: 'Light Domain' } },
-      vita:    { label: { it: 'Dominio della Vita', en: 'Life Domain' } }
-    }
-  },
-  druido: {
-    hd: 8, saves: ['int', 'wis'], spellAbility: 'wis', p3Mode: 'spells',
-    label: { it: 'Druido', en: 'Druid' },
-    subclasses: {
-      astri: { label: { it: 'Circolo degli Astri', en: 'Circle of the Stars' } },
-      luna:  { label: { it: 'Circolo della Luna', en: 'Circle of the Moon' } },
-      mare:  { label: { it: 'Circolo del Mare', en: 'Circle of the Sea' } },
-      terra: { label: { it: 'Circolo della Terra', en: 'Circle of the Land' } }
-    }
-  },
-  guerriero: {
-    hd: 10, saves: ['str', 'con'], spellAbility: '', p3Mode: 'martial',
-    label: { it: 'Guerriero', en: 'Fighter' },
-    subclasses: {
-      campione:           { label: { it: 'Campione', en: 'Champion' } },
-      cavaliere_mistico:  { label: { it: 'Cavaliere Mistico', en: 'Eldritch Knight' }, spellAbility: 'int', p3Mode: 'spells' },
-      guerriero_psionico: { label: { it: 'Guerriero Psionico', en: 'Psi Warrior' } },
-      maestro_battaglia:  { label: { it: 'Maestro di Battaglia', en: 'Battle Master' } }
-    }
-  },
-  ladro: {
-    hd: 8, saves: ['dex', 'int'], spellAbility: '', p3Mode: 'martial',
-    label: { it: 'Ladro', en: 'Rogue' },
-    subclasses: {
-      assassino:            { label: { it: 'Assassino', en: 'Assassin' } },
-      furfante:             { label: { it: 'Furfante', en: 'Thief' } },
-      mistificatore_arcano: { label: { it: 'Mistificatore Arcano', en: 'Arcane Trickster' }, spellAbility: 'int', p3Mode: 'spells' },
-      soulknife:            { label: { it: 'Soulknife', en: 'Soulknife' } }
-    }
-  },
-  mago: {
-    hd: 6, saves: ['int', 'wis'], spellAbility: 'int', p3Mode: 'spells',
-    label: { it: 'Mago', en: 'Wizard' },
-    subclasses: {
-      abiurazione: { label: { it: 'Abiuratore', en: 'Abjurer' } },
-      divinazione: { label: { it: 'Divinatore', en: 'Diviner' } },
-      evocazione:  { label: { it: 'Invocatore', en: 'Evoker' } },
-      illusione:   { label: { it: 'Illusionista', en: 'Illusionist' } }
-    }
+    title: 'Plancia del Barbaro (2024)',
+    kpis: [
+      { label: 'IRF / ROUND', fn: (lvl) => lvl >= 16 ? '+4' : lvl >= 9 ? '+3' : '+2' },
+      { label: 'DADO RABBIA', fn: (lvl) => lvl >= 17 ? '1d12' : lvl >= 10 ? '1d10' : '1d8' },
+      { label: 'RABBIE / GIORNO', fn: (lvl) => lvl >= 20 ? 'Illimitate' : lvl >= 17 ? '6' : lvl >= 12 ? '5' : lvl >= 6 ? '4' : lvl >= 3 ? '3' : '2' }
+    ],
+    panels: [
+      { title: 'Rabbia & Attacco Irruento', items: ['Ira (Azione Bonus): Vantaggio prove/TS Forza, danni extra, resistenza Contundente/Pugnalata/Tagliente.', 'Attacco Irruento (2024): Vantaggio ai tiri per colpire in mischia con FOR questo turno; i nemici hanno Vantaggio contro di te fino al prossimo turno.'] },
+      { title: 'Maestria nelle Armi & Difesa', items: ['Difesa Senza Armatura: CA = 10 + DES + COS (senza armatura; compatibile con Scudo).', 'Attacco Extra (Liv. 5+): 2 attacchi per azione Attacco.'] },
+      { title: 'Note Sottoclasse & Istinto', items: ['Istinto Felino / Senso del Pericolo / Tratti di Sottoclasse (Liv. 3+).'] }
+    ]
   },
   monaco: {
-    hd: 8, saves: ['str', 'dex'], spellAbility: '', p3Mode: 'martial',
-    label: { it: 'Monaco', en: 'Monk' },
-    subclasses: {
-      elementi:     { label: { it: 'Guerriero degli Elementi', en: 'Warrior of the Elements' } },
-      mano_aperta:  { label: { it: 'Guerriero della Mano Aperta', en: 'Warrior of the Open Hand' } },
-      misericordia: { label: { it: 'Guerriero della Misericordia', en: 'Warrior of Mercy' } },
-      ombra:        { label: { it: 'Guerriero dell’Ombra', en: 'Warrior of Shadow' } }
-    }
+    title: 'Plancia del Monaco (2024)',
+    kpis: [
+      { label: 'ARTI MARZIALI', fn: (lvl) => lvl >= 17 ? '1d12' : lvl >= 11 ? '1d10' : lvl >= 5 ? '1d8' : '1d6' },
+      { label: 'PUNTI FOCUS', fn: (lvl) => lvl >= 2 ? String(lvl) : '—' },
+      { label: 'MOVIMENTO EXTRA', fn: (lvl) => lvl >= 18 ? '+9 m' : lvl >= 14 ? '+7,5 m' : lvl >= 10 ? '+6 m' : lvl >= 6 ? '+4,5 m' : lvl >= 2 ? '+3 m' : '0 m' }
+    ],
+    panels: [
+      { title: 'Arti Marziali & Focus (2024)', items: ['Colpo Senz\'Armi: usa DES o FOR, dado Arti Marziali; Azione Bonus per 1 attacco senz\'armi.', 'Raffiche di Colpi (1 Focus): fino a 2 (o 3 da Liv. 10+) attacchi senz\'armi come Azione Bonus.', 'Passo del Vento / Difesa Paziente (1 Focus).'] },
+      { title: 'Difesa & Deviare Attacchi', items: ['Difesa Senza Armatura: CA = 10 + DES + SAG (senza armatura né scudo).', 'Deviare Attacchi (2024): Reazione per ridurre danni da attacco; a 1 Focus puoi deviare anche contro altre creature.'] },
+      { title: 'Note Sottoclasse & Disciplina', items: ['Tratti di Sottoclasse Monastica (Liv. 3+).'] }
+    ]
   },
-  paladino: {
-    hd: 10, saves: ['wis', 'cha'], spellAbility: 'cha', p3Mode: 'spells',
-    label: { it: 'Paladino', en: 'Paladin' },
-    subclasses: {
-      antichi:   { label: { it: 'Giuramento degli Antichi', en: 'Oath of the Ancients' } },
-      devozione: { label: { it: 'Giuramento di Devozione', en: 'Oath of Devotion' } },
-      gloria:    { label: { it: 'Giuramento di Gloria', en: 'Oath of Glory' } },
-      vendetta:  { label: { it: 'Giuramento di Vendetta', en: 'Oath of Vengeance' } }
-    }
+  guerriero: {
+    title: 'Plancia del Guerriero (2024)',
+    kpis: [
+      { label: 'SECONDO FIATO', fn: (lvl) => lvl >= 10 ? '4' : lvl >= 4 ? '3' : '2' },
+      { label: 'AZIONE IMPETUOSA', fn: (lvl) => lvl >= 17 ? '2 usi' : lvl >= 2 ? '1 uso' : '—' },
+      { label: 'ATTACCHI / AZIONE', fn: (lvl) => lvl >= 20 ? '4' : lvl >= 11 ? '3' : lvl >= 5 ? '2' : '1' }
+    ],
+    panels: [
+      { title: 'Secondo Fiato & Azione Impetuosa', items: ['Secondo Fiato: Azione Bonus per recuperare 1d10 + livello PF.', 'Azione Impetuosa (Liv. 2+): un\'azione aggiuntiva in questo turno (1/riposo breve o lungo).'] },
+      { title: 'Maestria nelle Armi & Stili', items: ['Maestria nelle Armi (2024): usa le proprietà di Maestria delle armi in cui hai competenza.', 'Stile di Combattimento & Indomabile.'] },
+      { title: 'Manovre / Note Sottoclasse', items: ['Dadi Superiorità / Magia / Tratti di Sottoclasse (Liv. 3+).'] }
+    ]
   },
-  ranger: {
-    hd: 10, saves: ['str', 'dex'], spellAbility: 'wis', p3Mode: 'spells',
-    label: { it: 'Ranger', en: 'Ranger' },
-    subclasses: {
-      cacciatore:          { label: { it: 'Cacciatore', en: 'Hunter' } },
-      cacciatore_oscurita: { label: { it: 'Cacciatore delle Tenebre', en: 'Gloom Stalker' } },
-      signore_bestie:      { label: { it: 'Signore delle Bestie', en: 'Beast Master' } },
-      viandante_fatato:    { label: { it: 'Viandante Fatato', en: 'Fey Wanderer' } }
-    }
-  },
-  stregone: {
-    hd: 6, saves: ['con', 'cha'], spellAbility: 'cha', p3Mode: 'spells',
-    label: { it: 'Stregone', en: 'Sorcerer' },
-    subclasses: {
-      draconica:       { label: { it: 'Stregoneria Draconica', en: 'Draconic Sorcery' } },
-      magia_selvaggia: { label: { it: 'Magia Selvaggia', en: 'Wild Magic Sorcery' } },
-      mente_aberrante: { label: { it: 'Mente Aberrante', en: 'Aberrant Sorcery' } },
-      meccanica:       { label: { it: 'Anima Meccanica', en: 'Clockwork Sorcery' } }
-    }
-  },
-  warlock: {
-    hd: 8, saves: ['wis', 'cha'], spellAbility: 'cha', p3Mode: 'spells',
-    label: { it: 'Warlock', en: 'Warlock' },
-    subclasses: {
-      archfey:       { label: { it: 'Patrono Signore Fatato', en: 'Archfey Patron' } },
-      celestiale:    { label: { it: 'Patrono Celestiale', en: 'Celestial Patron' } },
-      immondo:       { label: { it: 'Patrono Immondo', en: 'Fiend Patron' } },
-      grande_antico: { label: { it: 'Patrono Grande Antico', en: 'Great Old One Patron' } }
-    }
+  ladro: {
+    title: 'Plancia del Ladro (2024)',
+    kpis: [
+      { label: 'FURTO / ATTACCO FURTIVO', fn: (lvl) => `${Math.ceil(lvl / 2)}d6` },
+      { label: 'MAESTRIE ABILITÀ', fn: (lvl) => lvl >= 6 ? '4' : '2' },
+      { label: 'SCHIVATA PRODIGIOSA', fn: (lvl) => lvl >= 5 ? 'Reazione' : '—' }
+    ],
+    panels: [
+      { title: 'Attacco Furtivo & Colpo Scaltro (2024)', items: ['Attacco Furtivo: danni extra 1/turno con arma Accurata o a distanza se hai Vantaggio o un alleato entro 1,5 m dal bersaglio.', 'Colpo Scaltro (Liv. 5+): rinuncia a dadi di Attacco Furtivo per applicare effetti (Avvelenato, Disarmato, Ritirata).'] },
+      { title: 'Azione Scaltra & Mira Stabile', items: ['Azione Scaltra (Liv. 2+): Azione Bonus per Corsa, Disimpegno o Nascondersi.', 'Mira Stabile (2024, Liv. 3+): Azione Bonus per ottenere Vantaggio al prossimo tiro per colpire riducendo la velocità a 0.'] },
+      { title: 'Note Sottoclasse & Gergo', items: ['Gergo Ladresco & Tratti di Sottoclasse (Liv. 3+).'] }
+    ]
   }
 };
 
-function createEmptyCharData(lang = 'it', firebaseUrl = DEFAULT_FIREBASE_URL) {
+function getCompendium() {
+  return window.DND_COMPENDIUM_2024 || {
+    species: {},
+    classes: {},
+    backgrounds: {},
+    feats: {},
+    equipment: { weapons: [], items: [] },
+    spells: []
+  };
+}
+
+function getAllFeatsCatalog() {
+  const comp = getCompendium();
+  return { ...(comp.feats || {}), ...EXTRA_FEATS_2024 };
+}
+
+function getAllWeaponsCatalog() {
+  const comp = getCompendium();
+  const fromComp = (comp.equipment && Array.isArray(comp.equipment.weapons)) ? comp.equipment.weapons : [];
+  const map = new Map();
+  [...WEAPONS_2024, ...fromComp].forEach((w) => map.set(w.name.toLowerCase(), w));
+  return Array.from(map.values());
+}
+
+function getAllItemsCatalog() {
+  const comp = getCompendium();
+  const fromComp = (comp.equipment && Array.isArray(comp.equipment.items)) ? comp.equipment.items : [];
+  const map = new Map();
+  [...ITEMS_2024, ...fromComp].forEach((it) => map.set(it.name.toLowerCase(), it));
+  return Array.from(map.values());
+}
+
+function getAllSpellsCatalog() {
+  const comp = getCompendium();
+  const fromComp = Array.isArray(comp.spells) ? comp.spells : [];
+  const map = new Map();
+  [...SPELLS_2024, ...fromComp].forEach((sp) => map.set(`${sp.level}_${sp.name.toLowerCase()}`, sp));
+  return Array.from(map.values());
+}
+
+function emptyCustomMods() {
   return {
-    id: 'char_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-    isPlaceholder: true,
-    lang,
-    firebaseUrl,
-    updatedAt: new Date().toISOString(),
-    charName: '',
+    str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0,
+    ac: 0, init: 0, hp: 0, speed: 0
+  };
+}
+
+function createDefaultCharacterData(name = 'Personaggio Senza Nome') {
+  const spells = {};
+  for (let lvl = 0; lvl <= 9; lvl++) {
+    spells[lvl] = {
+      slotsTotal: 0,
+      slotsUsed: 0,
+      list: Array.from({ length: 6 }, () => ({ prepared: false, name: '', desc: '', pageRef: '' }))
+    };
+  }
+
+  return {
+    charName: name,
     charClass: '',
     charLevel: 1,
     charSubclass: '',
     background: '',
+    customBackgroundData: null,
     species: '',
+    customSpeciesData: null,
     alignment: '',
     playerName: '',
     xp: 0,
+    inspiration: false,
     score_str: 10, score_dex: 10, score_con: 10,
     score_int: 10, score_wis: 10, score_cha: 10,
-    inspiration: false,
+    prof_save_str: 0, prof_save_dex: 0, prof_save_con: 0,
+    prof_save_int: 0, prof_save_wis: 0, prof_save_cha: 0,
+    skill_athletics: 0, skill_acrobatics: 0, skill_stealth: 0, skill_sleight_of_hand: 0,
+    skill_arcana: 0, skill_investigation: 0, skill_nature: 0, skill_religion: 0, skill_history: 0,
+    skill_animal_handling: 0, skill_insight: 0, skill_medicine: 0, skill_perception: 0, skill_survival: 0,
+    skill_deception: 0, skill_intimidation: 0, skill_performance: 0, skill_persuasion: 0,
     ac: 10,
     initiative: '+0',
-    vision: 'Normale',
-    size: 'Media',
-    speed: '9 m',
-    speedHour: '4,5 km',
-    speedDay: '36 km',
+    armorProtections: '',
+    resistances: '',
     hpMax: 10,
     hpCurrent: 10,
     hpTemp: 0,
     hitDiceTotal: '1d8',
     hitDiceCurrent: '1',
-    languages: 'Comune + 2 linguaggi standard a scelta',
+    death_s1: false, death_s2: false, death_s3: false,
+    death_f1: false, death_f2: false, death_f3: false,
+    attacksNotes: '',
+    vision: 'Normale',
+    specialMovement: '',
+    speed: '9 m',
+    speedHour: '4,5 km',
+    speedDay: '36 km',
+    prof_armor_light: false, prof_armor_medium: false, prof_armor_heavy: false, prof_armor_shield: false,
+    prof_wp_simple: false, prof_wp_martial: false,
     otherProficiencies: '',
-    prof_armor_light: false,
-    prof_armor_medium: false,
-    prof_armor_heavy: false,
-    prof_armor_shield: false,
-    prof_wp_simple: false,
-    prof_wp_martial: false,
-    coin_cp: 0, coin_sp: 0, coin_ep: 0, coin_gp: 0, coin_pp: 0,
-    proficiencies: {},
-    spentPips: {},
+    languages: 'Comune + 2 linguaggi standard a scelta',
+    age: '', height: '', weight: '', eyes: '', skin: '', hair: '',
+    size: 'Media', gender: '', faith: '',
+    personalityTraits: '', ideals: '', bonds: '', flaws: '',
+    appearance: '', portraitDataUrl: '', backstory: '',
+    coin_pp: 0, coin_gp: 0, coin_ep: 0, coin_sp: 0, coin_cp: 0,
+    magicItemsAttuned: '', treasure: '',
+    spellcastingClass: '', spellAbility: '', sorceryPoints: '0 / 0',
+    p3Mode: 'auto',
+    martialTrackers: {
+      rageActive: false,
+      usedDice: [],
+      customNote: ''
+    },
     weaponsList: [],
-    inventoryList: [],
+    quickRefList: [],
     racialTraitsList: [],
     classFeaturesList: [],
     featsList: [],
-    quickRefList: [],
-    p3Override: 'auto',
-    portraitBase64: ''
+    inventoryList: [],
+    spells
   };
 }
 
-let archiveState = { activeId: null, characters: {} };
-let deletedCharacterIds = new Set();
-let charData = createEmptyCharData();
-let remoteBranches = { species: {}, classes: {}, backgrounds: {}, feats: {}, equipment: { weapons: {}, items: {} }, spells: {} };
-let activeModalContext = null;
+function getDeletedIdsSet() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(DELETED_CHARS_KEY) || '[]');
+    return new Set(Array.isArray(arr) ? arr : []);
+  } catch {
+    return new Set();
+  }
+}
 
-function getCompendium() {
-  const localComp = window.DND_COMPENDIUM_2024 || {};
+function markCharacterIdDeleted(id) {
+  const set = getDeletedIdsSet();
+  set.add(id);
+  localStorage.setItem(DELETED_CHARS_KEY, JSON.stringify(Array.from(set)));
+}
+
+function unmarkCharacterIdDeleted(id) {
+  const set = getDeletedIdsSet();
+  set.delete(id);
+  localStorage.setItem(DELETED_CHARS_KEY, JSON.stringify(Array.from(set)));
+}
+
+function loadArchive() {
+  const deletedSet = getDeletedIdsSet();
+  try {
+    const raw = localStorage.getItem(ARCHIVE_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.characters && typeof parsed.characters === 'object') {
+        Object.keys(parsed.characters).forEach((k) => {
+          if (deletedSet.has(k)) delete parsed.characters[k];
+        });
+        const ids = Object.keys(parsed.characters);
+        if (ids.length > 0) {
+          if (!parsed.activeId || !parsed.characters[parsed.activeId]) {
+            parsed.activeId = ids[0];
+          }
+          return parsed;
+        }
+      }
+    }
+  } catch (e) {
+    console.warn('Errore lettura archivio:', e);
+  }
+  const firstId = 'char_' + Date.now();
   return {
-    species: { ...(localComp.species || {}), ...(remoteBranches.species || {}) },
-    classes: { ...(localComp.classes || {}), ...(remoteBranches.classes || {}) },
-    backgrounds: { ...(localComp.backgrounds || {}), ...(remoteBranches.backgrounds || {}) },
-    feats: { ...BUILTIN_FEATS_2024, ...(localComp.feats || {}), ...(remoteBranches.feats || {}) },
-    equipment: {
-      weapons: { ...(localComp.equipment?.weapons || {}), ...(remoteBranches.equipment?.weapons || {}) },
-      items: { ...(localComp.equipment?.items || {}), ...(remoteBranches.equipment?.items || {}) }
-    },
-    spells: { ...(localComp.spells || {}), ...(remoteBranches.spells || {}) }
+    activeId: firstId,
+    characters: { [firstId]: createDefaultCharacterData('Eroe di Waterdeep') }
   };
 }
 
-function getLang() {
-  return charData.lang === 'en' ? 'en' : 'it';
+let archive = loadArchive();
+let state = archive.characters[archive.activeId];
+let currentLang = localStorage.getItem('dnd55e_lang') || 'it';
+let activeInfoTarget = null;
+let customEditorContext = null;
+
+function saveArchive(syncCloud = true) {
+  archive.characters[archive.activeId] = state;
+  localStorage.setItem(ARCHIVE_STORAGE_KEY, JSON.stringify(archive));
+  if (syncCloud) {
+    scheduleFirebasePush();
+  }
 }
 
-function t(key) {
-  const lang = getLang();
-  return (I18N[lang] && I18N[lang][key]) || I18N.it[key] || key;
+function getFirebaseBaseUrl() {
+  return DEFAULT_FIREBASE_URL.replace(/\/+$/, '');
 }
 
-function getLocalizedLabel(obj) {
-  if (!obj) return '';
-  if (typeof obj === 'string') return obj;
-  const lang = getLang();
-  return obj[lang] || obj.it || obj.en || '';
+function updateSyncStatus(text, isError = false) {
+  const el = document.getElementById('sync-status');
+  if (!el) return;
+  el.textContent = text;
+  el.style.color = isError ? '#fca5a5' : '#a1a1aa';
 }
 
-function makeItemId(prefix = 'it') {
-  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+// ============================================================================
+// SINCRONIZZAZIONE FIREBASE REALTIME DATABASE (BRANCHE dnd_2024 + characters)
+// ============================================================================
+let firebasePushTimer = null;
+function scheduleFirebasePush() {
+  clearTimeout(firebasePushTimer);
+  firebasePushTimer = setTimeout(() => {
+    pushCharacterToFirebase(archive.activeId, state).catch(() => {});
+  }, 600);
 }
 
-// =========================================================================
-// INIZIALIZZAZIONE
-// =========================================================================
-document.addEventListener('DOMContentLoaded', () => {
-  loadDeletedIds();
-  loadArchiveFromStorage();
-  loadCachedBranches();
+async function pushCharacterToFirebase(charId, charData) {
+  if (!charId || !charData || getDeletedIdsSet().has(charId)) return;
+  const base = getFirebaseBaseUrl();
+  const payload = {
+    ...charData,
+    updatedAt: Date.now()
+  };
+  const res = await fetch(`${base}/characters/${encodeURIComponent(charId)}.json`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+}
 
-  const langSel = document.getElementById('select-lang');
-  if (langSel) langSel.value = getLang();
-
-  buildSpellsGrid();
-  populateClassDropdown(charData.charClass || '');
-  populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
-  populateFormFromData();
-  populateDatalistsFromCompendium();
-  renderAllStructuredSections();
-  refreshCharacterSelector();
-  applyLanguage();
-  bindEvents();
-  recalculateAll();
-  registerServiceWorker();
-
-  // Caricamento modulare e leggero delle branche dal nuovo nodo dnd_2024/
-  fetchModularBranchesSilently();
-});
-
-// =========================================================================
-// GESTIONE BRANCHE MODULARI FIREBASE (dnd_2024/<branch>)
-// =========================================================================
-function loadCachedBranches() {
-  ['species', 'classes', 'backgrounds', 'feats', 'equipment', 'spells'].forEach(branch => {
-    try {
-      const raw = localStorage.getItem(BRANCH_CACHE_PREFIX + branch);
-      if (raw) remoteBranches[branch] = JSON.parse(raw);
-    } catch (err) {}
+async function deleteCharacterFromFirebase(charId) {
+  if (!charId) return;
+  const base = getFirebaseBaseUrl();
+  await fetch(`${base}/characters/${encodeURIComponent(charId)}.json`, {
+    method: 'DELETE'
   });
 }
 
-async function fetchModularBranchesSilently() {
-  const baseUrl = charData.firebaseUrl || DEFAULT_FIREBASE_URL;
-  if (!baseUrl) return;
+async function seedModularCompendiumToFirebase() {
+  const base = getFirebaseBaseUrl();
+  const comp = getCompendium();
   const branches = ['species', 'classes', 'backgrounds', 'feats', 'equipment', 'spells'];
 
-  await Promise.all(branches.map(async (branch) => {
-    try {
-      const res = await fetch(`${baseUrl}/dnd_2024/${branch}.json`);
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data && typeof data === 'object') {
-        remoteBranches[branch] = data;
-        localStorage.setItem(BRANCH_CACHE_PREFIX + branch, JSON.stringify(data));
-      }
-    } catch (err) {}
-  }));
-
-  populateDatalistsFromCompendium();
-}
-
-async function publishModularBranchesToFirebase(baseUrl) {
-  const localComp = window.DND_COMPENDIUM_2024;
-  if (!localComp || !baseUrl) return;
-
-  const payloadByBranch = {
-    species: { ...(localComp.species || {}), ...(remoteBranches.species || {}) },
-    classes: { ...(localComp.classes || {}), ...(remoteBranches.classes || {}) },
-    backgrounds: { ...(localComp.backgrounds || {}), ...(remoteBranches.backgrounds || {}) },
-    feats: { ...BUILTIN_FEATS_2024, ...(localComp.feats || {}), ...(remoteBranches.feats || {}) },
-    equipment: {
-      weapons: { ...(localComp.equipment?.weapons || {}), ...(remoteBranches.equipment?.weapons || {}) },
-      items: { ...(localComp.equipment?.items || {}), ...(remoteBranches.equipment?.items || {}) }
-    },
-    spells: { ...(localComp.spells || {}), ...(remoteBranches.spells || {}) }
-  };
-
-  await Promise.all(Object.entries(payloadByBranch).map(async ([branch, data]) => {
-    try {
-      const res = await fetch(`${baseUrl}/dnd_2024/${branch}.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
-      if (res.ok) {
-        remoteBranches[branch] = data;
-        localStorage.setItem(BRANCH_CACHE_PREFIX + branch, JSON.stringify(data));
-      }
-    } catch (err) {}
+  for (const branch of branches) {
+    if (!comp[branch]) continue;
+    await fetch(`${base}/dnd_2024/${branch}.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        version: comp.version || '2024.2.0',
+        updatedAt: Date.now(),
+        data: comp[branch]
+      })
+    });
+  }
+  localStorage.setItem(RULES_CACHE_KEY, JSON.stringify({
+    version: comp.version || '2024.2.0',
+    savedAt: Date.now()
   }));
 }
 
-function populateDatalistsFromCompendium() {
+async function syncWithFirebaseCloud(forceFull = false) {
+  const base = getFirebaseBaseUrl();
+  updateSyncStatus('Sincronizzazione Cloud...');
+  try {
+    const deletedSet = getDeletedIdsSet();
+    const res = await fetch(`${base}/characters.json`);
+    if (!res.ok) throw new Error('Errore lettura personaggi (' + res.status + ')');
+    const remoteChars = await res.json();
+
+    if (remoteChars && typeof remoteChars === 'object') {
+      for (const [id, rChar] of Object.entries(remoteChars)) {
+        if (!rChar || typeof rChar !== 'object') continue;
+        if (deletedSet.has(id)) {
+          await deleteCharacterFromFirebase(id).catch(() => {});
+          continue;
+        }
+        const localChar = archive.characters[id];
+        if (!localChar || (rChar.updatedAt || 0) > (localChar.updatedAt || 0)) {
+          archive.characters[id] = { ...createDefaultCharacterData(), ...rChar };
+        }
+      }
+    }
+
+    const ids = Object.keys(archive.characters);
+    if (ids.length === 0) {
+      const newId = 'char_' + Date.now();
+      archive.activeId = newId;
+      archive.characters[newId] = createDefaultCharacterData('Eroe di Waterdeep');
+    } else if (!archive.characters[archive.activeId]) {
+      archive.activeId = ids[0];
+    }
+    state = archive.characters[archive.activeId];
+
+    if (forceFull) {
+      await seedModularCompendiumToFirebase();
+    }
+    await pushCharacterToFirebase(archive.activeId, state);
+
+    localStorage.setItem(ARCHIVE_STORAGE_KEY, JSON.stringify(archive));
+    renderCharacterSelect();
+    applyStateToUI();
+    const now = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+    updateSyncStatus(`Cloud sincronizzato • ${now}`);
+  } catch (err) {
+    console.warn('Sync Firebase:', err);
+    updateSyncStatus('Offline • Locale attivo', true);
+  }
+}
+
+// ============================================================================
+// GESTIONE MULTI-PERSONAGGIO (CREAZIONE, CAMBIO, CANCELLAZIONE DEFINITIVA)
+// ============================================================================
+function renderCharacterSelect() {
+  const sel = document.getElementById('select-character');
+  if (!sel) return;
+  sel.innerHTML = '';
+  Object.entries(archive.characters).forEach(([id, ch]) => {
+    const opt = document.createElement('option');
+    opt.value = id;
+    const nm = (ch.charName || 'Personaggio Senza Nome').trim();
+    const cl = ch.charClass ? `${ch.charClass.charAt(0).toUpperCase() + ch.charClass.slice(1)} Lv.${ch.charLevel || 1}` : `Lv.${ch.charLevel || 1}`;
+    opt.textContent = `${nm} (${cl})`;
+    if (id === archive.activeId) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function createNewCharacter() {
+  saveArchive(true);
+  const newId = 'char_' + Date.now();
+  unmarkCharacterIdDeleted(newId);
+  const idx = Object.keys(archive.characters).length + 1;
+  const fresh = createDefaultCharacterData(`Avventuriero ${idx}`);
+  archive.characters[newId] = fresh;
+  archive.activeId = newId;
+  state = fresh;
+  saveArchive(true);
+  renderCharacterSelect();
+  applyStateToUI();
+}
+
+async function deleteCurrentCharacter() {
+  const idToDelete = archive.activeId;
+  if (!idToDelete) return;
+  const chName = (state.charName || 'Personaggio Senza Nome').trim();
+  const ok = confirm(`Vuoi eliminare DEFINITIVAMENTE "${chName}" sia da questo dispositivo che dal database Firebase Cloud?`);
+  if (!ok) return;
+
+  markCharacterIdDeleted(idToDelete);
+  delete archive.characters[idToDelete];
+
+  const remainingIds = Object.keys(archive.characters);
+  if (remainingIds.length === 0) {
+    const fallbackId = 'char_' + Date.now();
+    unmarkCharacterIdDeleted(fallbackId);
+    archive.characters[fallbackId] = createDefaultCharacterData('Nuovo Personaggio');
+    archive.activeId = fallbackId;
+  } else {
+    archive.activeId = remainingIds[0];
+  }
+  state = archive.characters[archive.activeId];
+  localStorage.setItem(ARCHIVE_STORAGE_KEY, JSON.stringify(archive));
+
+  renderCharacterSelect();
+  applyStateToUI();
+  updateSyncStatus('Eliminazione dal Cloud...');
+
+  try {
+    await deleteCharacterFromFirebase(idToDelete);
+    await pushCharacterToFirebase(archive.activeId, state);
+    updateSyncStatus('Scheda eliminata dal Cloud');
+  } catch (e) {
+    console.warn('Errore delete cloud:', e);
+    updateSyncStatus('Eliminata in locale', true);
+  }
+}
+
+// ============================================================================
+// POPOLAMENTO SELETTORI CLASSI, SOTTOCLASSI, SPECIE, BACKGROUND & DATALIST
+// ============================================================================
+function populateDropdownsAndDatalists() {
   const comp = getCompendium();
 
-  // 1. Talenti
-  const featList = document.getElementById('list-feats');
-  if (featList) {
-    featList.innerHTML = Object.values(comp.feats || {})
-      .map(f => `<option value="${getLocalizedLabel(f.name)}">`).join('');
-  }
-
-  // 2. Background
-  const bgList = document.getElementById('list-backgrounds');
-  if (bgList) {
-    bgList.innerHTML = Object.values(comp.backgrounds || {})
-      .map(b => `<option value="${getLocalizedLabel(b.name)}">`).join('');
-  }
-
-  // 3. Specie
-  const spList = document.getElementById('list-species');
-  if (spList) {
-    spList.innerHTML = Object.values(comp.species || {})
-      .map(s => `<option value="${getLocalizedLabel(s.name)}">`).join('');
-  }
-
-  // 4. Privilegi di Classe & Sottoclasse
-  const cfList = document.getElementById('list-class-features');
-  const allAbilList = document.getElementById('list-all-abilities');
-  const collectedNames = new Set();
-
-  Object.values(comp.classes || {}).forEach(cls => {
-    Object.values(cls.features || {}).forEach(arr => {
-      if (Array.isArray(arr)) arr.forEach(f => collectedNames.add(getLocalizedLabel(f.name)));
+  // Classi
+  const classSel = document.getElementById('select-class');
+  if (classSel) {
+    const prev = state.charClass || '';
+    classSel.innerHTML = '<option value="">— Scegli Classe —</option>';
+    Object.entries(comp.classes || {}).forEach(([key, cls]) => {
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = cls.name?.[currentLang] || cls.name?.it || key;
+      classSel.appendChild(opt);
     });
-    Object.values(cls.subclasses || {}).forEach(sub => {
-      Object.values(sub.features || {}).forEach(arr => {
-        if (Array.isArray(arr)) arr.forEach(f => collectedNames.add(getLocalizedLabel(f.name)));
-      });
-    });
-  });
-
-  if (cfList) cfList.innerHTML = Array.from(collectedNames).map(n => `<option value="${n}">`).join('');
-  if (allAbilList) {
-    const featNames = Object.values(comp.feats || {}).map(f => getLocalizedLabel(f.name));
-    const combined = Array.from(new Set([...collectedNames, ...featNames]));
-    allAbilList.innerHTML = combined.map(n => `<option value="${n}">`).join('');
+    classSel.value = prev;
   }
 
-  // 5. Armi
+  populateSubclassesDropdown();
+
+  // Background
+  const bgSel = document.getElementById('select-background');
+  if (bgSel) {
+    const prev = state.background || '';
+    bgSel.innerHTML = '<option value="">— Scegli Background —</option>';
+    Object.entries(comp.backgrounds || {}).forEach(([key, bg]) => {
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = bg.name?.[currentLang] || bg.name?.it || key;
+      bgSel.appendChild(opt);
+    });
+    if (prev && !comp.backgrounds?.[prev] && prev !== '__custom__') {
+      const opt = document.createElement('option');
+      opt.value = prev;
+      opt.textContent = prev;
+      bgSel.appendChild(opt);
+    }
+    const customBgOpt = document.createElement('option');
+    customBgOpt.value = '__custom__';
+    customBgOpt.textContent = '✨ Background Personalizzato...';
+    bgSel.appendChild(customBgOpt);
+    bgSel.value = prev;
+  }
+
+  // Razza / Specie
+  const spSel = document.getElementById('select-species');
+  if (spSel) {
+    const prev = state.species || '';
+    spSel.innerHTML = '<option value="">— Scegli Razza / Specie —</option>';
+    Object.entries(comp.species || {}).forEach(([key, sp]) => {
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = sp.name?.[currentLang] || sp.name?.it || key;
+      spSel.appendChild(opt);
+    });
+    if (prev && !comp.species?.[prev] && prev !== '__custom__') {
+      const opt = document.createElement('option');
+      opt.value = prev;
+      opt.textContent = prev;
+      spSel.appendChild(opt);
+    }
+    const customSpOpt = document.createElement('option');
+    customSpOpt.value = '__custom__';
+    customSpOpt.textContent = '✨ Razza / Specie Personalizzata...';
+    spSel.appendChild(customSpOpt);
+    spSel.value = prev;
+  }
+
+  // Allineamento
+  const alignSel = document.getElementById('select-alignment');
+  if (alignSel && state.alignment) {
+    const exists = Array.from(alignSel.options).some((o) => o.value === state.alignment);
+    if (!exists) {
+      const customOpt = document.createElement('option');
+      customOpt.value = state.alignment;
+      customOpt.textContent = `${state.alignment} (Custom)`;
+      alignSel.insertBefore(customOpt, alignSel.querySelector('option[value="__custom__"]'));
+    }
+    alignSel.value = state.alignment;
+  }
+
+  // Datalist Armi
   const wpList = document.getElementById('list-weapons');
   if (wpList) {
-    wpList.innerHTML = Object.values(comp.equipment?.weapons || {})
-      .map(w => `<option value="${getLocalizedLabel(w.name)}">`).join('');
-  }
-
-  // 6. Oggetti & Armature
-  const itList = document.getElementById('list-items');
-  if (itList) {
-    itList.innerHTML = Object.values(comp.equipment?.items || {})
-      .map(it => `<option value="${getLocalizedLabel(it.name)}">`).join('');
-  }
-
-  // 7. Incantesimi
-  if (comp.spells) {
-    for (let lvl = 0; lvl <= 9; lvl++) {
-      const dl = document.getElementById(`list-spells-${lvl}`);
-      const lvlSpells = comp.spells[String(lvl)];
-      if (dl && lvlSpells) {
-        dl.innerHTML = Object.values(lvlSpells)
-          .map(sp => `<option value="${getLocalizedLabel(sp.name)}">`).join('');
-      }
-    }
-  }
-}
-
-// =========================================================================
-// POPUP MODALE CONSULTAZIONE REGOLA DAL MANUALE (SOLA LETTURA PER VOCI UFFICIALI)
-// =========================================================================
-function openManualInfoModal({
-  badge = 'MANUALE DEL GIOCATORE 2024',
-  title = '',
-  pageRef = 'Manuale del Giocatore 2024 (PHB)',
-  meta = '',
-  desc = '',
-  isOfficial = true,
-  onSaveCustom = null
-}) {
-  const modal = document.getElementById('manual-info-modal');
-  if (!modal) return;
-
-  document.getElementById('modal-info-badge').textContent = badge;
-  document.getElementById('modal-info-title').textContent = title;
-
-  const pageEl = document.getElementById('modal-info-page-ref');
-  if (pageEl) {
-    pageEl.textContent = pageRef || 'Manuale del Giocatore 2024 (5.5e)';
-    pageEl.style.display = pageRef ? 'inline-block' : 'none';
-  }
-
-  const metaEl = document.getElementById('modal-info-meta');
-  if (metaEl) {
-    metaEl.textContent = meta;
-    metaEl.style.display = meta ? 'block' : 'none';
-  }
-
-  const readOnlyBox = document.getElementById('modal-info-desc-readonly');
-  const customTextarea = document.getElementById('modal-info-desc-custom');
-  const saveBtn = document.getElementById('btn-save-info-modal');
-  const footerNote = document.getElementById('modal-info-footer-note');
-
-  if (isOfficial) {
-    if (readOnlyBox) {
-      readOnlyBox.hidden = false;
-      readOnlyBox.textContent = desc || 'Nessuna descrizione aggiuntiva disponibile.';
-    }
-    if (customTextarea) customTextarea.hidden = true;
-    if (saveBtn) saveBtn.hidden = true;
-    if (footerNote) footerNote.textContent = 'Testo ufficiale del Manuale 2024 • Sola lettura';
-    activeModalContext = null;
-  } else {
-    if (readOnlyBox) readOnlyBox.hidden = true;
-    if (customTextarea) {
-      customTextarea.hidden = false;
-      customTextarea.value = desc || '';
-    }
-    if (saveBtn) saveBtn.hidden = false;
-    if (footerNote) footerNote.textContent = 'Voce personalizzata • Puoi modificare la tua nota';
-    activeModalContext = { onSaveCustom };
-  }
-
-  modal.hidden = false;
-}
-
-function closeManualInfoModal() {
-  const modal = document.getElementById('manual-info-modal');
-  if (modal) modal.hidden = true;
-  activeModalContext = null;
-}
-
-function saveManualInfoModal() {
-  const customTextarea = document.getElementById('modal-info-desc-custom');
-  if (activeModalContext && typeof activeModalContext.onSaveCustom === 'function' && customTextarea) {
-    activeModalContext.onSaveCustom(customTextarea.value);
-  }
-  closeManualInfoModal();
-}
-
-// =========================================================================
-// RENDERING E GESTIONE DELLE SEZIONI STRUTTURATE (COMPATTE + POPUP i)
-// =========================================================================
-function renderAllStructuredSections() {
-  renderWeaponsList();
-  renderInventoryList();
-  renderGenericStructuredList('racialTraitsList', 'racial-traits-container', 'TRATTO DI SPECIE 2024');
-  renderGenericStructuredList('classFeaturesList', 'class-features-container', 'PRIVILEGIO DI CLASSE 2024');
-  renderGenericStructuredList('featsList', 'feats-container', 'TALENTO 2024');
-  renderQuickRefList();
-}
-
-// 1. ARMI & MUNIZIONI (PAGINA 1)
-function findWeaponInDb(query) {
-  const weapons = getCompendium().equipment?.weapons;
-  if (!weapons || !query) return null;
-  const q = query.trim().toLowerCase();
-  return Object.values(weapons).find(w =>
-    (w.name?.it || '').toLowerCase() === q || (w.name?.en || '').toLowerCase() === q
-  ) || null;
-}
-
-function computeWeaponStatsFromDb(w) {
-  const lvl = Math.max(1, Math.min(20, parseInt(charData.charLevel || 1, 10)));
-  const prof = getProficiencyBonus(lvl);
-  const strMod = getMod(charData.score_str || 10);
-  const dexMod = getMod(charData.score_dex || 10);
-
-  let abilityMod = strMod;
-  if (w.ranged) abilityMod = dexMod;
-  else if (w.finesse) abilityMod = Math.max(strMod, dexMod);
-
-  const atkBonus = formatBonus(abilityMod + prof);
-  const dmgModStr = abilityMod === 0 ? '' : (abilityMod > 0 ? `+${abilityMod}` : `${abilityMod}`);
-  const dmgType = getLocalizedLabel(w.dmgType);
-  const masteryTag = w.mastery ? ` (${w.mastery})` : '';
-
-  const fullDesc = getLocalizedLabel(w.desc) ||
-    `Danni base: ${w.dice} ${dmgType}.\nProprietà: ${w.finesse ? 'Accurata, ' : ''}${w.ranged ? 'A Distanza' : 'Mischia'}.\nMaestria nell'Arma (2024): ${w.mastery || 'Nessuna'}.`;
-
-  return {
-    name: getLocalizedLabel(w.name),
-    bonus: atkBonus,
-    dmg: `${w.dice}${dmgModStr} ${dmgType}${masteryTag}`,
-    range: w.range || (w.ranged ? '24/96 m' : '1,5 m'),
-    weight: typeof w.weight === 'number' ? w.weight : 1,
-    pageRef: w.pageRef || 'Manuale del Giocatore 2024 (PHB) • Pag. 213–215',
-    desc: fullDesc
-  };
-}
-
-function addWeaponItem() {
-  const input = document.getElementById('search-weapon');
-  const query = (input?.value || '').trim();
-  if (!query) return;
-
-  if (!Array.isArray(charData.weaponsList)) charData.weaponsList = [];
-  const weaponsMap = getCompendium().equipment?.weapons || {};
-  const dbWeapon = findWeaponInDb(query);
-
-  if (dbWeapon) {
-    const stats = computeWeaponStatsFromDb(dbWeapon);
-    charData.weaponsList.push({
-      id: makeItemId('wp'),
-      dbKey: Object.keys(weaponsMap).find(k => weaponsMap[k] === dbWeapon) || '',
-      isOfficial: true,
-      pageRef: stats.pageRef,
-      name: stats.name,
-      bonus: stats.bonus,
-      dmg: stats.dmg,
-      range: stats.range,
-      weight: stats.weight,
-      desc: stats.desc
-    });
-  } else {
-    charData.weaponsList.push({
-      id: makeItemId('wp'),
-      dbKey: '',
-      isOfficial: false,
-      pageRef: 'Arma Personalizzata',
-      name: query,
-      bonus: '+0',
-      dmg: '1d6',
-      range: '1,5 m',
-      weight: 1,
-      desc: 'Arma personalizzata.'
+    wpList.innerHTML = '';
+    getAllWeaponsCatalog().forEach((w) => {
+      const opt = document.createElement('option');
+      opt.value = w.name;
+      wpList.appendChild(opt);
     });
   }
 
-  if (input) input.value = '';
-  renderWeaponsList();
-  recalculateEncumbrance();
-  saveToLocalStorage();
-}
+  // Datalist Oggetti
+  const itemList = document.getElementById('list-items');
+  if (itemList) {
+    itemList.innerHTML = '';
+    getAllItemsCatalog().forEach((it) => {
+      const opt = document.createElement('option');
+      opt.value = it.name;
+      itemList.appendChild(opt);
+    });
+  }
 
-function recalculateAllWeapons() {
-  if (!Array.isArray(charData.weaponsList)) return;
-  const weaponsMap = getCompendium().equipment?.weapons || {};
-  charData.weaponsList.forEach(wp => {
-    const dbWeapon = (wp.dbKey && weaponsMap[wp.dbKey]) || findWeaponInDb(wp.name);
-    if (dbWeapon) {
-      const stats = computeWeaponStatsFromDb(dbWeapon);
-      wp.bonus = stats.bonus;
-      wp.dmg = stats.dmg;
-      wp.isOfficial = true;
-      wp.pageRef = stats.pageRef;
-      wp.desc = stats.desc;
-    }
-  });
-  renderWeaponsList();
-  saveToLocalStorage();
-}
+  // Datalist Talenti
+  const featList = document.getElementById('list-feats');
+  if (featList) {
+    featList.innerHTML = '';
+    Object.values(getAllFeatsCatalog()).forEach((f) => {
+      const opt = document.createElement('option');
+      opt.value = f.name?.[currentLang] || f.name?.it || '';
+      featList.appendChild(opt);
+    });
+  }
 
-function renderWeaponsList() {
-  const container = document.getElementById('weapons-rows-container');
-  if (!container) return;
-  if (!Array.isArray(charData.weaponsList)) charData.weaponsList = [];
-
-  container.innerHTML = '';
-  charData.weaponsList.forEach((wp, idx) => {
-    const row = document.createElement('div');
-    row.className = 'weapon-struct-row';
-    row.innerHTML = `
-      <input type="text" data-wp-field="name" value="${escapeHtml(wp.name)}" placeholder="Arma">
-      <input type="text" data-wp-field="bonus" value="${escapeHtml(wp.bonus)}" placeholder="+0">
-      <input type="text" data-wp-field="dmg" value="${escapeHtml(wp.dmg)}" placeholder="1d8+3">
-      <input type="text" data-wp-field="range" value="${escapeHtml(wp.range || '')}" placeholder="1,5 m">
-      <input type="number" step="0.1" data-wp-field="weight" value="${wp.weight ?? 0}" placeholder="kg">
-      <div class="row-actions-pair">
-        <button type="button" class="info-i-btn" title="Consulta regola arma">i</button>
-        <button type="button" class="remove-x-btn" title="Rimuovi arma">×</button>
-      </div>
-    `;
-
-    row.querySelectorAll('[data-wp-field]').forEach(inp => {
-      inp.addEventListener('input', (e) => {
-        const f = e.target.dataset.wpField;
-        wp[f] = f === 'weight' ? (parseFloat(e.target.value) || 0) : e.target.value;
-        if (f === 'weight') recalculateEncumbrance();
-        saveToLocalStorage();
+  // Datalist Privilegi di Classe & Sottoclasse
+  const cfList = document.getElementById('list-class-features');
+  if (cfList) {
+    cfList.innerHTML = '';
+    Object.values(comp.classes || {}).forEach((cls) => {
+      (cls.features || []).forEach((f) => {
+        const opt = document.createElement('option');
+        opt.value = f.name;
+        cfList.appendChild(opt);
       });
-    });
-
-    row.querySelector('.info-i-btn').addEventListener('click', () => {
-      const weaponsMap = getCompendium().equipment?.weapons || {};
-      const dbWeapon = (wp.dbKey && weaponsMap[wp.dbKey]) || findWeaponInDb(wp.name);
-      const stats = dbWeapon ? computeWeaponStatsFromDb(dbWeapon) : null;
-      openManualInfoModal({
-        badge: 'ARMA & MAESTRIA 2024',
-        title: wp.name || 'Arma',
-        pageRef: stats ? stats.pageRef : (wp.pageRef || 'Arma Personalizzata'),
-        meta: `Attacco: ${wp.bonus} • Danni: ${wp.dmg} • Gittata: ${wp.range || '—'}`,
-        desc: stats ? stats.desc : (wp.desc || ''),
-        isOfficial: Boolean(dbWeapon || wp.isOfficial),
-        onSaveCustom: (newDesc) => {
-          wp.desc = newDesc;
-          saveToLocalStorage();
-        }
-      });
-    });
-
-    row.querySelector('.remove-x-btn').addEventListener('click', () => {
-      charData.weaponsList.splice(idx, 1);
-      renderWeaponsList();
-      recalculateEncumbrance();
-      saveToLocalStorage();
-    });
-
-    container.appendChild(row);
-  });
-}
-
-// 2. INVENTARIO STRUTTURATO (PAGINA 3) + CALCOLO DINAMICO CA E INGOMBRO
-function findItemInDb(query) {
-  const items = getCompendium().equipment?.items;
-  if (!items || !query) return null;
-  const q = query.trim().toLowerCase();
-  return Object.values(items).find(it =>
-    (it.name?.it || '').toLowerCase() === q || (it.name?.en || '').toLowerCase() === q
-  ) || null;
-}
-
-function addInventoryItem() {
-  const input = document.getElementById('search-item');
-  const query = (input?.value || '').trim();
-  if (!query) return;
-
-  if (!Array.isArray(charData.inventoryList)) charData.inventoryList = [];
-  const dbItem = findItemInDb(query);
-
-  if (dbItem) {
-    const isEquip = dbItem.cat === 'armor' || dbItem.cat === 'shield';
-    if (dbItem.cat === 'armor') {
-      charData.inventoryList.forEach(existing => {
-        if (existing.cat === 'armor') existing.worn = false;
-      });
-    }
-    charData.inventoryList.push({
-      id: makeItemId('inv'),
-      isOfficial: true,
-      pageRef: dbItem.pageRef || 'Manuale del Giocatore 2024 (PHB) • Pag. 219–229',
-      name: getLocalizedLabel(dbItem.name),
-      qty: 1,
-      weight: typeof dbItem.weight === 'number' ? dbItem.weight : 0.5,
-      inBag: !isEquip,
-      inPocket: false,
-      worn: isEquip,
-      cat: dbItem.cat || 'gear',
-      acBase: dbItem.acBase ?? null,
-      dexCap: dbItem.dexCap !== undefined ? dbItem.dexCap : null,
-      acBonus: dbItem.acBonus ?? 0,
-      desc: getLocalizedLabel(dbItem.note) || ''
-    });
-  } else {
-    charData.inventoryList.push({
-      id: makeItemId('inv'),
-      isOfficial: false,
-      pageRef: 'Oggetto Personalizzato',
-      name: query,
-      qty: 1,
-      weight: 0.5,
-      inBag: true,
-      inPocket: false,
-      worn: false,
-      cat: 'gear',
-      acBase: null,
-      dexCap: null,
-      acBonus: 0,
-      desc: 'Oggetto personalizzato.'
-    });
-  }
-
-  if (input) input.value = '';
-  renderInventoryList();
-  recalculateArmorClassFromWorn();
-  recalculateEncumbrance();
-  saveToLocalStorage();
-}
-
-function renderInventoryList() {
-  const container = document.getElementById('inventory-rows-container');
-  if (!container) return;
-  if (!Array.isArray(charData.inventoryList)) charData.inventoryList = [];
-
-  container.innerHTML = '';
-  charData.inventoryList.forEach((item, idx) => {
-    const row = document.createElement('div');
-    row.className = `inv-struct-row ${item.worn ? 'is-worn' : ''}`;
-    row.innerHTML = `
-      <input type="text" data-inv-field="name" value="${escapeHtml(item.name)}" placeholder="Oggetto">
-      <input type="number" min="0" data-inv-field="qty" value="${item.qty ?? 1}">
-      <input type="number" step="0.1" min="0" data-inv-field="weight" value="${item.weight ?? 0}">
-      <input type="checkbox" data-inv-field="inBag" ${item.inBag ? 'checked' : ''} title="Nello Zaino (Z)">
-      <input type="checkbox" data-inv-field="inPocket" ${item.inPocket ? 'checked' : ''} title="In Tasca (T)">
-      <input type="checkbox" data-inv-field="worn" ${item.worn ? 'checked' : ''} title="Indossato / Equipaggiato (I)">
-      <div class="row-actions-pair">
-        <button type="button" class="info-i-btn" title="Consulta descrizione oggetto">i</button>
-        <button type="button" class="remove-x-btn" title="Rimuovi oggetto">×</button>
-      </div>
-    `;
-
-    row.querySelectorAll('[data-inv-field]').forEach(el => {
-      const evType = el.type === 'checkbox' ? 'change' : 'input';
-      el.addEventListener(evType, (e) => {
-        const f = e.target.dataset.invField;
-        if (el.type === 'checkbox') {
-          item[f] = e.target.checked;
-          if (f === 'worn') {
-            if (item.worn && item.cat === 'armor') {
-              charData.inventoryList.forEach(other => {
-                if (other !== item && other.cat === 'armor') other.worn = false;
-              });
-            }
-            renderInventoryList();
-            recalculateArmorClassFromWorn();
-          }
-        } else if (f === 'qty' || f === 'weight') {
-          item[f] = parseFloat(e.target.value) || 0;
-        } else {
-          item[f] = e.target.value;
-        }
-        recalculateEncumbrance();
-        saveToLocalStorage();
-      });
-    });
-
-    row.querySelector('.info-i-btn').addEventListener('click', () => {
-      const dbItem = findItemInDb(item.name);
-      openManualInfoModal({
-        badge: 'EQUIPAGGIAMENTO 2024',
-        title: item.name || 'Oggetto',
-        pageRef: dbItem ? (dbItem.pageRef || 'Manuale del Giocatore 2024 (PHB) • Pag. 219–229') : (item.pageRef || 'Oggetto Personalizzato'),
-        meta: `Quantità: ${item.qty} • Peso unitario: ${item.weight} kg${item.worn ? ' • [Indossato]' : ''}`,
-        desc: dbItem ? getLocalizedLabel(dbItem.note) : (item.desc || ''),
-        isOfficial: Boolean(dbItem || item.isOfficial),
-        onSaveCustom: (newDesc) => {
-          item.desc = newDesc;
-          saveToLocalStorage();
-        }
-      });
-    });
-
-    row.querySelector('.remove-x-btn').addEventListener('click', () => {
-      const wasWorn = item.worn;
-      charData.inventoryList.splice(idx, 1);
-      renderInventoryList();
-      if (wasWorn) recalculateArmorClassFromWorn();
-      recalculateEncumbrance();
-      saveToLocalStorage();
-    });
-
-    container.appendChild(row);
-  });
-}
-
-function recalculateArmorClassFromWorn() {
-  const dexMod = getMod(charData.score_dex || 10);
-  const conMod = getMod(charData.score_con || 10);
-  const wisMod = getMod(charData.score_wis || 10);
-  const cls = charData.charClass || '';
-
-  const wornItems = (charData.inventoryList || []).filter(it => it.worn);
-  const wornArmor = wornItems.find(it => it.cat === 'armor' && typeof it.acBase === 'number');
-  const shieldBonus = wornItems
-    .filter(it => it.cat === 'shield' || (it.acBonus && it.cat !== 'armor'))
-    .reduce((acc, it) => acc + (parseInt(it.acBonus, 10) || 0), 0);
-
-  let baseAc = 10 + dexMod;
-  let summaryLines = [];
-
-  if (wornArmor) {
-    const dexContrib = wornArmor.dexCap === null ? dexMod : Math.min(dexMod, wornArmor.dexCap);
-    baseAc = wornArmor.acBase + dexContrib;
-    summaryLines.push(`${wornArmor.name} (${wornArmor.acBase}${wornArmor.dexCap === 0 ? '' : (wornArmor.dexCap === 2 ? ' + Des max 2' : ' + Des')})`);
-  } else if (cls === 'barbaro') {
-    baseAc = 10 + dexMod + conMod;
-    summaryLines.push('Difesa Senza Armatura Barbaro (10 + Des + Cos)');
-  } else if (cls === 'monaco' && shieldBonus === 0) {
-    baseAc = 10 + dexMod + wisMod;
-    summaryLines.push('Difesa Senza Armatura Monaco (10 + Des + Sag)');
-  } else {
-    summaryLines.push('Nessuna armatura (10 + Des)');
-  }
-
-  wornItems.filter(it => it !== wornArmor && (it.cat === 'shield' || it.acBonus)).forEach(extra => {
-    summaryLines.push(`${extra.name} (+${extra.acBonus || 2})`);
-  });
-
-  const finalAc = baseAc + shieldBonus;
-  charData.ac = finalAc;
-  const acInput = document.getElementById('input-ac');
-  if (acInput) acInput.value = finalAc;
-
-  const protBox = document.getElementById('textarea-armor-protections');
-  if (protBox) {
-    protBox.value = summaryLines.join('\n');
-    charData.armorProtections = protBox.value;
-  }
-}
-
-function recalculateEncumbrance() {
-  const strScore = parseInt(charData.score_str || 10, 10);
-  const lightLimit = +(strScore * 2.5).toFixed(1);
-  const heavyLimit = +(strScore * 5).toFixed(1);
-  const maxLimit = +(strScore * 7.5).toFixed(1);
-  const pushLimit = +(strScore * 15).toFixed(1);
-
-  document.getElementById('enc-light').textContent = `${lightLimit} kg`;
-  document.getElementById('enc-heavy').textContent = `${heavyLimit} kg`;
-  document.getElementById('enc-max').textContent = `${maxLimit} kg`;
-  document.getElementById('enc-push').textContent = `${pushLimit} kg`;
-
-  const coinsCount = ['coin_pp', 'coin_gp', 'coin_ep', 'coin_sp', 'coin_cp']
-    .reduce((sum, k) => sum + (parseInt(charData[k], 10) || 0), 0);
-  const coinsWeight = coinsCount / 100;
-  const coinsEl = document.getElementById('coins-weight-val');
-  if (coinsEl) coinsEl.textContent = coinsWeight.toFixed(2);
-
-  const weaponsWeight = (charData.weaponsList || []).reduce((sum, w) => sum + (parseFloat(w.weight) || 0), 0);
-  let allItemsWeight = weaponsWeight + coinsWeight;
-  let carriedWeight = weaponsWeight + coinsWeight;
-
-  (charData.inventoryList || []).forEach(it => {
-    const rowW = (parseFloat(it.qty) || 0) * (parseFloat(it.weight) || 0);
-    allItemsWeight += rowW;
-    if (it.worn || it.inBag || it.inPocket) carriedWeight += rowW;
-  });
-
-  const totAllEl = document.getElementById('weight-total-all');
-  const totCarEl = document.getElementById('weight-total-carried');
-  if (totAllEl) totAllEl.textContent = allItemsWeight.toFixed(1);
-  if (totCarEl) totCarEl.textContent = carriedWeight.toFixed(1);
-
-  const banner = document.getElementById('encumbrance-status-banner');
-  if (banner) {
-    if (carriedWeight > heavyLimit) {
-      banner.className = 'encumbrance-heavy';
-      banner.textContent = `Ingombro Pesante (${carriedWeight.toFixed(1)} kg > ${heavyLimit} kg): Mov. -6 m, Svantaggio For/Des/Cos`;
-    } else if (carriedWeight > lightLimit) {
-      banner.className = 'encumbrance-warn';
-      banner.textContent = `Ingombro Leggero (${carriedWeight.toFixed(1)} kg > ${lightLimit} kg): Movimento -3 m`;
-    } else {
-      banner.className = 'encumbrance-ok';
-      banner.textContent = `Carico Normale (${carriedWeight.toFixed(1)} / ${lightLimit} kg)`;
-    }
-  }
-}
-
-// 3. TRATTI RAZZIALI, PRIVILEGI DI CLASSE, TALENTI & RIFERIMENTO RAPIDO (COMPATTI!)
-function findFeatInCatalog(query) {
-  if (!query) return null;
-  const q = query.trim().toLowerCase();
-  const catalog = getCompendium().feats || {};
-  return Object.values(catalog).find(f =>
-    (f.name?.it || '').toLowerCase() === q || (f.name?.en || '').toLowerCase() === q
-  ) || null;
-}
-
-function findOfficialRuleTextByTitle(title) {
-  const q = (title || '').trim().toLowerCase();
-  if (!q) return null;
-  const comp = getCompendium();
-
-  const feat = findFeatInCatalog(q);
-  if (feat) return { desc: getLocalizedLabel(feat.desc), pageRef: feat.pageRef };
-
-  for (const sp of Object.values(comp.species || {})) {
-    const tr = (sp.traitsList || []).find(item => item.name.toLowerCase() === q || item.name.toLowerCase().startsWith(q));
-    if (tr) return { desc: tr.desc, pageRef: tr.pageRef };
-  }
-
-  for (const cls of Object.values(comp.classes || {})) {
-    for (const arr of Object.values(cls.features || {})) {
-      const f = (arr || []).find(item => item.name.toLowerCase() === q || item.name.toLowerCase().startsWith(q));
-      if (f) return { desc: f.desc, pageRef: f.pageRef };
-    }
-  }
-
-  return null;
-}
-
-function renderGenericStructuredList(listKey, containerId, badgeLabel) {
-  const container = document.getElementById(containerId);
-  if (!container) return;
-  if (!Array.isArray(charData[listKey])) charData[listKey] = [];
-
-  container.innerHTML = '';
-  charData[listKey].forEach((entry, idx) => {
-    const shortTag = entry.shortTag || entry.source || '';
-    const card = document.createElement('div');
-    card.className = 'struct-item-card';
-    card.innerHTML = `
-      <div class="struct-item-main">
-        <input type="text" class="struct-item-title-input" value="${escapeHtml(entry.name)}" placeholder="Titolo...">
-        ${shortTag ? `<span class="struct-item-tag">${escapeHtml(shortTag)}</span>` : ''}
-      </div>
-      <div class="row-actions-pair">
-        <button type="button" class="info-i-btn" title="Consulta regola integrale dal manuale">i</button>
-        <button type="button" class="remove-x-btn" title="Rimuovi voce">×</button>
-      </div>
-    `;
-
-    card.querySelector('.struct-item-title-input').addEventListener('input', (e) => {
-      entry.name = e.target.value;
-      saveToLocalStorage();
-    });
-
-    card.querySelector('.info-i-btn').addEventListener('click', () => {
-      const liveRule = findOfficialRuleTextByTitle(entry.name);
-      const isOfficial = Boolean(liveRule || entry.isOfficial || entry.autoGenerated);
-      openManualInfoModal({
-        badge: badgeLabel,
-        title: entry.name,
-        pageRef: liveRule ? liveRule.pageRef : (entry.pageRef || (isOfficial ? 'Manuale del Giocatore 2024 (PHB)' : 'Voce Personalizzata')),
-        meta: entry.source || '',
-        desc: liveRule ? liveRule.desc : (entry.desc || ''),
-        isOfficial,
-        onSaveCustom: (newDesc) => {
-          entry.desc = newDesc;
-          saveToLocalStorage();
-        }
-      });
-    });
-
-    card.querySelector('.remove-x-btn').addEventListener('click', () => {
-      charData[listKey].splice(idx, 1);
-      renderGenericStructuredList(listKey, containerId, badgeLabel);
-      saveToLocalStorage();
-    });
-
-    container.appendChild(card);
-  });
-}
-
-function renderQuickRefList() {
-  const container = document.getElementById('quickref-list-container');
-  if (!container) return;
-  if (!Array.isArray(charData.quickRefList)) charData.quickRefList = [];
-
-  container.innerHTML = '';
-  charData.quickRefList.forEach((entry, idx) => {
-    const usesCount = Math.max(0, Math.min(8, parseInt(entry.maxUses || 0, 10)));
-    let pipsHtml = '';
-    for (let u = 0; u < usesCount; u++) {
-      const checked = Array.isArray(entry.usedFlags) && entry.usedFlags[u] ? 'checked' : '';
-      pipsHtml += `<input type="checkbox" data-use-idx="${u}" ${checked} title="Uso ${u + 1}">`;
-    }
-
-    const card = document.createElement('div');
-    card.className = 'struct-item-card';
-    card.innerHTML = `
-      <div class="struct-item-main">
-        <input type="text" class="struct-item-title-input" value="${escapeHtml(entry.name)}" placeholder="Nome potere...">
-        ${entry.usesLabel ? `<span class="struct-item-tag">${escapeHtml(entry.usesLabel)}</span>` : ''}
-      </div>
-      <div class="struct-uses-pips">${pipsHtml}</div>
-      <div class="row-actions-pair">
-        <button type="button" class="info-i-btn" title="Consulta regola completa">i</button>
-        <button type="button" class="remove-x-btn" title="Rimuovi">×</button>
-      </div>
-    `;
-
-    card.querySelector('.struct-item-title-input').addEventListener('input', (e) => {
-      entry.name = e.target.value;
-      saveToLocalStorage();
-    });
-
-    card.querySelectorAll('[data-use-idx]').forEach(chk => {
-      chk.addEventListener('change', (e) => {
-        const uIdx = parseInt(e.target.dataset.useIdx, 10);
-        if (!Array.isArray(entry.usedFlags)) entry.usedFlags = [];
-        entry.usedFlags[uIdx] = e.target.checked;
-        saveToLocalStorage();
-      });
-    });
-
-    card.querySelector('.info-i-btn').addEventListener('click', () => {
-      const liveRule = findOfficialRuleTextByTitle(entry.name);
-      const isOfficial = Boolean(liveRule || entry.isOfficial || entry.autoGenerated);
-      openManualInfoModal({
-        badge: 'RIFERIMENTO RAPIDO',
-        title: entry.name,
-        pageRef: liveRule ? liveRule.pageRef : (entry.pageRef || (isOfficial ? 'Manuale del Giocatore 2024 (PHB)' : 'Voce Personalizzata')),
-        meta: entry.usesLabel || '',
-        desc: liveRule ? liveRule.desc : (entry.desc || ''),
-        isOfficial,
-        onSaveCustom: (newDesc) => {
-          entry.desc = newDesc;
-          saveToLocalStorage();
-        }
-      });
-    });
-
-    card.querySelector('.remove-x-btn').addEventListener('click', () => {
-      charData.quickRefList.splice(idx, 1);
-      renderQuickRefList();
-      saveToLocalStorage();
-    });
-
-    container.appendChild(card);
-  });
-}
-
-function addManualRacialTrait() {
-  const input = document.getElementById('search-racial-trait');
-  const q = (input?.value || '').trim();
-  if (!q) return;
-
-  if (!Array.isArray(charData.racialTraitsList)) charData.racialTraitsList = [];
-  const comp = getCompendium();
-  const foundSp = Object.values(comp.species || {}).find(s => getLocalizedLabel(s.name).toLowerCase() === q.toLowerCase());
-
-  if (foundSp && Array.isArray(foundSp.traitsList)) {
-    foundSp.traitsList.forEach(tr => {
-      charData.racialTraitsList.push({
-        id: makeItemId('rt'),
-        isOfficial: true,
-        pageRef: tr.pageRef,
-        name: tr.name,
-        shortTag: getLocalizedLabel(foundSp.name),
-        source: `Specie: ${getLocalizedLabel(foundSp.name)}`,
-        desc: tr.desc
-      });
-    });
-  } else {
-    charData.racialTraitsList.push({
-      id: makeItemId('rt'),
-      isOfficial: false,
-      pageRef: 'Tratto Personalizzato',
-      name: q,
-      shortTag: 'Custom',
-      source: 'Razza / Specie',
-      desc: 'Tratto razziale personalizzato.'
-    });
-  }
-
-  if (input) input.value = '';
-  renderGenericStructuredList('racialTraitsList', 'racial-traits-container', 'TRATTO DI SPECIE 2024');
-  saveToLocalStorage();
-}
-
-function addManualClassFeature() {
-  const input = document.getElementById('search-class-feature');
-  const q = (input?.value || '').trim();
-  if (!q) return;
-
-  if (!Array.isArray(charData.classFeaturesList)) charData.classFeaturesList = [];
-  const liveRule = findOfficialRuleTextByTitle(q);
-
-  charData.classFeaturesList.push({
-    id: makeItemId('cf'),
-    isOfficial: Boolean(liveRule),
-    pageRef: liveRule ? liveRule.pageRef : 'Privilegio Personalizzato',
-    name: q,
-    shortTag: liveRule ? 'Manuale 2024' : 'Custom',
-    source: 'Privilegio di Classe',
-    desc: liveRule ? liveRule.desc : 'Privilegio di classe personalizzato.'
-  });
-  if (input) input.value = '';
-  renderGenericStructuredList('classFeaturesList', 'class-features-container', 'PRIVILEGIO DI CLASSE 2024');
-  saveToLocalStorage();
-}
-
-function addManualFeat() {
-  const input = document.getElementById('search-feat');
-  const q = (input?.value || '').trim();
-  if (!q) return;
-
-  if (!Array.isArray(charData.featsList)) charData.featsList = [];
-  const foundFeat = findFeatInCatalog(q);
-
-  charData.featsList.push({
-    id: makeItemId('ft'),
-    isOfficial: Boolean(foundFeat),
-    pageRef: foundFeat ? foundFeat.pageRef : 'Talento Personalizzato',
-    name: foundFeat ? getLocalizedLabel(foundFeat.name) : q,
-    shortTag: foundFeat ? (foundFeat.cat || 'Talento 2024') : 'Custom',
-    source: foundFeat ? (foundFeat.cat || 'Talento 2024') : 'Talento Custom',
-    desc: foundFeat ? getLocalizedLabel(foundFeat.desc) : 'Descrizione talento personalizzato.'
-  });
-  if (input) input.value = '';
-  renderGenericStructuredList('featsList', 'feats-container', 'TALENTO 2024');
-  saveToLocalStorage();
-}
-
-function addManualQuickRef() {
-  const input = document.getElementById('search-quickref');
-  const q = (input?.value || '').trim();
-  if (!q) return;
-
-  if (!Array.isArray(charData.quickRefList)) charData.quickRefList = [];
-  const liveRule = findOfficialRuleTextByTitle(q);
-
-  charData.quickRefList.push({
-    id: makeItemId('qr'),
-    isOfficial: Boolean(liveRule),
-    pageRef: liveRule ? liveRule.pageRef : 'Risorsa Personalizzata',
-    name: q,
-    usesLabel: 'Riposo',
-    maxUses: 2,
-    usedFlags: [false, false],
-    desc: liveRule ? liveRule.desc : 'Abilità o risorsa in riferimento rapido.'
-  });
-  if (input) input.value = '';
-  renderQuickRefList();
-  saveToLocalStorage();
-}
-
-// =========================================================================
-// AUTOCOMPILAZIONE COMPLETA: CLASSE, SOTTOCLASSE, SPECIE, BACKGROUND, LINGUAGGI
-// =========================================================================
-function syncClassFeaturesFromRules(classKey, subKey, lvl) {
-  const comp = getCompendium();
-  const compCls = comp.classes?.[classKey];
-  if (!compCls) return;
-
-  if (compCls.armorProfs) {
-    charData.prof_armor_light = Boolean(compCls.armorProfs.light);
-    charData.prof_armor_medium = Boolean(compCls.armorProfs.medium);
-    charData.prof_armor_heavy = Boolean(compCls.armorProfs.heavy);
-    charData.prof_armor_shield = Boolean(compCls.armorProfs.shield);
-  }
-  if (compCls.weaponProfs) {
-    charData.prof_wp_simple = Boolean(compCls.weaponProfs.simple);
-    charData.prof_wp_martial = Boolean(compCls.weaponProfs.martial);
-  }
-
-  if (compCls.extraTools) {
-    const existing = charData.otherProficiencies || '';
-    if (!existing.includes(compCls.extraTools)) {
-      charData.otherProficiencies = existing ? `${compCls.extraTools}\n${existing}` : compCls.extraTools;
-    }
-  }
-  if (compCls.extraLanguages) {
-    const existingLang = charData.languages || '';
-    if (!existingLang.includes(compCls.extraLanguages)) {
-      charData.languages = existingLang ? `${existingLang}, ${compCls.extraLanguages}` : compCls.extraLanguages;
-    }
-  }
-
-  populateFormFromData();
-
-  // Sostituisce solo i privilegi auto-generati dal singolo compendio pulito (zero duplicati)
-  charData.classFeaturesList = (charData.classFeaturesList || []).filter(item => !item.autoGenerated);
-  charData.quickRefList = (charData.quickRefList || []).filter(item => !item.autoGenerated);
-
-  const pushFeature = (f, shortTag, sourceTag, defaultPage) => {
-    const fName = getLocalizedLabel(f.name);
-    const fDesc = getLocalizedLabel(f.desc);
-    const pageRef = f.pageRef || defaultPage;
-
-    charData.classFeaturesList.push({
-      id: makeItemId('cf'),
-      autoGenerated: true,
-      isOfficial: true,
-      pageRef,
-      name: fName,
-      shortTag,
-      source: sourceTag,
-      desc: fDesc
-    });
-
-    if (f.uses) {
-      const parsedCount = parseInt(String(f.uses), 10);
-      charData.quickRefList.push({
-        id: makeItemId('qr'),
-        autoGenerated: true,
-        isOfficial: true,
-        pageRef,
-        name: fName,
-        usesLabel: f.uses,
-        maxUses: isNaN(parsedCount) ? 2 : Math.min(6, Math.max(1, parsedCount)),
-        usedFlags: [],
-        desc: fDesc
-      });
-    }
-  };
-
-  Object.keys(compCls.features || {})
-    .map(Number)
-    .sort((a, b) => a - b)
-    .forEach(fLvl => {
-      if (fLvl > lvl) return;
-      const feats = compCls.features[fLvl] || compCls.features[String(fLvl)] || [];
-      feats.forEach(f => pushFeature(f, `Liv. ${fLvl}`, `Classe Liv. ${fLvl}`, compCls.pageRef));
-    });
-
-  if (subKey && compCls.subclasses?.[subKey]?.features) {
-    Object.entries(compCls.subclasses[subKey].features).forEach(([fLvl, feats]) => {
-      if (parseInt(fLvl, 10) <= lvl && Array.isArray(feats)) {
-        feats.forEach(f => pushFeature(f, `Sottocl. ${fLvl}`, `Sottoclasse Liv. ${fLvl}`, compCls.pageRef));
-      }
-    });
-  }
-
-  renderGenericStructuredList('classFeaturesList', 'class-features-container', 'PRIVILEGIO DI CLASSE 2024');
-  renderQuickRefList();
-}
-
-function handleSpeciesAutoFill(speciesText) {
-  if (!speciesText) return;
-  const q = speciesText.trim().toLowerCase();
-  const comp = getCompendium();
-
-  const found = Object.values(comp.species || {}).find(s =>
-    (s.name?.it || '').toLowerCase() === q || (s.name?.en || '').toLowerCase() === q
-  );
-  if (!found) return;
-
-  if (found.speed) {
-    charData.speed = found.speed;
-    const speedEl = document.getElementById('input-speed');
-    if (speedEl) speedEl.value = found.speed;
-  }
-  if (found.vision) {
-    charData.vision = found.vision;
-    const visEl = document.getElementById('input-vision');
-    if (visEl) visEl.value = found.vision;
-  }
-  if (found.size) charData.size = found.size;
-  if (found.languages) charData.languages = found.languages;
-
-  populateFormFromData();
-
-  charData.racialTraitsList = (charData.racialTraitsList || []).filter(item => !item.autoGenerated);
-  (found.traitsList || []).forEach(tr => {
-    charData.racialTraitsList.push({
-      id: makeItemId('rt'),
-      autoGenerated: true,
-      isOfficial: true,
-      pageRef: tr.pageRef || found.pageRef,
-      name: tr.name,
-      shortTag: getLocalizedLabel(found.name),
-      source: `Specie: ${getLocalizedLabel(found.name)} • Vel. ${found.speed}`,
-      desc: tr.desc
-    });
-  });
-
-  renderGenericStructuredList('racialTraitsList', 'racial-traits-container', 'TRATTO DI SPECIE 2024');
-}
-
-function handleBackgroundAutoFill(bgText) {
-  if (!bgText) return;
-  const q = bgText.trim().toLowerCase();
-  const comp = getCompendium();
-
-  const found = Object.values(comp.backgrounds || {}).find(b =>
-    (b.name?.it || '').toLowerCase() === q || (b.name?.en || '').toLowerCase() === q
-  );
-  if (!found) return;
-
-  if (Array.isArray(found.skills)) {
-    found.skills.forEach(sk => {
-      const key = `skill_${sk}`;
-      if (!charData.proficiencies[key]) {
-        charData.proficiencies[key] = 1;
-        const dot = document.querySelector(`.prof-dot[data-prof-field="${key}"]`);
-        if (dot) dot.dataset.state = '1';
-      }
-    });
-  }
-
-  if (found.tool) {
-    const existing = charData.otherProficiencies || '';
-    if (!existing.includes(found.tool)) {
-      charData.otherProficiencies = existing ? `${existing}\n${found.tool} (${getLocalizedLabel(found.name)})` : `${found.tool} (${getLocalizedLabel(found.name)})`;
-      populateFormFromData();
-    }
-  }
-
-  const featLookup = found.featKey ? (comp.feats?.[found.featKey] || BUILTIN_FEATS_2024[found.featKey]) : null;
-  if (featLookup) {
-    if (!Array.isArray(charData.featsList)) charData.featsList = [];
-    charData.featsList = charData.featsList.filter(item => !item.autoGenerated);
-
-    charData.featsList.push({
-      id: makeItemId('ft'),
-      autoGenerated: true,
-      isOfficial: true,
-      pageRef: featLookup.pageRef,
-      name: getLocalizedLabel(featLookup.name),
-      shortTag: `Origine • ${getLocalizedLabel(found.name)}`,
-      source: `Talento di Origine (${getLocalizedLabel(found.name)})`,
-      desc: getLocalizedLabel(featLookup.desc)
-    });
-    renderGenericStructuredList('featsList', 'feats-container', 'TALENTO 2024');
-  }
-}
-
-// =========================================================================
-// GENERAZIONE GRIGLIA INCANTESIMI (PAGINA 4) CON ICONA i & RIMUOVI x
-// =========================================================================
-function findSpellInDb(lvl, nameQuery) {
-  const lvlSpells = getCompendium().spells?.[String(lvl)];
-  if (!lvlSpells || !nameQuery) return null;
-  const q = nameQuery.trim().toLowerCase();
-  return Object.values(lvlSpells).find(sp =>
-    (sp.name?.it || '').toLowerCase() === q || (sp.name?.en || '').toLowerCase() === q
-  ) || null;
-}
-
-function buildSpellsGrid() {
-  const grid = document.getElementById('spells-grid');
-  if (!grid) return;
-
-  const columns = [
-    [ { lvl: 0, rows: 9 }, { lvl: 1, rows: 13 }, { lvl: 2, rows: 13 } ],
-    [ { lvl: 3, rows: 13 }, { lvl: 4, rows: 13 }, { lvl: 5, rows: 9 } ],
-    [ { lvl: 6, rows: 9 }, { lvl: 7, rows: 9 }, { lvl: 8, rows: 7 }, { lvl: 9, rows: 7 } ]
-  ];
-
-  grid.innerHTML = '';
-
-  columns.forEach(colLevels => {
-    const colEl = document.createElement('div');
-    colEl.className = 'spell-col';
-
-    colLevels.forEach(({ lvl, rows }) => {
-      const card = document.createElement('div');
-      card.className = 'spell-level-card';
-
-      const dl = document.createElement('datalist');
-      dl.id = `list-spells-${lvl}`;
-      card.appendChild(dl);
-
-      const header = document.createElement('div');
-      header.className = 'spell-level-header';
-
-      if (lvl === 0) {
-        header.innerHTML = `
-          <span class="lvl-badge">0</span>
-          <span style="font-size:0.75rem;font-weight:800;letter-spacing:0.5px;">${t('cantrips')}</span>
-        `;
-      } else {
-        header.innerHTML = `
-          <span class="lvl-badge">${lvl}°</span>
-          <div class="slots-tracker">
-            <span>SLOT</span>
-            <input type="number" min="0" max="9" value="0" data-field="slots_total_${lvl}" title="Slot Totali">
-            <div class="slot-pips">
-              <input type="checkbox" data-field="slot_used_${lvl}_1">
-              <input type="checkbox" data-field="slot_used_${lvl}_2">
-              <input type="checkbox" data-field="slot_used_${lvl}_3">
-              <input type="checkbox" data-field="slot_used_${lvl}_4">
-            </div>
-          </div>
-        `;
-      }
-
-      card.appendChild(header);
-
-      for (let i = 1; i <= rows; i++) {
-        const line = document.createElement('div');
-        line.className = 'spell-line';
-        const prepHtml = lvl === 0
-          ? `<span style="width:12px;text-align:center;color:#78716c;font-size:0.7rem;">•</span>`
-          : `<input type="checkbox" data-field="spell_prep_${lvl}_${i}" title="Preparato">`;
-
-        line.innerHTML = `
-          ${prepHtml}
-          <input type="text" data-field="spell_name_${lvl}_${i}" list="list-spells-${lvl}" placeholder="${lvl === 0 ? t('phCantrip') : t('phSpell')}">
-          <button type="button" class="info-i-btn no-print" data-spell-info="${lvl}_${i}" title="Consulta incantesimo nel manuale">i</button>
-          <button type="button" class="remove-x-btn no-print" data-spell-clear="${lvl}_${i}" title="Cancella riga">×</button>
-        `;
-        card.appendChild(line);
-      }
-
-      colEl.appendChild(card);
-    });
-
-    grid.appendChild(colEl);
-  });
-
-  grid.querySelectorAll('[data-field]').forEach(el => {
-    const eventType = el.type === 'checkbox' ? 'change' : 'input';
-    el.addEventListener(eventType, (e) => {
-      const field = e.target.dataset.field;
-      charData[field] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
-      saveToLocalStorage();
-    });
-  });
-
-  grid.querySelectorAll('[data-spell-info]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const [lvl, idx] = btn.dataset.spellInfo.split('_');
-      const spName = (charData[`spell_name_${lvl}_${idx}`] || '').trim();
-      if (!spName) return;
-
-      const customDescKey = `spell_desc_${lvl}_${idx}`;
-      const dbSpell = findSpellInDb(lvl, spName);
-
-      if (dbSpell) {
-        const metaParts = [
-          lvl === '0' ? 'Trucchetto' : `Incantesimo di ${lvl}° livello`,
-          dbSpell.school ? `Scuola: ${dbSpell.school}` : '',
-          dbSpell.castingTime ? `Tempo di lancio: ${dbSpell.castingTime}` : '',
-          dbSpell.range ? `Gittata: ${dbSpell.range}` : '',
-          dbSpell.components ? `Componenti: ${dbSpell.components}` : '',
-          dbSpell.duration ? `Durata: ${dbSpell.duration}` : ''
-        ].filter(Boolean).join(' • ');
-
-        openManualInfoModal({
-          badge: 'GRIMORIO INCANTESIMI 2024',
-          title: getLocalizedLabel(dbSpell.name) || spName,
-          pageRef: dbSpell.pageRef || 'Manuale del Giocatore 2024 (PHB) • Cap. 7 (Pag. 239–343)',
-          meta: metaParts,
-          desc: getLocalizedLabel(dbSpell.desc) || dbSpell.desc || '',
-          isOfficial: true
+      Object.values(cls.subclasses || {}).forEach((sub) => {
+        (sub.features || []).forEach((sf) => {
+          const opt = document.createElement('option');
+          opt.value = sf.name;
+          cfList.appendChild(opt);
         });
-      } else {
-        openManualInfoModal({
-          badge: 'INCANTESIMO PERSONALIZZATO',
-          title: spName,
-          pageRef: 'Incantesimo Custom / Homebrew',
-          meta: lvl === '0' ? 'Trucchetto' : `Livello ${lvl}`,
-          desc: charData[customDescKey] || 'Incantesimo non presente nel compendio. Puoi annotare qui tempo di lancio, gittata ed effetto.',
-          isOfficial: false,
-          onSaveCustom: (newDesc) => {
-            charData[customDescKey] = newDesc;
-            saveToLocalStorage();
-          }
-        });
-      }
+      });
     });
-  });
+  }
 
-  grid.querySelectorAll('[data-spell-clear]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const [lvl, idx] = btn.dataset.spellClear.split('_');
-      charData[`spell_name_${lvl}_${idx}`] = '';
-      charData[`spell_prep_${lvl}_${idx}`] = false;
-      charData[`spell_desc_${lvl}_${idx}`] = '';
-      const inp = grid.querySelector(`[data-field="spell_name_${lvl}_${idx}"]`);
-      const chk = grid.querySelector(`[data-field="spell_prep_${lvl}_${idx}"]`);
-      if (inp) inp.value = '';
-      if (chk) chk.checked = false;
-      saveToLocalStorage();
+  // Datalist Riferimento Rapido
+  const qrList = document.getElementById('list-all-abilities');
+  if (qrList) {
+    qrList.innerHTML = '';
+    Object.values(getAllFeatsCatalog()).forEach((f) => {
+      const opt = document.createElement('option');
+      opt.value = f.name?.[currentLang] || f.name?.it || '';
+      qrList.appendChild(opt);
     });
-  });
-
-  populateDatalistsFromCompendium();
+    Object.values(comp.classes || {}).forEach((cls) => {
+      (cls.features || []).forEach((f) => {
+        const opt = document.createElement('option');
+        opt.value = f.name;
+        qrList.appendChild(opt);
+      });
+    });
+  }
 }
 
-// =========================================================================
-// COSTRUZIONE DINAMICA PAGINA 4 (PLANCIA CLASSE & SOTTOCLASSE)
-// =========================================================================
-function renderDynamicPage4(classKey, subKey, level, profBonus, mods) {
-  const lang = getLang();
-  const isEn = lang === 'en';
-  const info = BASE_CLASSES_55E[classKey];
-  const subInfo = (info && info.subclasses && info.subclasses[subKey]) ? info.subclasses[subKey] : null;
+function populateSubclassesDropdown() {
+  const comp = getCompendium();
+  const subSel = document.getElementById('select-subclass');
+  if (!subSel) return;
+  const prev = state.charSubclass || '';
+  subSel.innerHTML = '<option value="">— Sottoclasse (Liv. 3+) —</option>';
 
-  const defaultMode = (subInfo && subInfo.p3Mode) ? subInfo.p3Mode : (info ? info.p3Mode : 'spells');
-  const mode = charData.p3Override === 'auto' ? defaultMode : charData.p3Override;
+  const clsObj = comp.classes?.[state.charClass];
+  if (clsObj && clsObj.subclasses) {
+    Object.entries(clsObj.subclasses).forEach(([key, sub]) => {
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = sub.name?.[currentLang] || sub.name?.it || key;
+      subSel.appendChild(opt);
+    });
+  }
+  subSel.value = prev;
+}
 
-  const martialView = document.getElementById('p3-martial-view');
-  const spellsView = document.getElementById('p3-spells-view');
-  const tabBtn = document.getElementById('tab-page-4');
-  const modeLabel = document.getElementById('p3-mode-label');
+// ============================================================================
+// AUTOCOMPILAZIONE DA COMPENDIO 2024 (CLASSE, LIVELLO, SOTTOCLASSE, SPECIE, BG)
+// ============================================================================
+function syncClassFeaturesFromCompendium() {
+  const comp = getCompendium();
+  const clsKey = state.charClass;
+  const lvl = Math.max(1, Math.min(20, parseInt(state.charLevel, 10) || 1));
+  const subKey = state.charSubclass;
 
-  document.querySelectorAll('.mini-mode-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.p3Mode === charData.p3Override);
-  });
-
-  if (mode === 'spells') {
-    if (martialView) martialView.hidden = true;
-    if (spellsView) spellsView.hidden = false;
-    if (tabBtn) tabBtn.textContent = t('tabSpells');
-    if (modeLabel) {
-      modeLabel.textContent = subInfo
-        ? `${isEn ? 'Spellbook & Slots' : 'Grimorio & Slot'} • ${info.label[lang]} (${subInfo.label[lang]})`
-        : (isEn ? 'Spellbook & Spell Slots View' : 'Vista Grimorio & Slot Incantesimo');
-    }
+  if (!clsKey || !comp.classes?.[clsKey]) {
+    renderClassFeaturesList();
     return;
   }
 
-  if (martialView) martialView.hidden = false;
-  if (spellsView) spellsView.hidden = true;
-  if (tabBtn) tabBtn.textContent = info ? `4. ${info.label[lang]}` : t('tabClassFallback');
-
-  const fullTitle = info
-    ? (subInfo ? `${info.label[lang]} — ${subInfo.label[lang]} (Liv. ${level})` : `${info.label[lang]} (Liv. ${level})`)
-    : (isEn ? 'Class Board' : 'Plancia di Classe');
-
-  if (modeLabel) modeLabel.textContent = `${isEn ? 'Dynamic Board' : 'Plancia Dinamica'} • ${fullTitle}`;
-  const subDisplay = document.getElementById('p3-subclass-display');
-  if (subDisplay) subDisplay.value = fullTitle;
-
-  const kpiBar = document.getElementById('martial-kpi-bar');
-  const grid = document.getElementById('martial-panels-grid');
-  if (!kpiBar || !grid) return;
-
-  if (classKey === 'ladro') {
-    const sneakDice = `${Math.ceil(level / 2)}d6`;
-    const cunningDc = 8 + profBonus + mods.dex;
-    const isSoulknife = subKey === 'soulknife' && level >= 3;
-    const psiDiceCount = level >= 17 ? 12 : level >= 11 ? 10 : level >= 5 ? 8 : 6;
-    const psiDieSize = level >= 17 ? 'd12' : level >= 11 ? 'd10' : level >= 5 ? 'd8' : 'd6';
-
-    kpiBar.innerHTML = `
-      <div class="spell-stat-box"><div class="spell-calc-num">${sneakDice}</div><label>${isEn ? 'SNEAK ATTACK' : 'ATTACCO FURTIVO'}</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${cunningDc}</div><label>${isEn ? 'CUNNING STRIKE DC' : 'CD COLPO SCALTRO'}</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${isSoulknife ? psiDiceCount + psiDieSize : (subInfo ? subInfo.label[lang].split(' ')[0] : '—')}</div><label>${isSoulknife ? 'ENERGIA PSIONICA' : 'SPECIALIZZAZIONE'}</label></div>
-    `;
-
-    const leftPanelHtml = isSoulknife
-      ? `<p style="font-size:0.76rem;color:#57534e;text-align:center;">Dadi Energia Psionica (${psiDieSize})</p>
-         <div class="resource-pips-row">${buildPipsHtml('rogue_psi', psiDiceCount, psiDieSize)}</div>
-         <textarea style="min-height:150px;" data-field="classResourceNotes">${escapeHtml(charData.classResourceNotes || '')}</textarea>`
-      : `<textarea class="martial-notes-area" data-field="classResourceNotes" placeholder="Privilegi di Sottoclasse, Schivata Prodigiosa, Elusione...">${escapeHtml(charData.classResourceNotes || '')}</textarea>`;
-
-    grid.innerHTML = `
-      <div class="box-panel"><div>${leftPanelHtml}</div><div class="box-footer-title">RISORSE &amp; SOTTOCLASSE</div></div>
-      <div class="box-panel">
-        <ul class="maneuver-list">
-          <li><strong>Azione Scaltra (Bonus):</strong> Scatto, Disimpegno o Nascondersi.</li>
-          <li><strong>Mira Stabile (Bonus):</strong> Vantaggio al prossimo attacco se non ti muovi.</li>
-          <li><strong>Veleno (-1d6 Furtivo):</strong> TS Costituzione o Avvelenato per 1 min.</li>
-          <li><strong>Sbilanciare (-1d6 Furtivo):</strong> TS Destrezza o Prono.</li>
-          <li><strong>Ritirata (-1d6 Furtivo):</strong> Muoviti metà velocità senza Attacchi d'Opportunità.</li>
-        </ul>
-        <div class="box-footer-title">AZIONE SCALTRA &amp; COLPO SCALTRO (5.5E)</div>
-      </div>
-      <div class="box-panel">
-        <textarea class="martial-notes-area" data-field="classExtraNotes" placeholder="Maestrie nelle Armi attive e note tattiche...">${escapeHtml(charData.classExtraNotes || '')}</textarea>
-        <div class="box-footer-title">MAESTRIE ARMI &amp; NOTE</div>
-      </div>
-    `;
-  } else if (classKey === 'guerriero') {
-    const swUses = level >= 10 ? 4 : level >= 4 ? 3 : 2;
-    const asUses = level >= 17 ? 2 : 1;
-    const maneuverDc = 8 + profBonus + Math.max(mods.str, mods.dex);
-    const isBM = subKey === 'maestro_battaglia' && level >= 3;
-    const supCount = level >= 15 ? 6 : level >= 7 ? 5 : 4;
-    const supSize = level >= 18 ? 'd12' : level >= 10 ? 'd10' : 'd8';
-
-    kpiBar.innerHTML = `
-      <div class="spell-stat-box"><div class="spell-calc-num">1d10+${level}</div><label>RECUPERARE ENERGIE</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${maneuverDc}</div><label>CD MANOVRE / MAESTRIE</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${isBM ? supCount + supSize : (level >= 20 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1)}</div><label>${isBM ? 'DADI SUPERIORITÀ' : 'ATTACCHI PER AZIONE'}</label></div>
-    `;
-
-    grid.innerHTML = `
-      <div class="box-panel">
-        <div>
-          <strong style="font-size:0.72rem;">Recuperare Energie</strong>
-          <div class="resource-pips-row">${buildPipsHtml('ftr_sw', swUses, 'SW')}</div>
-          <strong style="font-size:0.72rem;">Azione Impetuosa</strong>
-          <div class="resource-pips-row">${buildPipsHtml('ftr_as', asUses, '⚡')}</div>
-          ${isBM ? `<strong style="font-size:0.72rem;">Dadi Superiorità (${supSize})</strong><div class="resource-pips-row">${buildPipsHtml('ftr_sup', supCount, supSize)}</div>` : ''}
-          <textarea style="min-height:130px;" data-field="classResourceNotes">${escapeHtml(charData.classResourceNotes || '')}</textarea>
-        </div>
-        <div class="box-footer-title">RISORSE DEL GUERRIERO</div>
-      </div>
-      <div class="box-panel"><textarea class="martial-notes-area" data-field="classExtraNotes">${escapeHtml(charData.classExtraNotes || '')}</textarea><div class="box-footer-title">MAESTRIE NELLE ARMI (5.5E)</div></div>
-      <div class="box-panel"><textarea class="martial-notes-area" data-field="classTacticsNotes">${escapeHtml(charData.classTacticsNotes || '')}</textarea><div class="box-footer-title">STILE DI COMBATTIMENTO &amp; NOTE</div></div>
-    `;
-  } else if (classKey === 'barbaro') {
-    const rages = level >= 17 ? 6 : level >= 12 ? 5 : level >= 6 ? 4 : level >= 3 ? 3 : 2;
-    const rageDmg = level >= 16 ? '+4' : level >= 9 ? '+3' : '+2';
-
-    kpiBar.innerHTML = `
-      <div class="spell-stat-box"><div class="spell-calc-num">${rages}</div><label>USI DI IRA</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${rageDmg}</div><label>DANNI EXTRA IRA</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${8 + profBonus + mods.str}</div><label>CD COLPO BRUTALE</label></div>
-    `;
-
-    grid.innerHTML = `
-      <div class="box-panel"><div><strong style="font-size:0.72rem;">Contatore Ire</strong><div class="resource-pips-row">${buildPipsHtml('brb_rage', rages, '🔥')}</div><textarea class="martial-notes-area" data-field="classResourceNotes">${escapeHtml(charData.classResourceNotes || '')}</textarea></div><div class="box-footer-title">IRA &amp; CAMMINO PRIMORDIALE</div></div>
-      <div class="box-panel"><ul class="maneuver-list"><li><strong>Ira (Bonus):</strong> Resistenza danni fisici, vantaggio prove/TS Forza.</li><li><strong>Attacco Irruento:</strong> Vantaggio attacchi Forza, svantaggio difensivo.</li><li><strong>Colpo Brutale (Liv. 9+):</strong> +1d10 danni ed effetti spinta/rallentamento.</li></ul><div class="box-footer-title">MANOVRE DEL BARBARO</div></div>
-      <div class="box-panel"><textarea class="martial-notes-area" data-field="classExtraNotes">${escapeHtml(charData.classExtraNotes || '')}</textarea><div class="box-footer-title">MAESTRIE ARMI &amp; NOTE</div></div>
-    `;
-  } else {
-    const focusPts = level >= 2 ? level : 0;
-    const maDie = level >= 17 ? '1d12' : level >= 11 ? '1d10' : level >= 5 ? '1d8' : '1d6';
-    const focusDc = 8 + profBonus + mods.wis;
-
-    kpiBar.innerHTML = `
-      <div class="spell-stat-box"><div class="spell-calc-num">${focusPts}</div><label>PUNTI CONCENTRAZIONE</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${maDie}</div><label>DADO ARTI MARZIALI</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${focusDc}</div><label>CD CONCENTRAZIONE (SAG)</label></div>
-    `;
-
-    grid.innerHTML = `
-      <div class="box-panel"><div><strong style="font-size:0.72rem;">Punti Concentrazione</strong><div class="resource-pips-row">${buildPipsHtml('mnk_focus', Math.max(focusPts, 2), '☯')}</div><textarea class="martial-notes-area" data-field="classResourceNotes">${escapeHtml(charData.classResourceNotes || '')}</textarea></div><div class="box-footer-title">CONCENTRAZIONE &amp; SOTTOCLASSE</div></div>
-      <div class="box-panel"><ul class="maneuver-list"><li><strong>Raffica di Colpi (1 Punto):</strong> Due colpi senz'armi con Azione Bonus.</li><li><strong>Difesa Paziente (Bonus):</strong> Disimpegno gratis; 1 Punto per Schivata.</li><li><strong>Passo del Vento (Bonus):</strong> Scatto gratis; 1 Punto per Disimpegno + Scatto.</li><li><strong>Deviare Attacchi (Reazione):</strong> Riduci danni di 1d10 + Des + livello.</li></ul><div class="box-footer-title">DISCIPLINA DEL MONACO</div></div>
-      <div class="box-panel"><textarea class="martial-notes-area" data-field="classExtraNotes">${escapeHtml(charData.classExtraNotes || '')}</textarea><div class="box-footer-title">NOTE TATTICHE</div></div>
-    `;
+  const clsObj = comp.classes[clsKey];
+  if (clsObj.hitDie) {
+    state.hitDiceTotal = `${lvl}${clsObj.hitDie}`;
+    state.hitDiceCurrent = String(lvl);
   }
 
-  grid.querySelectorAll('.resource-pip').forEach(pip => {
-    pip.addEventListener('click', () => {
-      const id = pip.dataset.pipId;
-      charData.spentPips[id] = !charData.spentPips[id];
-      pip.classList.toggle('spent', charData.spentPips[id]);
-      saveToLocalStorage();
-    });
-  });
-
-  grid.querySelectorAll('textarea[data-field]').forEach(ta => {
-    ta.addEventListener('input', (e) => {
-      charData[e.target.dataset.field] = e.target.value;
-      saveToLocalStorage();
-    });
-  });
-}
-
-function buildPipsHtml(prefix, count, label) {
-  let html = '';
-  for (let i = 1; i <= count; i++) {
-    const id = `${prefix}_${i}`;
-    const isSpent = Boolean(charData.spentPips[id]);
-    html += `<button type="button" class="resource-pip ${isSpent ? 'spent' : ''}" data-pip-id="${id}">${label}</button>`;
+  // Competenze di classe
+  if (clsObj.proficiencies) {
+    if (Array.isArray(clsObj.proficiencies.armor)) {
+      state.prof_armor_light = clsObj.proficiencies.armor.includes('light');
+      state.prof_armor_medium = clsObj.proficiencies.armor.includes('medium');
+      state.prof_armor_heavy = clsObj.proficiencies.armor.includes('heavy');
+      state.prof_armor_shield = clsObj.proficiencies.armor.includes('shield');
+    }
+    if (Array.isArray(clsObj.proficiencies.weapons)) {
+      state.prof_wp_simple = clsObj.proficiencies.weapons.includes('simple');
+      state.prof_wp_martial = clsObj.proficiencies.weapons.includes('martial');
+    }
+    if (clsObj.proficiencies.tools) {
+      state.otherProficiencies = clsObj.proficiencies.tools;
+    }
   }
-  return html;
+
+  // Linguaggi speciali di classe
+  if (clsObj.specialLanguage && !state.languages.includes(clsObj.specialLanguage)) {
+    state.languages = `${state.languages}, ${clsObj.specialLanguage}`;
+  }
+
+  // Tiri salvezza di classe
+  ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach((s) => {
+    state[`prof_save_${s}`] = 0;
+  });
+  (clsObj.saves || []).forEach((s) => {
+    state[`prof_save_${s}`] = 1;
+  });
+
+  // Privilegi di classe fino al livello attuale
+  const manualFeatures = (clsObj.features || [])
+    .filter((f) => (f.level || 1) <= lvl)
+    .map((f) => ({
+      name: f.name,
+      level: `Liv. ${f.level || 1}`,
+      source: clsObj.name?.it || clsKey,
+      desc: f.desc || '',
+      pageRef: f.pageRef || clsObj.pageRef || 'Manuale del Giocatore 2024 (PHB)',
+      isOfficial: true,
+      mods: emptyCustomMods()
+    }));
+
+  // Privilegi di sottoclasse dal livello 3
+  let subFeatures = [];
+  if (subKey && clsObj.subclasses?.[subKey] && lvl >= 3) {
+    const subObj = clsObj.subclasses[subKey];
+    const subTitle = subObj.name?.[currentLang] || subObj.name?.it || subKey;
+    subFeatures = (subObj.features || [])
+      .filter((sf) => (sf.level || 3) <= lvl)
+      .map((sf) => ({
+        name: sf.name,
+        level: `Liv. ${sf.level || 3}`,
+        source: subTitle,
+        desc: sf.desc || '',
+        pageRef: sf.pageRef || subObj.pageRef || clsObj.pageRef || 'Manuale del Giocatore 2024 (PHB)',
+        isOfficial: true,
+        mods: emptyCustomMods()
+      }));
+  }
+
+  const customOrExtra = (state.classFeaturesList || []).filter((item) => !item.isOfficial);
+  const combined = [...manualFeatures, ...subFeatures, ...customOrExtra];
+
+  // Deduplica per nome normalizzato
+  const seen = new Set();
+  state.classFeaturesList = combined.filter((item) => {
+    const key = (item.name || '').trim().toLowerCase();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+
+  renderClassFeaturesList();
 }
 
-// =========================================================================
-// LOGICA REGOLE D&D 5.5E & CALCOLI
-// =========================================================================
-function getMod(score) {
-  const s = parseInt(score, 10);
-  return isNaN(s) ? 0 : Math.floor((s - 10) / 2);
+function applySpeciesFromCompendium(spKeyOrCustom) {
+  const comp = getCompendium();
+
+  if (spKeyOrCustom === '__custom__') {
+    openCustomEditor({
+      target: 'species',
+      badge: 'RAZZA / SPECIE CUSTOM',
+      heading: 'Crea Razza o Specie Personalizzata',
+      subtitleDefault: 'Specie Custom',
+      initialData: state.customSpeciesData || {}
+    });
+    return;
+  }
+
+  const sp = comp.species?.[spKeyOrCustom];
+  if (!sp) return;
+
+  state.species = spKeyOrCustom;
+  state.customSpeciesData = null;
+  if (sp.speed) state.speed = sp.speed;
+  if (sp.vision) state.vision = sp.vision;
+  if (sp.size) state.size = sp.size;
+  if (sp.languages) state.languages = sp.languages;
+
+  const spLabel = sp.name?.[currentLang] || sp.name?.it || spKeyOrCustom;
+  const newTraits = (sp.traitsList || []).map((t) => ({
+    name: t.name,
+    source: spLabel,
+    desc: t.desc || '',
+    pageRef: t.pageRef || sp.pageRef || 'Manuale del Giocatore 2024 (PHB)',
+    isOfficial: true,
+    mods: emptyCustomMods()
+  }));
+
+  const existingCustomTraits = (state.racialTraitsList || []).filter((t) => !t.isOfficial);
+  state.racialTraitsList = [...newTraits, ...existingCustomTraits];
+
+  renderRacialTraitsList();
+  recalculateAllStats();
+  saveArchive(true);
 }
 
-function formatBonus(num) {
+function applyBackgroundFromCompendium(bgKeyOrCustom) {
+  const comp = getCompendium();
+
+  if (bgKeyOrCustom === '__custom__') {
+    openCustomEditor({
+      target: 'background',
+      badge: 'BACKGROUND CUSTOM',
+      heading: 'Crea Background Personalizzato',
+      subtitleDefault: 'Background Custom',
+      initialData: state.customBackgroundData || {}
+    });
+    return;
+  }
+
+  const bg = comp.backgrounds?.[bgKeyOrCustom];
+  if (!bg) return;
+
+  state.background = bgKeyOrCustom;
+  state.customBackgroundData = null;
+
+  if (bg.tools && !state.otherProficiencies.includes(bg.tools)) {
+    state.otherProficiencies = state.otherProficiencies ? `${state.otherProficiencies}; ${bg.tools}` : bg.tools;
+  }
+
+  const bgLabel = bg.name?.[currentLang] || bg.name?.it || bgKeyOrCustom;
+  const originFeat = bg.originFeat;
+  const existingCustomFeats = (state.featsList || []).filter((f) => !f.isOfficial);
+
+  const featsArr = [...existingCustomFeats];
+  if (originFeat) {
+    featsArr.unshift({
+      name: originFeat.name,
+      source: `Origine • ${bgLabel}`,
+      desc: originFeat.desc || '',
+      pageRef: originFeat.pageRef || bg.pageRef || 'Manuale del Giocatore 2024 (PHB)',
+      isOfficial: true,
+      mods: emptyCustomMods()
+    });
+  }
+  state.featsList = featsArr;
+
+  renderFeatsList();
+  recalculateAllStats();
+  saveArchive(true);
+}
+
+// ============================================================================
+// CALCOLO MODIFICATORI CUSTOM & STATISTICHE (CA, INIZIATIVA, PF, VELOCITÀ)
+// ============================================================================
+function collectActiveCustomModifiers() {
+  const total = emptyCustomMods();
+
+  const addMods = (mods) => {
+    if (!mods) return;
+    Object.keys(total).forEach((k) => {
+      total[k] += Number(mods[k]) || 0;
+    });
+  };
+
+  if (state.customSpeciesData?.mods) addMods(state.customSpeciesData.mods);
+  if (state.customBackgroundData?.mods) addMods(state.customBackgroundData.mods);
+
+  (state.racialTraitsList || []).forEach((it) => { if (!it.isOfficial) addMods(it.mods); });
+  (state.classFeaturesList || []).forEach((it) => { if (!it.isOfficial) addMods(it.mods); });
+  (state.featsList || []).forEach((it) => { if (!it.isOfficial) addMods(it.mods); });
+  (state.quickRefList || []).forEach((it) => { if (!it.isOfficial) addMods(it.mods); });
+
+  // Oggetti / Armature custom attivi solo se indossati (I)
+  (state.inventoryList || []).forEach((it) => {
+    if (!it.isOfficial && it.equipped) addMods(it.mods);
+  });
+
+  return total;
+}
+
+function getEffectiveScore(statKey, activeMods) {
+  const base = parseInt(state[`score_${statKey}`], 10) || 10;
+  const modBonus = activeMods ? (activeMods[statKey] || 0) : 0;
+  return Math.max(1, Math.min(30, base + modBonus));
+}
+
+function abilityModFromScore(score) {
+  return Math.floor((score - 10) / 2);
+}
+
+function formatMod(num) {
   return num >= 0 ? `+${num}` : `${num}`;
 }
 
-function getProficiencyBonus(level) {
-  const lvl = Math.max(1, Math.min(20, parseInt(level, 10) || 1));
-  return Math.ceil(lvl / 4) + 1;
-}
+function recalculateACFromInventory(activeMods) {
+  const mods = activeMods || collectActiveCustomModifiers();
+  const dexMod = abilityModFromScore(getEffectiveScore('dex', mods));
+  const conMod = abilityModFromScore(getEffectiveScore('con', mods));
+  const wisMod = abilityModFromScore(getEffectiveScore('wis', mods));
 
-function escapeHtml(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+  let armorBase = null;
+  let armorMaxDex = 99;
+  let armorLabel = '';
+  let shieldBonus = 0;
+  const wornLabels = [];
 
-function applyClassDefaults(classKey, subKey = '') {
-  const info = BASE_CLASSES_55E[classKey];
-  if (!info) return;
-  const lang = getLang();
+  (state.inventoryList || []).forEach((item) => {
+    if (!item.equipped) return;
+    const nLow = (item.name || '').toLowerCase();
+    const kind = item.kind || 'gear';
 
-  ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach(stat => {
-    const key = `prof_save_${stat}`;
-    const active = info.saves.includes(stat) ? 1 : 0;
-    charData.proficiencies[key] = active;
-    const dot = document.querySelector(`.prof-dot[data-prof-field="${key}"]`);
-    if (dot) dot.dataset.state = String(active);
+    if (kind === 'shield' || nLow.includes('scudo')) {
+      const b = Number(item.acBonus) || 2;
+      shieldBonus += b;
+      wornLabels.push(`${item.name} (+${b} CA)`);
+    } else if (kind === 'light' || nLow.includes('cuoio')) {
+      const base = Number(item.acBase) || (nLow.includes('borchiato') ? 12 : 11);
+      if (armorBase === null || base > armorBase) {
+        armorBase = base;
+        armorMaxDex = 99;
+        armorLabel = `${item.name} (${base} + DES)`;
+      }
+    } else if (kind === 'medium' || nLow.includes('maglia') || nLow.includes('corazza') || nLow.includes('scaglie')) {
+      const base = Number(item.acBase) || (nLow.includes('piastre') ? 18 : nLow.includes('mezza') ? 15 : nLow.includes('scaglie') ? 14 : 13);
+      if (armorBase === null || base > armorBase) {
+        armorBase = base;
+        armorMaxDex = 2;
+        armorLabel = `${item.name} (${base} + DES max 2)`;
+      }
+    } else if (kind === 'heavy') {
+      const base = Number(item.acBase) || 16;
+      if (armorBase === null || base > armorBase) {
+        armorBase = base;
+        armorMaxDex = 0;
+        armorLabel = `${item.name} (${base} fissa)`;
+      }
+    }
   });
 
-  updateProgressionByLevel();
+  let calcAc = 10 + dexMod;
+  let descAc = `Nessuna armatura (10 + DES ${formatMod(dexMod)})`;
 
-  const subInfo = (info.subclasses && info.subclasses[subKey]) ? info.subclasses[subKey] : null;
-  const effectiveSpellAbility = (subInfo && subInfo.spellAbility) ? subInfo.spellAbility : info.spellAbility;
-
-  const spellClassEl = document.getElementById('input-spell-class');
-  const spellAbilEl = document.getElementById('select-spell-ability');
-  if (effectiveSpellAbility) {
-    const label = subInfo && subInfo.spellAbility ? `${info.label[lang]} (${subInfo.label[lang]})` : info.label[lang];
-    if (spellClassEl) { spellClassEl.value = label; charData.spellcastingClass = label; }
-    if (spellAbilEl) { spellAbilEl.value = effectiveSpellAbility; charData.spellAbility = effectiveSpellAbility; }
+  if (armorBase !== null) {
+    const usedDex = Math.min(dexMod, armorMaxDex);
+    calcAc = armorBase + usedDex;
+    descAc = armorLabel;
+  } else {
+    if (state.charClass === 'barbaro') {
+      const barbAc = 10 + dexMod + conMod;
+      if (barbAc > calcAc) {
+        calcAc = barbAc;
+        descAc = `Difesa Senza Armatura Barbaro (10 + DES + COS)`;
+      }
+    } else if (state.charClass === 'monaco' && shieldBonus === 0) {
+      const monkAc = 10 + dexMod + wisMod;
+      if (monkAc > calcAc) {
+        calcAc = monkAc;
+        descAc = `Difesa Senza Armatura Monaco (10 + DES + SAG)`;
+      }
+    }
   }
 
-  const lvl = Math.max(1, Math.min(20, parseInt(charData.charLevel || 1, 10)));
-  syncClassFeaturesFromRules(classKey, subKey, lvl);
-  recalculateArmorClassFromWorn();
-  refreshCharacterSelector();
+  calcAc += shieldBonus + (mods.ac || 0);
+  if (mods.ac) descAc += ` • Mod. Custom (${formatMod(mods.ac)} CA)`;
+
+  state.ac = calcAc;
+  const acInput = document.getElementById('input-ac');
+  if (acInput) acInput.value = calcAc;
+
+  const protEl = document.getElementById('textarea-armor-protections');
+  if (protEl && (!protEl.value.trim() || protEl.dataset.autoGenerated === '1')) {
+    const parts = [descAc, ...wornLabels].filter(Boolean);
+    protEl.value = parts.join(' • ');
+    protEl.dataset.autoGenerated = '1';
+    state.armorProtections = protEl.value;
+  }
 }
 
-function updateProgressionByLevel() {
-  const classKey = document.getElementById('select-class')?.value;
-  const subKey = document.getElementById('select-subclass')?.value || '';
-  const lvl = Math.max(1, Math.min(20, parseInt(document.getElementById('input-level')?.value || '1', 10)));
+function recalculateSpeeds(activeMods) {
+  const mods = activeMods || collectActiveCustomModifiers();
+  const spKey = state.species;
+  const comp = getCompendium();
 
-  const nextXpEl = document.getElementById('input-next-xp');
-  if (nextXpEl) nextXpEl.value = XP_NEXT_LEVEL[lvl] || 'MAX';
-
-  const info = BASE_CLASSES_55E[classKey];
-  if (!info) return;
-
-  const hdTotal = `${lvl}d${info.hd}`;
-  const hdInput = document.getElementById('input-hd-total');
-  if (hdInput) {
-    hdInput.value = hdTotal;
-    charData.hitDiceTotal = hdTotal;
+  let baseMeters = 9;
+  if (state.customSpeciesData?.speed) {
+    const parsed = parseFloat(String(state.customSpeciesData.speed).replace(',', '.'));
+    if (!Number.isNaN(parsed)) baseMeters = parsed;
+  } else if (comp.species?.[spKey]?.speed) {
+    const parsed = parseFloat(String(comp.species[spKey].speed).replace(',', '.'));
+    if (!Number.isNaN(parsed)) baseMeters = parsed;
+  } else if (state.speed) {
+    const parsed = parseFloat(String(state.speed).replace(',', '.'));
+    if (!Number.isNaN(parsed)) baseMeters = parsed;
   }
 
-  const conMod = getMod(charData.score_con || 10);
-  const avgGain = (info.hd / 2) + 1;
-  const calcMaxHp = Math.max(1, (info.hd + conMod) + ((lvl - 1) * (avgGain + conMod)));
+  let extraMeters = mods.speed || 0;
+  if (state.charClass === 'monaco' && (parseInt(state.charLevel, 10) || 1) >= 2) {
+    const lvl = parseInt(state.charLevel, 10) || 1;
+    extraMeters += lvl >= 18 ? 9 : lvl >= 14 ? 7.5 : lvl >= 10 ? 6 : lvl >= 6 ? 4.5 : 3;
+  }
 
-  const hpMaxEl = document.getElementById('input-hp-max');
-  const hpCurEl = document.getElementById('input-hp-current');
-  if (hpMaxEl) { hpMaxEl.value = calcMaxHp; charData.hpMax = calcMaxHp; }
-  if (hpCurEl) { hpCurEl.value = calcMaxHp; charData.hpCurrent = calcMaxHp; }
+  const finalMeters = Math.max(0, baseMeters + extraMeters);
+  const fmtM = String(finalMeters).replace('.', ',');
+  const perHour = (finalMeters * 0.5).toFixed(1).replace('.', ',');
+  const perDay = (finalMeters * 4).toFixed(0);
 
-  syncClassFeaturesFromRules(classKey, subKey, lvl);
+  state.speed = `${fmtM} m`;
+  state.speedHour = `${perHour} km`;
+  state.speedDay = `${perDay} km`;
+
+  const spEl = document.getElementById('input-speed');
+  const hrEl = document.getElementById('input-speed-hour');
+  const dyEl = document.getElementById('input-speed-day');
+  if (spEl) spEl.value = state.speed;
+  if (hrEl) hrEl.value = state.speedHour;
+  if (dyEl) dyEl.value = state.speedDay;
 }
 
-function recalculateAll() {
-  const lvl = Math.max(1, Math.min(20, parseInt(document.querySelector('[data-field="charLevel"]')?.value || '1', 10)));
-  const prof = getProficiencyBonus(lvl);
-
-  const nextXpEl = document.getElementById('input-next-xp');
-  if (nextXpEl) nextXpEl.value = XP_NEXT_LEVEL[lvl] || 'MAX';
+function recalculateAllStats() {
+  const mods = collectActiveCustomModifiers();
+  const lvl = Math.max(1, Math.min(20, parseInt(state.charLevel, 10) || 1));
+  const profBonus = Math.ceil(lvl / 4) + 1;
 
   const profEl = document.getElementById('prof-bonus');
-  if (profEl) profEl.textContent = formatBonus(prof);
+  if (profEl) profEl.textContent = formatMod(profBonus);
 
-  const mods = {};
-  ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach(stat => {
-    const score = document.querySelector(`[data-field="score_${stat}"]`)?.value || 10;
-    const mod = getMod(score);
-    mods[stat] = mod;
-    const modEl = document.getElementById(`mod-${stat}`);
-    if (modEl) modEl.textContent = formatBonus(mod);
+  const nextXpEl = document.getElementById('input-next-xp');
+  if (nextXpEl) nextXpEl.value = XP_NEXT_LEVEL[lvl] ?? 'MAX';
+
+  const effMods = {};
+  ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach((stat) => {
+    const effScore = getEffectiveScore(stat, mods);
+    const mod = abilityModFromScore(effScore);
+    effMods[stat] = mod;
+
+    const modBox = document.getElementById(`mod-${stat}`);
+    if (modBox) modBox.textContent = formatMod(mod);
+
+    const saveProf = parseInt(state[`prof_save_${stat}`], 10) || 0;
+    const saveVal = mod + (saveProf > 0 ? profBonus : 0);
+    const saveEl = document.getElementById(`val-save-${stat}`);
+    if (saveEl) saveEl.textContent = formatMod(saveVal);
   });
 
-  const initEl = document.getElementById('input-initiative');
-  if (initEl && !charData.initiativeManual) {
-    initEl.value = formatBonus(mods.dex);
+  ALL_SKILLS.forEach((sk) => {
+    const li = document.querySelector(`[data-skill="${sk}"]`);
+    const stat = li?.dataset.stat || 'dex';
+    const baseMod = effMods[stat] ?? 0;
+    const pState = parseInt(state[`skill_${sk}`], 10) || 0;
+    let total = baseMod;
+    if (pState === 1) total += profBonus;
+    else if (pState === 2) total += profBonus * 2;
+    const el = document.getElementById(`val-skill-${sk}`);
+    if (el) el.textContent = formatMod(total);
+  });
+
+  const percVal = 10 + (effMods.wis ?? 0) + ((parseInt(state.skill_perception, 10) || 0) === 1 ? profBonus : (parseInt(state.skill_perception, 10) || 0) === 2 ? profBonus * 2 : 0);
+  const invVal = 10 + (effMods.int ?? 0) + ((parseInt(state.skill_investigation, 10) || 0) === 1 ? profBonus : (parseInt(state.skill_investigation, 10) || 0) === 2 ? profBonus * 2 : 0);
+  const ppEl = document.getElementById('passive-perception');
+  const piEl = document.getElementById('passive-investigation');
+  if (ppEl) ppEl.textContent = String(percVal);
+  if (piEl) piEl.textContent = String(invVal);
+
+  const initTotal = (effMods.dex ?? 0) + (mods.init || 0);
+  state.initiative = formatMod(initTotal);
+  const initInput = document.getElementById('input-initiative');
+  if (initInput) initInput.value = state.initiative;
+
+  if (mods.hp) {
+    const baseHp = parseInt(state.hpMax, 10) || 10;
+    const hpMaxEl = document.getElementById('input-hp-max');
+    if (hpMaxEl) hpMaxEl.value = baseHp + mods.hp;
   }
 
-  ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach(stat => {
-    const state = parseInt(charData.proficiencies[`prof_save_${stat}`] || 0, 10);
-    const total = mods[stat] + (state * prof);
-    const valEl = document.getElementById(`val-save-${stat}`);
-    if (valEl) valEl.textContent = formatBonus(total);
-  });
-
-  let perceptionTotal = 10 + mods.wis;
-  let investigationTotal = 10 + mods.int;
-
-  document.querySelectorAll('.grouped-skills-list li[data-skill]').forEach(li => {
-    const skillKey = li.dataset.skill;
-    const stat = li.dataset.stat;
-    const state = parseInt(charData.proficiencies[`skill_${skillKey}`] || 0, 10);
-    const total = mods[stat] + (state * prof);
-    const valEl = document.getElementById(`val-skill-${skillKey}`);
-    if (valEl) valEl.textContent = formatBonus(total);
-
-    if (skillKey === 'perception') perceptionTotal = 10 + total;
-    if (skillKey === 'investigation') investigationTotal = 10 + total;
-  });
-
-  const passiveEl = document.getElementById('passive-perception');
-  if (passiveEl) passiveEl.textContent = String(perceptionTotal);
-
-  const passiveInvEl = document.getElementById('passive-investigation');
-  if (passiveInvEl) passiveInvEl.textContent = String(investigationTotal);
-
-  const spellStat = document.getElementById('select-spell-ability')?.value;
-  const dcEl = document.getElementById('spell-save-dc');
-  const atkEl = document.getElementById('spell-atk-bonus');
-  if (spellStat && mods[spellStat] !== undefined) {
-    const spellMod = mods[spellStat];
-    if (dcEl) dcEl.textContent = String(8 + prof + spellMod);
-    if (atkEl) atkEl.textContent = formatBonus(prof + spellMod);
-  } else {
-    if (dcEl) dcEl.textContent = '8';
-    if (atkEl) atkEl.textContent = '+0';
-  }
-
-  recalculateEncumbrance();
-
-  const classKey = document.getElementById('select-class')?.value || '';
-  const subKey = document.getElementById('select-subclass')?.value || '';
-  renderDynamicPage4(classKey, subKey, lvl, prof, mods);
+  recalculateACFromInventory(mods);
+  recalculateSpeeds(mods);
+  recalculateWeaponsBonusAndDamage(effMods, profBonus);
+  recalculateEncumbranceAndWeights(effMods.str ?? 0);
+  recalculateSpellcasting(effMods, profBonus);
+  updatePage4ModeVisibility();
 }
 
-// =========================================================================
-// EVENTI INTERFACCIA E NAVIGAZIONE
-// =========================================================================
-function bindEvents() {
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+function recalculateWeaponsBonusAndDamage(effMods, profBonus) {
+  const isProficient = Boolean(state.prof_wp_martial || state.prof_wp_simple);
+  (state.weaponsList || []).forEach((wp) => {
+    let statKey = wp.stat || 'str';
+    if (statKey === 'finesse') {
+      statKey = (effMods.dex ?? 0) >= (effMods.str ?? 0) ? 'dex' : 'str';
+    }
+    const statBonus = effMods[statKey] ?? 0;
+    const magicBonus = Number(wp.magicBonus) || 0;
+    const atkTotal = statBonus + (isProficient ? profBonus : 0) + magicBonus;
+    wp.bonus = formatMod(atkTotal);
+  });
+  renderWeaponsList();
+}
 
-      const target = btn.dataset.target;
-      const wrapper = document.querySelector('.sheets-wrapper');
-      const pages = document.querySelectorAll('.sheet-page');
+function recalculateEncumbranceAndWeights(strMod) {
+  const strScore = Math.max(1, parseInt(state.score_str, 10) || 10);
+  const lightLimit = Number((strScore * 2.5).toFixed(1));
+  const heavyLimit = Number((strScore * 5).toFixed(1));
+  const maxLimit = Number((strScore * 7.5).toFixed(1));
+  const pushLimit = Number((strScore * 15).toFixed(1));
 
-      if (target === 'all') {
-        wrapper.classList.add('show-all');
-      } else {
-        wrapper.classList.remove('show-all');
-        pages.forEach(p => p.classList.toggle('active-page', p.id === target));
-      }
-    });
+  const elLight = document.getElementById('enc-light');
+  const elHeavy = document.getElementById('enc-heavy');
+  const elMax = document.getElementById('enc-max');
+  const elPush = document.getElementById('enc-push');
+  if (elLight) elLight.textContent = `${lightLimit} kg`;
+  if (elHeavy) elHeavy.textContent = `${heavyLimit} kg`;
+  if (elMax) elMax.textContent = `${maxLimit} kg`;
+  if (elPush) elPush.textContent = `${pushLimit} kg`;
+
+  const coinsCount =
+    (parseFloat(state.coin_pp) || 0) +
+    (parseFloat(state.coin_gp) || 0) +
+    (parseFloat(state.coin_ep) || 0) +
+    (parseFloat(state.coin_sp) || 0) +
+    (parseFloat(state.coin_cp) || 0);
+  const coinsKg = coinsCount / 100;
+  const coinsEl = document.getElementById('coins-weight-val');
+  if (coinsEl) coinsEl.textContent = coinsKg.toFixed(2);
+
+  let totalAll = 0;
+  let totalCarried = coinsKg;
+
+  (state.inventoryList || []).forEach((it) => {
+    const qty = parseFloat(it.qty) || 0;
+    const w = parseFloat(it.weight) || 0;
+    const lineW = qty * w;
+    totalAll += lineW;
+    if (it.backpack || it.pocket || it.equipped) {
+      totalCarried += lineW;
+    }
   });
 
-  document.getElementById('select-character')?.addEventListener('change', (e) => switchCharacter(e.target.value));
+  (state.weaponsList || []).forEach((wp) => {
+    const ww = parseFloat(wp.weight) || 0;
+    totalCarried += ww;
+    totalAll += ww;
+  });
+
+  const allEl = document.getElementById('weight-total-all');
+  const carriedEl = document.getElementById('weight-total-carried');
+  if (allEl) allEl.textContent = totalAll.toFixed(1);
+  if (carriedEl) carriedEl.textContent = totalCarried.toFixed(1);
+
+  const banner = document.getElementById('encumbrance-status-banner');
+  if (banner) {
+    banner.className = '';
+    if (totalCarried > maxLimit) {
+      banner.className = 'encumbrance-over';
+      banner.textContent = `SOVRACCARICO (${totalCarried.toFixed(1)} / ${maxLimit} kg)`;
+    } else if (totalCarried > heavyLimit) {
+      banner.className = 'encumbrance-warn';
+      banner.textContent = `Ingombro Pesante (${totalCarried.toFixed(1)} kg)`;
+    } else if (totalCarried > lightLimit) {
+      banner.className = 'encumbrance-warn';
+      banner.textContent = `Ingombro Leggero (${totalCarried.toFixed(1)} kg)`;
+    } else {
+      banner.className = 'encumbrance-ok';
+      banner.textContent = `Carico Normale (${totalCarried.toFixed(1)} / ${maxLimit} kg)`;
+    }
+  }
+}
+
+function recalculateSpellcasting(effMods, profBonus) {
+  const ab = state.spellAbility || '';
+  const mod = ab ? (effMods[ab] ?? 0) : 0;
+  const dc = 8 + profBonus + mod;
+  const atk = profBonus + mod;
+  const dcEl = document.getElementById('spell-save-dc');
+  const atkEl = document.getElementById('spell-atk-bonus');
+  if (dcEl) dcEl.textContent = String(dc);
+  if (atkEl) atkEl.textContent = formatMod(atk);
+}
+
+// ============================================================================
+// RENDER LISTE STRUTTURATE (ARMI, TRATTI, PRIVILEGI, TALENTI, INVENTARIO, QR)
+// ============================================================================
+function renderWeaponsList() {
+  const cont = document.getElementById('weapons-rows-container');
+  if (!cont) return;
+  cont.innerHTML = '';
+  (state.weaponsList || []).forEach((wp, idx) => {
+    const row = document.createElement('div');
+    row.className = 'weapon-struct-row';
+
+    const nameInp = document.createElement('input');
+    nameInp.type = 'text';
+    nameInp.value = wp.name || '';
+    nameInp.placeholder = 'Arma';
+    nameInp.addEventListener('change', () => {
+      wp.name = nameInp.value;
+      saveArchive(true);
+    });
+
+    const bonInp = document.createElement('input');
+    bonInp.type = 'text';
+    bonInp.className = 'wp-bonus';
+    bonInp.value = wp.bonus || '+0';
+    bonInp.addEventListener('change', () => {
+      wp.bonus = bonInp.value;
+      saveArchive(true);
+    });
+
+    const dmgInp = document.createElement('input');
+    dmgInp.type = 'text';
+    dmgInp.value = wp.damage || '';
+    dmgInp.placeholder = 'Danno';
+    dmgInp.addEventListener('change', () => {
+      wp.damage = dmgInp.value;
+      saveArchive(true);
+    });
+
+    const rngInp = document.createElement('input');
+    rngInp.type = 'text';
+    rngInp.value = wp.range || '';
+    rngInp.placeholder = 'Gittata';
+    rngInp.addEventListener('change', () => {
+      wp.range = rngInp.value;
+      saveArchive(true);
+    });
+
+    const wgtInp = document.createElement('input');
+    wgtInp.type = 'number';
+    wgtInp.step = '0.1';
+    wgtInp.value = wp.weight ?? 0;
+    wgtInp.style.textAlign = 'center';
+    wgtInp.style.fontFamily = 'Inter, sans-serif';
+    wgtInp.style.fontSize = '11px';
+    wgtInp.addEventListener('change', () => {
+      wp.weight = parseFloat(wgtInp.value) || 0;
+      recalculateAllStats();
+      saveArchive(true);
+    });
+
+    const actions = document.createElement('div');
+    actions.className = 'row-actions-pair';
+
+    const infoBtn = document.createElement('button');
+    infoBtn.type = 'button';
+    infoBtn.className = 'info-dot-btn';
+    infoBtn.textContent = 'i';
+    infoBtn.title = 'Dettagli arma';
+    infoBtn.addEventListener('click', () => openInfoModal({
+      badge: wp.isOfficial ? 'MANUALE 2024' : 'ARMA CUSTOM',
+      title: wp.name || 'Arma',
+      pageRef: wp.pageRef || 'Manuale del Giocatore 2024 (PHB)',
+      meta: `Bonus Attacco: ${wp.bonus || '+0'} • Danno: ${wp.damage || '—'} • Gittata: ${wp.range || '—'}`,
+      desc: wp.desc || '',
+      isOfficial: Boolean(wp.isOfficial),
+      onSaveCustom: (newText) => { wp.desc = newText; saveArchive(true); },
+      onOpenEditor: !wp.isOfficial ? () => openCustomEditor({
+        target: 'weapon',
+        editIndex: idx,
+        badge: 'MODIFICA ARMA CUSTOM',
+        heading: 'Modifica Arma Personalizzata',
+        initialData: wp
+      }) : null
+    }));
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'del-row-btn';
+    delBtn.textContent = '×';
+    delBtn.title = 'Rimuovi arma';
+    delBtn.addEventListener('click', () => {
+      state.weaponsList.splice(idx, 1);
+      renderWeaponsList();
+      recalculateAllStats();
+      saveArchive(true);
+    });
+
+    actions.appendChild(infoBtn);
+    actions.appendChild(delBtn);
+
+    row.appendChild(nameInp);
+    row.appendChild(bonInp);
+    row.appendChild(dmgInp);
+    row.appendChild(rngInp);
+    row.appendChild(wgtInp);
+    row.appendChild(actions);
+    cont.appendChild(row);
+  });
+}
+
+function renderStructuredTextList(containerId, listKey, defaultBadgeOfficial, defaultBadgeCustom, editorTarget) {
+  const cont = document.getElementById(containerId);
+  if (!cont) return;
+  cont.innerHTML = '';
+  const arr = state[listKey] || [];
+  arr.forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.className = 'struct-row';
+
+    const title = document.createElement('span');
+    title.className = 'struct-row-title';
+    title.textContent = item.name || 'Voce';
+
+    const sub = document.createElement('span');
+    sub.className = 'struct-row-sub';
+    sub.textContent = item.level ? `${item.level} • ${item.source || ''}` : (item.source || '');
+
+    const actions = document.createElement('div');
+    actions.className = 'row-actions-pair';
+
+    const infoBtn = document.createElement('button');
+    infoBtn.type = 'button';
+    infoBtn.className = 'info-dot-btn';
+    infoBtn.textContent = 'i';
+    infoBtn.title = 'Leggi regola';
+    infoBtn.addEventListener('click', () => openInfoModal({
+      badge: item.isOfficial ? defaultBadgeOfficial : defaultBadgeCustom,
+      title: item.name || 'Voce',
+      pageRef: item.pageRef || 'Manuale del Giocatore 2024 (PHB)',
+      meta: sub.textContent,
+      desc: item.desc || '',
+      isOfficial: Boolean(item.isOfficial),
+      onSaveCustom: (newText) => { item.desc = newText; saveArchive(true); },
+      onOpenEditor: !item.isOfficial ? () => openCustomEditor({
+        target: editorTarget,
+        editIndex: idx,
+        badge: `MODIFICA ${defaultBadgeCustom}`,
+        heading: `Modifica ${item.name || 'Elemento Custom'}`,
+        initialData: item
+      }) : null
+    }));
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'del-row-btn';
+    delBtn.textContent = '×';
+    delBtn.title = 'Rimuovi';
+    delBtn.addEventListener('click', () => {
+      state[listKey].splice(idx, 1);
+      renderAllStructuredLists();
+      recalculateAllStats();
+      saveArchive(true);
+    });
+
+    actions.appendChild(infoBtn);
+    actions.appendChild(delBtn);
+
+    row.appendChild(title);
+    row.appendChild(sub);
+    row.appendChild(actions);
+    cont.appendChild(row);
+  });
+}
+
+function renderRacialTraitsList() {
+  renderStructuredTextList('racial-traits-container', 'racialTraitsList', 'SPECIE 2024', 'TRATTO CUSTOM', 'racial_trait');
+}
+
+function renderClassFeaturesList() {
+  renderStructuredTextList('class-features-container', 'classFeaturesList', 'CLASSE / SOTTOCLASSE 2024', 'PRIVILEGIO CUSTOM', 'class_feature');
+}
+
+function renderFeatsList() {
+  renderStructuredTextList('feats-container', 'featsList', 'TALENTO 2024', 'TALENTO CUSTOM', 'feat');
+}
+
+function renderQuickRefList() {
+  const cont = document.getElementById('quickref-list-container');
+  if (!cont) return;
+  cont.innerHTML = '';
+  (state.quickRefList || []).forEach((qr, idx) => {
+    const row = document.createElement('div');
+    row.className = 'struct-row';
+
+    const title = document.createElement('span');
+    title.className = 'struct-row-title';
+    title.textContent = qr.name || 'Abilità Rapida';
+
+    const usesWrap = document.createElement('div');
+    usesWrap.className = 'quickref-uses no-print';
+    if (!Array.isArray(qr.uses)) qr.uses = [false, false, false];
+    qr.uses.forEach((used, uIdx) => {
+      const chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.checked = Boolean(used);
+      chk.addEventListener('change', () => {
+        qr.uses[uIdx] = chk.checked;
+        saveArchive(true);
+      });
+      usesWrap.appendChild(chk);
+    });
+
+    const actions = document.createElement('div');
+    actions.className = 'row-actions-pair';
+
+    const infoBtn = document.createElement('button');
+    infoBtn.type = 'button';
+    infoBtn.className = 'info-dot-btn';
+    infoBtn.textContent = 'i';
+    infoBtn.addEventListener('click', () => openInfoModal({
+      badge: qr.isOfficial ? 'MANUALE 2024' : 'RIFERIMENTO CUSTOM',
+      title: qr.name || 'Abilità Rapida',
+      pageRef: qr.pageRef || 'Manuale del Giocatore 2024 (PHB)',
+      meta: qr.source || '',
+      desc: qr.desc || '',
+      isOfficial: Boolean(qr.isOfficial),
+      onSaveCustom: (newText) => { qr.desc = newText; saveArchive(true); },
+      onOpenEditor: !qr.isOfficial ? () => openCustomEditor({
+        target: 'quickref',
+        editIndex: idx,
+        badge: 'MODIFICA RIFERIMENTO CUSTOM',
+        heading: 'Modifica Riferimento Rapido Custom',
+        initialData: qr
+      }) : null
+    }));
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'del-row-btn';
+    delBtn.textContent = '×';
+    delBtn.addEventListener('click', () => {
+      state.quickRefList.splice(idx, 1);
+      renderQuickRefList();
+      recalculateAllStats();
+      saveArchive(true);
+    });
+
+    actions.appendChild(infoBtn);
+    actions.appendChild(delBtn);
+
+    row.appendChild(title);
+    row.appendChild(usesWrap);
+    row.appendChild(actions);
+    cont.appendChild(row);
+  });
+}
+
+function renderInventoryList() {
+  const cont = document.getElementById('inventory-rows-container');
+  if (!cont) return;
+  cont.innerHTML = '';
+
+  (state.inventoryList || []).forEach((it, idx) => {
+    const row = document.createElement('div');
+    row.className = 'inv-struct-row';
+
+    const nameInp = document.createElement('input');
+    nameInp.type = 'text';
+    nameInp.value = it.name || '';
+    nameInp.placeholder = 'Oggetto';
+    nameInp.addEventListener('change', () => {
+      it.name = nameInp.value;
+      saveArchive(true);
+    });
+
+    const qtyInp = document.createElement('input');
+    qtyInp.type = 'number';
+    qtyInp.min = '0';
+    qtyInp.value = it.qty ?? 1;
+    qtyInp.addEventListener('change', () => {
+      it.qty = parseFloat(qtyInp.value) || 0;
+      recalculateAllStats();
+      saveArchive(true);
+    });
+
+    const wgtInp = document.createElement('input');
+    wgtInp.type = 'number';
+    wgtInp.step = '0.1';
+    wgtInp.min = '0';
+    wgtInp.value = it.weight ?? 0;
+    wgtInp.addEventListener('change', () => {
+      it.weight = parseFloat(wgtInp.value) || 0;
+      recalculateAllStats();
+      saveArchive(true);
+    });
+
+    const zChk = document.createElement('input');
+    zChk.type = 'checkbox';
+    zChk.title = 'Nello Zaino';
+    zChk.checked = Boolean(it.backpack);
+    zChk.addEventListener('change', () => {
+      it.backpack = zChk.checked;
+      recalculateAllStats();
+      saveArchive(true);
+    });
+
+    const tChk = document.createElement('input');
+    tChk.type = 'checkbox';
+    tChk.title = 'In Tasca';
+    tChk.checked = Boolean(it.pocket);
+    tChk.addEventListener('change', () => {
+      it.pocket = tChk.checked;
+      recalculateAllStats();
+      saveArchive(true);
+    });
+
+    const iChk = document.createElement('input');
+    iChk.type = 'checkbox';
+    iChk.title = 'Indossato (Aggiorna CA se armatura/scudo o mod. custom)';
+    iChk.checked = Boolean(it.equipped);
+    iChk.addEventListener('change', () => {
+      it.equipped = iChk.checked;
+      recalculateAllStats();
+      saveArchive(true);
+    });
+
+    const actions = document.createElement('div');
+    actions.className = 'row-actions-pair';
+
+    const infoBtn = document.createElement('button');
+    infoBtn.type = 'button';
+    infoBtn.className = 'info-dot-btn';
+    infoBtn.textContent = 'i';
+    infoBtn.addEventListener('click', () => openInfoModal({
+      badge: it.isOfficial ? 'EQUIPAGGIAMENTO 2024' : 'OGGETTO CUSTOM',
+      title: it.name || 'Oggetto',
+      pageRef: it.pageRef || 'Manuale del Giocatore 2024 (PHB)',
+      meta: `Peso: ${it.weight ?? 0} kg • Qtà: ${it.qty ?? 1}`,
+      desc: it.desc || '',
+      isOfficial: Boolean(it.isOfficial),
+      onSaveCustom: (newText) => { it.desc = newText; saveArchive(true); },
+      onOpenEditor: !it.isOfficial ? () => openCustomEditor({
+        target: 'item',
+        editIndex: idx,
+        badge: 'MODIFICA OGGETTO CUSTOM',
+        heading: 'Modifica Oggetto / Armatura Custom',
+        initialData: it
+      }) : null
+    }));
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'del-row-btn';
+    delBtn.textContent = '×';
+    delBtn.addEventListener('click', () => {
+      state.inventoryList.splice(idx, 1);
+      renderInventoryList();
+      recalculateAllStats();
+      saveArchive(true);
+    });
+
+    actions.appendChild(infoBtn);
+    actions.appendChild(delBtn);
+
+    row.appendChild(nameInp);
+    row.appendChild(qtyInp);
+    row.appendChild(wgtInp);
+    row.appendChild(zChk);
+    row.appendChild(tChk);
+    row.appendChild(iChk);
+    row.appendChild(actions);
+    cont.appendChild(row);
+  });
+}
+
+function renderAllStructuredLists() {
+  renderWeaponsList();
+  renderRacialTraitsList();
+  renderClassFeaturesList();
+  renderFeatsList();
+  renderQuickRefList();
+  renderInventoryList();
+}
+
+// ============================================================================
+// PAGINA 4: PLANCIA DI CLASSE & GRIMORIO INCANTESIMI
+// ============================================================================
+function updatePage4ModeVisibility() {
+  const clsKey = state.charClass || '';
+  const mode = state.p3Mode || 'auto';
+  const isMartialClass = MARTIAL_CLASSES.includes(clsKey);
+  const showMartial = mode === 'martial' || (mode === 'auto' && isMartialClass);
+
+  const martialView = document.getElementById('p3-martial-view');
+  const spellsView = document.getElementById('p3-spells-view');
+  const labelEl = document.getElementById('p3-mode-label');
+  const tab4 = document.getElementById('tab-page-4');
+
+  if (martialView) martialView.hidden = !showMartial;
+  if (spellsView) spellsView.hidden = showMartial;
+
+  document.querySelectorAll('.mini-mode-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.p3Mode === mode);
+  });
+
+  if (showMartial) {
+    if (labelEl) labelEl.textContent = 'Vista Plancia di Classe Marziale';
+    if (tab4 && currentLang === 'it') {
+      const cName = getCompendium().classes?.[clsKey]?.name?.it || 'Classe Marziale';
+      tab4.textContent = `4. ${cName}`;
+    }
+    renderMartialDashboard();
+  } else {
+    if (labelEl) labelEl.textContent = 'Vista Grimorio & Slot Incantesimo';
+    if (tab4 && currentLang === 'it') tab4.textContent = '4. Incantesimi';
+    renderSpellsGrid();
+  }
+}
+
+function renderMartialDashboard() {
+  const clsKey = state.charClass || 'guerriero';
+  const lvl = Math.max(1, Math.min(20, parseInt(state.charLevel, 10) || 1));
+  const comp = getCompendium();
+  const cfg = CLASS_PANELS_CONFIG[clsKey] || CLASS_PANELS_CONFIG.guerriero;
+
+  const subDisp = document.getElementById('p3-subclass-display');
+  if (subDisp) {
+    const cName = comp.classes?.[clsKey]?.name?.it || clsKey;
+    const sName = comp.classes?.[clsKey]?.subclasses?.[state.charSubclass]?.name?.it || state.charSubclass || 'Nessuna sottoclasse';
+    subDisp.value = `${cName} • ${sName} (Liv. ${lvl})`;
+  }
+
+  const kpiBar = document.getElementById('martial-kpi-bar');
+  if (kpiBar) {
+    kpiBar.innerHTML = '';
+    cfg.kpis.forEach((k) => {
+      const box = document.createElement('div');
+      box.className = 'spell-stat-box';
+      box.innerHTML = `<div class="spell-calc-num">${k.fn(lvl)}</div><label>${k.label}</label>`;
+      kpiBar.appendChild(box);
+    });
+  }
+
+  const grid = document.getElementById('martial-panels-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  cfg.panels.forEach((p) => {
+    const card = document.createElement('div');
+    card.className = 'spell-level-card';
+    card.innerHTML = `<div class="spell-level-head"><span>${p.title}</span></div>`;
+    const ul = document.createElement('ul');
+    ul.className = 'spell-list';
+    p.items.forEach((txt) => {
+      const li = document.createElement('li');
+      li.style.padding = '3px 0';
+      li.style.fontSize = '12.5px';
+      li.textContent = txt;
+      ul.appendChild(li);
+    });
+    card.appendChild(ul);
+    grid.appendChild(card);
+  });
+}
+
+function renderSpellsGrid() {
+  const grid = document.getElementById('spells-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  const spellCatalog = getAllSpellsCatalog();
+
+  for (let lvl = 0; lvl <= 9; lvl++) {
+    if (!state.spells[lvl]) {
+      state.spells[lvl] = {
+        slotsTotal: 0,
+        slotsUsed: 0,
+        list: Array.from({ length: 6 }, () => ({ prepared: false, name: '', desc: '', pageRef: '' }))
+      };
+    }
+    const levelData = state.spells[lvl];
+    const card = document.createElement('div');
+    card.className = 'spell-level-card';
+
+    const head = document.createElement('div');
+    head.className = 'spell-level-head';
+    const titleSpan = document.createElement('span');
+    titleSpan.textContent = lvl === 0 ? 'TRUcchetti (Liv. 0)'.replace('TRUcchetti', 'TRUOCCHETTI'.replace('TRUOCCHETTI', 'TRUcchetti'.toUpperCase())) : `${lvl}° LIVELLO`;
+    if (lvl === 0) titleSpan.textContent = 'TRUCCHETTI (LIV. 0)';
+
+    head.appendChild(titleSpan);
+
+    if (lvl > 0) {
+      const slotsDiv = document.createElement('div');
+      slotsDiv.className = 'slot-inputs';
+      slotsDiv.innerHTML = `<span>Slot:</span>`;
+      const usedInp = document.createElement('input');
+      usedInp.type = 'number';
+      usedInp.min = '0';
+      usedInp.value = levelData.slotsUsed || 0;
+      usedInp.title = 'Slot usati';
+      usedInp.addEventListener('change', () => {
+        levelData.slotsUsed = parseInt(usedInp.value, 10) || 0;
+        saveArchive(true);
+      });
+
+      const totInp = document.createElement('input');
+      totInp.type = 'number';
+      totInp.min = '0';
+      totInp.value = levelData.slotsTotal || 0;
+      totInp.title = 'Slot totali';
+      totInp.addEventListener('change', () => {
+        levelData.slotsTotal = parseInt(totInp.value, 10) || 0;
+        saveArchive(true);
+      });
+
+      slotsDiv.appendChild(usedInp);
+      slotsDiv.appendChild(document.createTextNode('/'));
+      slotsDiv.appendChild(totInp);
+      head.appendChild(slotsDiv);
+    }
+
+    card.appendChild(head);
+
+    const ul = document.createElement('ul');
+    ul.className = 'spell-list';
+
+    (levelData.list || []).forEach((sp, sIdx) => {
+      const li = document.createElement('li');
+      const chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.checked = Boolean(sp.prepared);
+      chk.addEventListener('change', () => {
+        sp.prepared = chk.checked;
+        saveArchive(true);
+      });
+
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.value = sp.name || '';
+      inp.placeholder = lvl === 0 ? 'Nome trucchetto...' : 'Nome incantesimo...';
+      inp.addEventListener('change', () => {
+        const val = inp.value.trim();
+        sp.name = val;
+        const found = spellCatalog.find((x) => x.level === lvl && x.name.toLowerCase() === val.toLowerCase());
+        if (found) {
+          sp.desc = found.desc;
+          sp.pageRef = found.pageRef;
+          sp.isOfficial = true;
+        }
+        saveArchive(true);
+      });
+
+      const infoBtn = document.createElement('button');
+      infoBtn.type = 'button';
+      infoBtn.className = 'info-dot-btn';
+      infoBtn.textContent = 'i';
+      infoBtn.addEventListener('click', () => {
+        const found = spellCatalog.find((x) => x.level === lvl && x.name.toLowerCase() === (sp.name || '').trim().toLowerCase());
+        const descText = sp.desc || found?.desc || '';
+        openInfoModal({
+          badge: found || sp.isOfficial ? 'INCANTESIMO 2024' : 'INCANTESIMO CUSTOM',
+          title: sp.name || `Incantesimo Liv. ${lvl}`,
+          pageRef: sp.pageRef || found?.pageRef || 'Manuale del Giocatore 2024 (PHB)',
+          meta: found?.school ? `Scuola: ${found.school}` : `Livello ${lvl}`,
+          desc: descText,
+          isOfficial: Boolean(found || sp.isOfficial),
+          onSaveCustom: (newText) => { sp.desc = newText; saveArchive(true); },
+          onOpenEditor: !(found || sp.isOfficial) ? () => openCustomEditor({
+            target: 'spell',
+            spellLevel: lvl,
+            editIndex: sIdx,
+            badge: 'MODIFICA INCANTESIMO CUSTOM',
+            heading: 'Modifica Incantesimo Personalizzato',
+            initialData: sp
+          }) : null
+        });
+      });
+
+      li.appendChild(chk);
+      li.appendChild(inp);
+      li.appendChild(infoBtn);
+      ul.appendChild(li);
+    });
+
+    card.appendChild(ul);
+    grid.appendChild(card);
+  }
+}
+
+// ============================================================================
+// POPUP MODALE CONSULTAZIONE REGOLA (i) & EDITOR CUSTOM UNIVERSALE
+// ============================================================================
+function openInfoModal(cfg) {
+  activeInfoTarget = cfg;
+  const backdrop = document.getElementById('manual-info-modal');
+  if (!backdrop) return;
+
+  document.getElementById('modal-info-badge').textContent = cfg.badge || 'MANUALE DEL GIOCATORE 2024';
+  document.getElementById('modal-info-title').textContent = cfg.title || 'Dettaglio';
+  document.getElementById('modal-info-page-ref').textContent = cfg.pageRef || 'Manuale del Giocatore 2024 (PHB)';
+  document.getElementById('modal-info-meta').textContent = cfg.meta || '';
+
+  const roDiv = document.getElementById('modal-info-desc-readonly');
+  const taCustom = document.getElementById('modal-info-desc-custom');
+  const btnSave = document.getElementById('btn-save-info-modal');
+  const btnEditMod = document.getElementById('btn-edit-custom-from-info');
+  const footerNote = document.getElementById('modal-info-footer-note');
+
+  if (cfg.isOfficial) {
+    roDiv.hidden = false;
+    taCustom.hidden = true;
+    btnSave.hidden = true;
+    btnEditMod.hidden = true;
+    roDiv.textContent = cfg.desc || 'Descrizione ufficiale del Manuale 2024.';
+    footerNote.textContent = 'Testo ufficiale del Manuale 2024 • Sola lettura';
+  } else {
+    roDiv.hidden = true;
+    taCustom.hidden = false;
+    btnSave.hidden = false;
+    btnEditMod.hidden = !cfg.onOpenEditor;
+    taCustom.value = cfg.desc || '';
+    footerNote.textContent = 'Voce personalizzata • Modificabile';
+  }
+
+  backdrop.hidden = false;
+}
+
+function closeInfoModal() {
+  const backdrop = document.getElementById('manual-info-modal');
+  if (backdrop) backdrop.hidden = true;
+  activeInfoTarget = null;
+}
+
+function openCustomEditor(ctx) {
+  customEditorContext = ctx;
+  const modal = document.getElementById('custom-editor-modal');
+  if (!modal) return;
+
+  const init = ctx.initialData || {};
+  const mods = init.mods || emptyCustomMods();
+
+  document.getElementById('custom-editor-badge').textContent = ctx.badge || 'CREAZIONE ELEMENTO CUSTOM';
+  document.getElementById('custom-editor-heading').textContent = ctx.heading || 'Nuovo Elemento Personalizzato';
+
+  document.getElementById('ce-name').value = init.name || '';
+  document.getElementById('ce-subtitle').value = init.level || init.source || ctx.subtitleDefault || '';
+  document.getElementById('ce-desc').value = init.desc || '';
+
+  // Sezioni contestuali
+  const wpSec = document.getElementById('ce-weapon-section');
+  const itSec = document.getElementById('ce-item-section');
+  const spSec = document.getElementById('ce-species-section');
+
+  wpSec.hidden = ctx.target !== 'weapon';
+  itSec.hidden = ctx.target !== 'item';
+  spSec.hidden = ctx.target !== 'species';
+
+  if (ctx.target === 'weapon') {
+    document.getElementById('ce-wp-stat').value = init.stat || 'str';
+    document.getElementById('ce-wp-damage').value = init.damage || '1d8 taglienti';
+    document.getElementById('ce-wp-range').value = init.range || '1,5 m';
+    document.getElementById('ce-wp-magic').value = init.magicBonus ?? 0;
+  }
+
+  if (ctx.target === 'item') {
+    document.getElementById('ce-item-kind').value = init.kind || 'gear';
+    document.getElementById('ce-item-ac').value = init.acBase || init.acBonus || 0;
+    document.getElementById('ce-item-weight').value = init.weight ?? 0.5;
+    document.getElementById('ce-item-qty').value = init.qty ?? 1;
+  }
+
+  if (ctx.target === 'species') {
+    document.getElementById('ce-sp-speed').value = init.speed || '9 m';
+    document.getElementById('ce-sp-vision').value = init.vision || 'Normale';
+    document.getElementById('ce-sp-size').value = init.size || 'Media';
+  }
+
+  // Modificatori automatici
+  document.getElementById('ce-mod-str').value = mods.str || 0;
+  document.getElementById('ce-mod-dex').value = mods.dex || 0;
+  document.getElementById('ce-mod-con').value = mods.con || 0;
+  document.getElementById('ce-mod-int').value = mods.int || 0;
+  document.getElementById('ce-mod-wis').value = mods.wis || 0;
+  document.getElementById('ce-mod-cha').value = mods.cha || 0;
+  document.getElementById('ce-mod-ac').value = mods.ac || 0;
+  document.getElementById('ce-mod-init').value = mods.init || 0;
+  document.getElementById('ce-mod-hp').value = mods.hp || 0;
+  document.getElementById('ce-mod-speed').value = mods.speed || 0;
+
+  modal.hidden = false;
+  document.getElementById('ce-name').focus();
+}
+
+function closeCustomEditor() {
+  const modal = document.getElementById('custom-editor-modal');
+  if (modal) modal.hidden = true;
+  customEditorContext = null;
+}
+
+function saveCustomEditor() {
+  if (!customEditorContext) return;
+  const ctx = customEditorContext;
+  const nameVal = (document.getElementById('ce-name').value || '').trim();
+  if (!nameVal) {
+    alert('Inserisci almeno un Nome / Titolo per l\'elemento personalizzato.');
+    return;
+  }
+
+  const subVal = (document.getElementById('ce-subtitle').value || '').trim();
+  const descVal = document.getElementById('ce-desc').value || '';
+
+  const mods = {
+    str: parseInt(document.getElementById('ce-mod-str').value, 10) || 0,
+    dex: parseInt(document.getElementById('ce-mod-dex').value, 10) || 0,
+    con: parseInt(document.getElementById('ce-mod-con').value, 10) || 0,
+    int: parseInt(document.getElementById('ce-mod-int').value, 10) || 0,
+    wis: parseInt(document.getElementById('ce-mod-wis').value, 10) || 0,
+    cha: parseInt(document.getElementById('ce-mod-cha').value, 10) || 0,
+    ac: parseInt(document.getElementById('ce-mod-ac').value, 10) || 0,
+    init: parseInt(document.getElementById('ce-mod-init').value, 10) || 0,
+    hp: parseInt(document.getElementById('ce-mod-hp').value, 10) || 0,
+    speed: parseFloat(document.getElementById('ce-mod-speed').value) || 0
+  };
+
+  if (ctx.target === 'species') {
+    const spSpeed = (document.getElementById('ce-sp-speed').value || '9 m').trim();
+    const spVision = (document.getElementById('ce-sp-vision').value || 'Normale').trim();
+    const spSize = (document.getElementById('ce-sp-size').value || 'Media').trim();
+
+    state.species = nameVal;
+    state.customSpeciesData = {
+      name: nameVal,
+      speed: spSpeed,
+      vision: spVision,
+      size: spSize,
+      desc: descVal,
+      mods
+    };
+    state.speed = spSpeed;
+    state.vision = spVision;
+    state.size = spSize;
+
+    // Aggiorna/aggiunge tratto specie custom in testa
+    state.racialTraitsList = (state.racialTraitsList || []).filter((t) => !t.isSpeciesCustomMain);
+    state.racialTraitsList.unshift({
+      name: `${nameVal} (Specie Custom)`,
+      source: subVal || 'Specie Personalizzata',
+      desc: descVal,
+      pageRef: 'Elemento Personalizzato',
+      isOfficial: false,
+      isSpeciesCustomMain: true,
+      mods
+    });
+    populateDropdownsAndDatalists();
+  } else if (ctx.target === 'background') {
+    state.background = nameVal;
+    state.customBackgroundData = {
+      name: nameVal,
+      desc: descVal,
+      mods
+    };
+    populateDropdownsAndDatalists();
+  } else if (ctx.target === 'alignment') {
+    state.alignment = nameVal;
+    populateDropdownsAndDatalists();
+  } else if (ctx.target === 'weapon') {
+    const wpObj = {
+      name: nameVal,
+      stat: document.getElementById('ce-wp-stat').value || 'str',
+      bonus: '+0',
+      damage: (document.getElementById('ce-wp-damage').value || '1d8 contundenti').trim(),
+      range: (document.getElementById('ce-wp-range').value || '1,5 m').trim(),
+      magicBonus: parseInt(document.getElementById('ce-wp-magic').value, 10) || 0,
+      weight: 1,
+      desc: descVal,
+      pageRef: subVal || 'Arma Personalizzata',
+      isOfficial: false,
+      mods
+    };
+    if (typeof ctx.editIndex === 'number' && state.weaponsList[ctx.editIndex]) {
+      wpObj.weight = state.weaponsList[ctx.editIndex].weight ?? 1;
+      state.weaponsList[ctx.editIndex] = wpObj;
+    } else {
+      state.weaponsList.push(wpObj);
+    }
+  } else if (ctx.target === 'item') {
+    const kind = document.getElementById('ce-item-kind').value || 'gear';
+    const acVal = parseInt(document.getElementById('ce-item-ac').value, 10) || 0;
+    const wgtVal = parseFloat(document.getElementById('ce-item-weight').value) || 0;
+    const qtyVal = parseInt(document.getElementById('ce-item-qty').value, 10) || 1;
+
+    const itemObj = {
+      name: nameVal,
+      qty: qtyVal,
+      weight: wgtVal,
+      kind,
+      acBase: kind !== 'shield' ? acVal : 0,
+      acBonus: kind === 'shield' ? acVal : 0,
+      backpack: kind === 'gear',
+      pocket: false,
+      equipped: kind !== 'gear',
+      desc: descVal,
+      pageRef: subVal || 'Oggetto Personalizzato',
+      isOfficial: false,
+      mods
+    };
+    if (typeof ctx.editIndex === 'number' && state.inventoryList[ctx.editIndex]) {
+      const prev = state.inventoryList[ctx.editIndex];
+      itemObj.backpack = prev.backpack;
+      itemObj.pocket = prev.pocket;
+      itemObj.equipped = prev.equipped;
+      state.inventoryList[ctx.editIndex] = itemObj;
+    } else {
+      state.inventoryList.push(itemObj);
+    }
+  } else if (ctx.target === 'racial_trait') {
+    const entry = {
+      name: nameVal,
+      source: subVal || 'Tratto Custom',
+      desc: descVal,
+      pageRef: 'Tratto Personalizzato',
+      isOfficial: false,
+      mods
+    };
+    if (typeof ctx.editIndex === 'number' && state.racialTraitsList[ctx.editIndex]) {
+      state.racialTraitsList[ctx.editIndex] = entry;
+    } else {
+      state.racialTraitsList.push(entry);
+    }
+  } else if (ctx.target === 'class_feature') {
+    const entry = {
+      name: nameVal,
+      level: subVal || `Liv. ${state.charLevel || 1}`,
+      source: 'Custom',
+      desc: descVal,
+      pageRef: 'Privilegio Personalizzato',
+      isOfficial: false,
+      mods
+    };
+    if (typeof ctx.editIndex === 'number' && state.classFeaturesList[ctx.editIndex]) {
+      state.classFeaturesList[ctx.editIndex] = entry;
+    } else {
+      state.classFeaturesList.push(entry);
+    }
+  } else if (ctx.target === 'feat') {
+    const entry = {
+      name: nameVal,
+      source: subVal || 'Talento Custom',
+      desc: descVal,
+      pageRef: 'Talento Personalizzato',
+      isOfficial: false,
+      mods
+    };
+    if (typeof ctx.editIndex === 'number' && state.featsList[ctx.editIndex]) {
+      state.featsList[ctx.editIndex] = entry;
+    } else {
+      state.featsList.push(entry);
+    }
+  } else if (ctx.target === 'quickref') {
+    const entry = {
+      name: nameVal,
+      source: subVal || 'Custom',
+      desc: descVal,
+      pageRef: 'Riferimento Personalizzato',
+      isOfficial: false,
+      uses: [false, false, false],
+      mods
+    };
+    if (typeof ctx.editIndex === 'number' && state.quickRefList[ctx.editIndex]) {
+      entry.uses = state.quickRefList[ctx.editIndex].uses || [false, false, false];
+      state.quickRefList[ctx.editIndex] = entry;
+    } else {
+      state.quickRefList.push(entry);
+    }
+  } else if (ctx.target === 'spell') {
+    const lvl = ctx.spellLevel ?? 0;
+    const spSlot = state.spells?.[lvl]?.list?.[ctx.editIndex];
+    if (spSlot) {
+      spSlot.name = nameVal;
+      spSlot.desc = descVal;
+      spSlot.pageRef = subVal || 'Incantesimo Personalizzato';
+      spSlot.isOfficial = false;
+      spSlot.mods = mods;
+      renderSpellsGrid();
+    }
+  }
+
+  closeCustomEditor();
+  applyStateToUI();
+  recalculateAllStats();
+  saveArchive(true);
+}
+
+// ============================================================================
+// APPLICAZIONE STATO ALLA UI & BINDING EVENTI
+// ============================================================================
+function applyStateToUI() {
+  populateDropdownsAndDatalists();
+
+  document.querySelectorAll('[data-field]').forEach((el) => {
+    const field = el.dataset.field;
+    const val = state[field];
+    if (el.type === 'checkbox') {
+      el.checked = Boolean(val);
+    } else if (val !== undefined && val !== null) {
+      el.value = val;
+    }
+  });
+
+  document.querySelectorAll('.prof-dot[data-prof-field]').forEach((btn) => {
+    const pf = btn.dataset.profField;
+    btn.dataset.state = String(parseInt(state[pf], 10) || 0);
+  });
+
+  const portraitImg = document.getElementById('portrait-preview');
+  if (portraitImg) {
+    if (state.portraitDataUrl) {
+      portraitImg.src = state.portraitDataUrl;
+      portraitImg.hidden = false;
+    } else {
+      portraitImg.hidden = true;
+    }
+  }
+
+  renderAllStructuredLists();
+  recalculateAllStats();
+}
+
+function bindUIEvents() {
+  // Cambio personaggio
+  const charSel = document.getElementById('select-character');
+  if (charSel) {
+    charSel.addEventListener('change', () => {
+      saveArchive(false);
+      archive.activeId = charSel.value;
+      state = archive.characters[archive.activeId];
+      localStorage.setItem(ARCHIVE_STORAGE_KEY, JSON.stringify(archive));
+      applyStateToUI();
+    });
+  }
+
   document.getElementById('btn-new-char')?.addEventListener('click', createNewCharacter);
   document.getElementById('btn-delete-char')?.addEventListener('click', deleteCurrentCharacter);
 
-  document.getElementById('btn-recalc-ac')?.addEventListener('click', () => {
-    recalculateArmorClassFromWorn();
-    saveToLocalStorage();
-  });
-  document.getElementById('btn-recalc-weapons')?.addEventListener('click', recalculateAllWeapons);
-
-  document.getElementById('btn-add-weapon')?.addEventListener('click', addWeaponItem);
-  document.getElementById('search-weapon')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); addWeaponItem(); }
-  });
-
-  document.getElementById('btn-add-item')?.addEventListener('click', addInventoryItem);
-  document.getElementById('search-item')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); addInventoryItem(); }
-  });
-
-  document.getElementById('btn-add-racial-trait')?.addEventListener('click', addManualRacialTrait);
-  document.getElementById('search-racial-trait')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); addManualRacialTrait(); }
-  });
-
-  document.getElementById('btn-add-class-feature')?.addEventListener('click', addManualClassFeature);
-  document.getElementById('search-class-feature')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); addManualClassFeature(); }
-  });
-
-  document.getElementById('btn-add-feat')?.addEventListener('click', addManualFeat);
-  document.getElementById('search-feat')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); addManualFeat(); }
-  });
-
-  document.getElementById('btn-add-quickref')?.addEventListener('click', addManualQuickRef);
-  document.getElementById('search-quickref')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); addManualQuickRef(); }
-  });
-
-  document.getElementById('btn-close-info-modal')?.addEventListener('click', closeManualInfoModal);
-  document.getElementById('btn-ok-info-modal')?.addEventListener('click', closeManualInfoModal);
-  document.getElementById('btn-save-info-modal')?.addEventListener('click', saveManualInfoModal);
-  document.getElementById('manual-info-modal')?.addEventListener('click', (e) => {
-    if (e.target.id === 'manual-info-modal') closeManualInfoModal();
-  });
-
-  const speciesInput = document.getElementById('input-species');
-  if (speciesInput) {
-    speciesInput.addEventListener('input', (e) => { handleSpeciesAutoFill(e.target.value); recalculateAll(); });
-    speciesInput.addEventListener('change', (e) => { handleSpeciesAutoFill(e.target.value); saveAndRecalc(); });
-  }
-
-  const bgInput = document.getElementById('input-background');
-  if (bgInput) {
-    bgInput.addEventListener('input', (e) => { handleBackgroundAutoFill(e.target.value); recalculateAll(); });
-    bgInput.addEventListener('change', (e) => { handleBackgroundAutoFill(e.target.value); saveAndRecalc(); });
-  }
-
-  document.getElementById('select-lang')?.addEventListener('change', (e) => {
-    charData.lang = e.target.value;
-    buildSpellsGrid();
-    populateFormFromData();
-    renderAllStructuredSections();
-    applyLanguage();
-    saveAndRecalc();
-  });
-
-  document.querySelectorAll('.mini-mode-btn').forEach(btn => {
+  // Navigazione pagine
+  document.querySelectorAll('.page-tabs .tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      charData.p3Override = btn.dataset.p3Mode;
-      saveAndRecalc();
-    });
-  });
-
-  document.getElementById('select-class')?.addEventListener('change', (e) => {
-    const newClass = e.target.value;
-    charData.charClass = newClass;
-    charData.charSubclass = '';
-    charData.isPlaceholder = false;
-    populateSubclassDropdown(newClass, '');
-    applyClassDefaults(newClass, '');
-    saveAndRecalc();
-  });
-
-  document.getElementById('select-subclass')?.addEventListener('change', (e) => {
-    const newSub = e.target.value;
-    charData.charSubclass = newSub;
-    charData.isPlaceholder = false;
-    applyClassDefaults(charData.charClass || '', newSub);
-    saveAndRecalc();
-  });
-
-  document.getElementById('input-level')?.addEventListener('change', () => {
-    updateProgressionByLevel();
-    saveAndRecalc();
-  });
-
-  document.querySelectorAll('.prof-dot').forEach(dot => {
-    dot.addEventListener('click', () => {
-      const key = dot.dataset.profField;
-      const isSave = key.startsWith('prof_save_');
-      const current = parseInt(dot.dataset.state || '0', 10);
-      const next = isSave ? (current === 1 ? 0 : 1) : ((current + 1) % 3);
-      dot.dataset.state = String(next);
-      charData.proficiencies[key] = next;
-      saveAndRecalc();
-    });
-  });
-
-  document.querySelectorAll('[data-field]').forEach(el => {
-    if (el.id === 'select-class' || el.id === 'select-subclass') return;
-    const eventType = (el.type === 'checkbox' || el.tagName === 'SELECT') ? 'change' : 'input';
-    el.addEventListener(eventType, (e) => {
-      const field = e.target.dataset.field;
-      const val = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
-      charData[field] = val;
-      if (val) charData.isPlaceholder = false;
-
-      if (field === 'charName' || field === 'charLevel') refreshCharacterSelector();
-      if (field === 'score_dex' || field === 'score_con' || field === 'score_wis') {
-        recalculateArmorClassFromWorn();
+      document.querySelectorAll('.page-tabs .tab-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.dataset.target;
+      const wrapper = document.querySelector('.sheets-wrapper');
+      if (target === 'all') {
+        wrapper?.classList.add('show-all');
+        document.querySelectorAll('.sheet-page').forEach((p) => p.classList.add('active-page'));
+      } else {
+        wrapper?.classList.remove('show-all');
+        document.querySelectorAll('.sheet-page').forEach((p) => {
+          p.classList.toggle('active-page', p.id === target);
+        });
       }
-      saveAndRecalc();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   });
 
+  // Switch Pagina 4
+  document.querySelectorAll('.mini-mode-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.p3Mode = btn.dataset.p3Mode || 'auto';
+      updatePage4ModeVisibility();
+      saveArchive(true);
+    });
+  });
+
+  // Campi data-field generici
+  document.querySelectorAll('[data-field]').forEach((el) => {
+    const field = el.dataset.field;
+    const evt = (el.tagName === 'SELECT' || el.type === 'checkbox') ? 'change' : 'input';
+    el.addEventListener(evt, () => {
+      if (field === 'species') {
+        if (el.value === '__custom__') {
+          applySpeciesFromCompendium('__custom__');
+          return;
+        }
+        applySpeciesFromCompendium(el.value);
+        return;
+      }
+
+      if (field === 'background') {
+        if (el.value === '__custom__') {
+          applyBackgroundFromCompendium('__custom__');
+          return;
+        }
+        applyBackgroundFromCompendium(el.value);
+        return;
+      }
+
+      if (field === 'alignment') {
+        if (el.value === '__custom__') {
+          openCustomEditor({
+            target: 'alignment',
+            badge: 'ALLINEAMENTO CUSTOM',
+            heading: 'Allineamento Personalizzato',
+            subtitleDefault: 'Allineamento',
+            initialData: { name: state.alignment === '__custom__' ? '' : state.alignment }
+          });
+          return;
+        }
+        state.alignment = el.value;
+        saveArchive(true);
+        return;
+      }
+
+      if (el.type === 'checkbox') {
+        state[field] = el.checked;
+      } else if (el.type === 'number') {
+        state[field] = parseFloat(el.value) || 0;
+      } else {
+        state[field] = el.value;
+      }
+
+      if (field === 'charClass') {
+        state.charSubclass = '';
+        populateSubclassesDropdown();
+        syncClassFeaturesFromCompendium();
+        renderCharacterSelect();
+      } else if (field === 'charLevel') {
+        syncClassFeaturesFromCompendium();
+        renderCharacterSelect();
+      } else if (field === 'charSubclass') {
+        syncClassFeaturesFromCompendium();
+      } else if (field === 'charName') {
+        renderCharacterSelect();
+      }
+
+      recalculateAllStats();
+      saveArchive(true);
+    });
+  });
+
+  // Pallini competenza / maestria (0 -> 1 -> 2)
+  document.querySelectorAll('.prof-dot[data-prof-field]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const pf = btn.dataset.profField;
+      const cur = parseInt(state[pf], 10) || 0;
+      const next = (cur + 1) % 3;
+      state[pf] = next;
+      btn.dataset.state = String(next);
+      recalculateAllStats();
+      saveArchive(true);
+    });
+  });
+
+  // Ricalcolo manuale CA & Armi
+  document.getElementById('btn-recalc-ac')?.addEventListener('click', () => {
+    const protEl = document.getElementById('textarea-armor-protections');
+    if (protEl) protEl.dataset.autoGenerated = '1';
+    recalculateACFromInventory();
+    saveArchive(true);
+  });
+
+  document.getElementById('btn-recalc-weapons')?.addEventListener('click', () => {
+    recalculateAllStats();
+    saveArchive(true);
+  });
+
+  // Aggiunta Arma (dal manuale o Editor Custom se vuoto/non trovato)
+  document.getElementById('btn-add-weapon')?.addEventListener('click', () => {
+    const q = (document.getElementById('search-weapon')?.value || '').trim();
+    if (!q) {
+      openCustomEditor({
+        target: 'weapon',
+        badge: 'NUOVA ARMA CUSTOM',
+        heading: 'Crea Arma Personalizzata',
+        initialData: { name: '' }
+      });
+      return;
+    }
+    const found = getAllWeaponsCatalog().find((w) => w.name.toLowerCase() === q.toLowerCase());
+    if (found) {
+      state.weaponsList.push({
+        name: found.name,
+        stat: found.stat || 'str',
+        bonus: '+0',
+        damage: found.damage,
+        range: found.range,
+        weight: found.weight || 0,
+        magicBonus: 0,
+        desc: found.desc,
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        isOfficial: true,
+        mods: emptyCustomMods()
+      });
+      document.getElementById('search-weapon').value = '';
+      recalculateAllStats();
+      saveArchive(true);
+    } else {
+      openCustomEditor({
+        target: 'weapon',
+        badge: 'NUOVA ARMA CUSTOM',
+        heading: 'Crea Arma Personalizzata',
+        initialData: { name: q }
+      });
+      document.getElementById('search-weapon').value = '';
+    }
+  });
+
+  // Aggiunta Tratto Razziale / Specie
+  document.getElementById('btn-add-racial-trait')?.addEventListener('click', () => {
+    const q = (document.getElementById('search-racial-trait')?.value || '').trim();
+    const comp = getCompendium();
+    const spEntry = Object.entries(comp.species || {}).find(
+      ([k, v]) => k.toLowerCase() === q.toLowerCase() || (v.name?.it || '').toLowerCase() === q.toLowerCase()
+    );
+    if (spEntry) {
+      const [k, v] = spEntry;
+      (v.traitsList || []).forEach((t) => {
+        state.racialTraitsList.push({
+          name: t.name,
+          source: v.name?.it || k,
+          desc: t.desc,
+          pageRef: t.pageRef || v.pageRef || 'PHB 2024',
+          isOfficial: true,
+          mods: emptyCustomMods()
+        });
+      });
+      document.getElementById('search-racial-trait').value = '';
+      renderRacialTraitsList();
+      recalculateAllStats();
+      saveArchive(true);
+      return;
+    }
+
+    openCustomEditor({
+      target: 'racial_trait',
+      badge: 'NUOVO TRATTO CUSTOM',
+      heading: 'Crea Tratto Razziale / Specie Custom',
+      initialData: { name: q }
+    });
+    if (document.getElementById('search-racial-trait')) {
+      document.getElementById('search-racial-trait').value = '';
+    }
+  });
+
+  // Aggiunta Privilegio di Classe / Sottoclasse
+  document.getElementById('btn-add-class-feature')?.addEventListener('click', () => {
+    const q = (document.getElementById('search-class-feature')?.value || '').trim();
+    const comp = getCompendium();
+    let foundFeat = null;
+
+    Object.values(comp.classes || {}).forEach((cls) => {
+      (cls.features || []).forEach((f) => {
+        if (f.name.toLowerCase() === q.toLowerCase()) foundFeat = { ...f, source: cls.name?.it || '' };
+      });
+      Object.values(cls.subclasses || {}).forEach((sub) => {
+        (sub.features || []).forEach((sf) => {
+          if (sf.name.toLowerCase() === q.toLowerCase()) foundFeat = { ...sf, source: sub.name?.it || '' };
+        });
+      });
+    });
+
+    if (foundFeat) {
+      state.classFeaturesList.push({
+        name: foundFeat.name,
+        level: `Liv. ${foundFeat.level || 1}`,
+        source: foundFeat.source,
+        desc: foundFeat.desc,
+        pageRef: foundFeat.pageRef || 'Manuale del Giocatore 2024 (PHB)',
+        isOfficial: true,
+        mods: emptyCustomMods()
+      });
+      document.getElementById('search-class-feature').value = '';
+      renderClassFeaturesList();
+      recalculateAllStats();
+      saveArchive(true);
+    } else {
+      openCustomEditor({
+        target: 'class_feature',
+        badge: 'NUOVO PRIVILEGIO CUSTOM',
+        heading: 'Crea Privilegio di Classe / Sottoclasse Custom',
+        initialData: { name: q }
+      });
+      if (document.getElementById('search-class-feature')) {
+        document.getElementById('search-class-feature').value = '';
+      }
+    }
+  });
+
+  // Aggiunta Talento
+  document.getElementById('btn-add-feat')?.addEventListener('click', () => {
+    const q = (document.getElementById('search-feat')?.value || '').trim();
+    const featsCat = getAllFeatsCatalog();
+    const match = Object.values(featsCat).find(
+      (f) => (f.name?.it || '').toLowerCase() === q.toLowerCase() || (f.name?.en || '').toLowerCase() === q.toLowerCase()
+    );
+    if (match) {
+      state.featsList.push({
+        name: match.name?.[currentLang] || match.name?.it || q,
+        source: match.cat || 'Talento 2024',
+        desc: match.desc || '',
+        pageRef: match.pageRef || 'Manuale del Giocatore 2024 (PHB)',
+        isOfficial: true,
+        mods: emptyCustomMods()
+      });
+      document.getElementById('search-feat').value = '';
+      renderFeatsList();
+      recalculateAllStats();
+      saveArchive(true);
+    } else {
+      openCustomEditor({
+        target: 'feat',
+        badge: 'NUOVO TALENTO CUSTOM',
+        heading: 'Crea Talento Personalizzato',
+        initialData: { name: q }
+      });
+      if (document.getElementById('search-feat')) {
+        document.getElementById('search-feat').value = '';
+      }
+    }
+  });
+
+  // Aggiunta Oggetto / Armatura
+  document.getElementById('btn-add-item')?.addEventListener('click', () => {
+    const q = (document.getElementById('search-item')?.value || '').trim();
+    const found = getAllItemsCatalog().find((it) => it.name.toLowerCase() === q.toLowerCase());
+    if (found) {
+      state.inventoryList.push({
+        ...found,
+        isOfficial: true,
+        pageRef: found.pageRef || 'Manuale del Giocatore 2024 (PHB)',
+        mods: emptyCustomMods()
+      });
+      document.getElementById('search-item').value = '';
+      renderInventoryList();
+      recalculateAllStats();
+      saveArchive(true);
+    } else {
+      openCustomEditor({
+        target: 'item',
+        badge: 'NUOVO OGGETTO CUSTOM',
+        heading: 'Crea Oggetto o Armatura Personalizzata',
+        initialData: { name: q }
+      });
+      if (document.getElementById('search-item')) {
+        document.getElementById('search-item').value = '';
+      }
+    }
+  });
+
+  // Aggiunta Riferimento Rapido
+  document.getElementById('btn-add-quickref')?.addEventListener('click', () => {
+    const q = (document.getElementById('search-quickref')?.value || '').trim();
+    if (!q) {
+      openCustomEditor({
+        target: 'quickref',
+        badge: 'NUOVO RIFERIMENTO CUSTOM',
+        heading: 'Crea Potere / Risorsa Rapida Custom',
+        initialData: { name: '' }
+      });
+      return;
+    }
+
+    const featsCat = getAllFeatsCatalog();
+    const matchFeat = Object.values(featsCat).find((f) => (f.name?.it || '').toLowerCase() === q.toLowerCase());
+    if (matchFeat) {
+      state.quickRefList.push({
+        name: matchFeat.name?.it || q,
+        source: matchFeat.cat || 'Talento',
+        desc: matchFeat.desc || '',
+        pageRef: matchFeat.pageRef || 'PHB 2024',
+        isOfficial: true,
+        uses: [false, false, false],
+        mods: emptyCustomMods()
+      });
+      document.getElementById('search-quickref').value = '';
+      renderQuickRefList();
+      saveArchive(true);
+      return;
+    }
+
+    openCustomEditor({
+      target: 'quickref',
+      badge: 'NUOVO RIFERIMENTO CUSTOM',
+      heading: 'Crea Potere / Risorsa Rapida Custom',
+      initialData: { name: q }
+    });
+    document.getElementById('search-quickref').value = '';
+  });
+
+  // Ritratto personaggio
   document.getElementById('input-portrait')?.addEventListener('change', (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = (ev) => {
-      charData.portraitBase64 = ev.target.result;
-      renderPortrait();
-      saveToLocalStorage();
+    reader.onload = () => {
+      state.portraitDataUrl = String(reader.result || '');
+      applyStateToUI();
+      saveArchive(true);
     };
     reader.readAsDataURL(file);
   });
 
-  document.getElementById('btn-print')?.addEventListener('click', () => window.print());
-  document.getElementById('btn-export-pdf')?.addEventListener('click', exportSmartPdf);
-  document.getElementById('input-import-pdf')?.addEventListener('change', importSmartPdf);
-  document.getElementById('btn-firebase-sync')?.addEventListener('click', configureOrSyncFirebase);
-}
-
-// =========================================================================
-// ARCHIVIO MULTI-PERSONAGGIO, BLACKLIST ELIMINATI, LINGUA E DROPDOWN
-// =========================================================================
-function loadDeletedIds() {
-  try {
-    const raw = localStorage.getItem(DELETED_IDS_STORAGE_KEY);
-    if (raw) {
-      const arr = JSON.parse(raw);
-      if (Array.isArray(arr)) deletedCharacterIds = new Set(arr);
+  // Popup Info (i)
+  document.getElementById('btn-close-info-modal')?.addEventListener('click', closeInfoModal);
+  document.getElementById('btn-ok-info-modal')?.addEventListener('click', closeInfoModal);
+  document.getElementById('btn-save-info-modal')?.addEventListener('click', () => {
+    if (activeInfoTarget?.onSaveCustom) {
+      const txt = document.getElementById('modal-info-desc-custom')?.value || '';
+      activeInfoTarget.onSaveCustom(txt);
     }
-  } catch (err) {}
-}
+    closeInfoModal();
+  });
+  document.getElementById('btn-edit-custom-from-info')?.addEventListener('click', () => {
+    const fn = activeInfoTarget?.onOpenEditor;
+    closeInfoModal();
+    if (typeof fn === 'function') fn();
+  });
 
-function saveDeletedIds() {
-  try {
-    localStorage.setItem(DELETED_IDS_STORAGE_KEY, JSON.stringify(Array.from(deletedCharacterIds)));
-  } catch (err) {}
-}
+  // Popup Editor Custom
+  document.getElementById('btn-close-custom-editor')?.addEventListener('click', closeCustomEditor);
+  document.getElementById('btn-cancel-custom-editor')?.addEventListener('click', closeCustomEditor);
+  document.getElementById('btn-save-custom-editor')?.addEventListener('click', saveCustomEditor);
 
-function loadArchiveFromStorage() {
-  try {
-    const rawArchive = localStorage.getItem(ARCHIVE_STORAGE_KEY);
-    if (rawArchive) {
-      const parsed = JSON.parse(rawArchive);
-      if (parsed && parsed.characters) {
-        // Filtra eventuali ID già marcati come eliminati
-        Object.keys(parsed.characters).forEach(id => {
-          if (deletedCharacterIds.has(id)) delete parsed.characters[id];
-        });
+  // Sync Firebase Cloud (con aggiornamento branche dnd_2024)
+  document.getElementById('btn-firebase-sync')?.addEventListener('click', () => {
+    syncWithFirebaseCloud(true);
+  });
 
-        if (Object.keys(parsed.characters).length > 0) {
-          archiveState = parsed;
-          const activeId = archiveState.activeId && archiveState.characters[archiveState.activeId]
-            ? archiveState.activeId
-            : Object.keys(archiveState.characters)[0];
-          archiveState.activeId = activeId;
-          const loaded = archiveState.characters[activeId];
-          charData = {
-            ...createEmptyCharData(loaded.lang || 'it', loaded.firebaseUrl || DEFAULT_FIREBASE_URL),
-            ...loaded,
-            firebaseUrl: loaded.firebaseUrl || DEFAULT_FIREBASE_URL,
-            proficiencies: loaded.proficiencies || {},
-            spentPips: loaded.spentPips || {},
-            weaponsList: loaded.weaponsList || [],
-            inventoryList: loaded.inventoryList || [],
-            racialTraitsList: loaded.racialTraitsList || [],
-            classFeaturesList: loaded.classFeaturesList || [],
-            featsList: loaded.featsList || [],
-            quickRefList: loaded.quickRefList || []
-          };
-          return;
-        }
+  // Stampa
+  document.getElementById('btn-print')?.addEventListener('click', () => {
+    window.print();
+  });
+
+  // Esportazione / Importazione PDF Smart (JSON incorporato nei metadati/subject via pdf-lib)
+  document.getElementById('btn-export-pdf')?.addEventListener('click', async () => {
+    try {
+      const { PDFDocument, StandardFonts, rgb } = PDFLib;
+      const pdfDoc = await PDFDocument.create();
+      const page = pdfDoc.addPage([595.28, 841.89]);
+      const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+      const regular = await pdfDoc.embedFont(StandardFonts.Helvetica);
+
+      const title = `Scheda D&D 5.5e - ${state.charName || 'Personaggio'}`;
+      pdfDoc.setTitle(title);
+      pdfDoc.setSubject('DND55E_SMART_JSON:' + JSON.stringify(state));
+
+      page.drawText(title, { x: 40, y: 790, size: 16, font, color: rgb(0.48, 0.11, 0.11) });
+      page.drawText(`Classe: ${state.charClass || '—'} | Livello: ${state.charLevel || 1} | Specie: ${state.species || '—'}`, {
+        x: 40, y: 765, size: 11, font: regular, color: rgb(0.15, 0.15, 0.15)
+      });
+      page.drawText(`CA: ${state.ac || 10} | PF Max: ${state.hpMax || 10} | Iniziativa: ${state.initiative || '+0'}`, {
+        x: 40, y: 745, size: 11, font: regular, color: rgb(0.15, 0.15, 0.15)
+      });
+
+      const bytes = await pdfDoc.save();
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(state.charName || 'scheda_dnd_55e').replace(/\s+/g, '_')}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      console.error('Export PDF:', e);
+      alert('Impossibile generare il PDF Smart in questo browser.');
+    }
+  });
+
+  document.getElementById('input-import-pdf')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const buf = await file.arrayBuffer();
+      const pdfDoc = await PDFLib.PDFDocument.load(buf);
+      const subj = pdfDoc.getSubject() || '';
+      const prefix = 'DND55E_SMART_JSON:';
+      if (!subj.startsWith(prefix)) {
+        alert('Questo PDF non contiene dati Smart D&D 5.5e incorporati.');
+        return;
       }
-    }
-
-    charData = createEmptyCharData('it', DEFAULT_FIREBASE_URL);
-    archiveState.activeId = charData.id;
-    archiveState.characters[charData.id] = charData;
-    saveArchiveToStorage();
-  } catch (err) {}
-}
-
-function saveArchiveToStorage() {
-  try {
-    if (!charData.id) charData.id = 'char_' + Date.now();
-    if (deletedCharacterIds.has(charData.id)) return;
-    archiveState.activeId = charData.id;
-    archiveState.characters[charData.id] = { ...charData };
-    localStorage.setItem(ARCHIVE_STORAGE_KEY, JSON.stringify(archiveState));
-  } catch (err) {}
-}
-
-function refreshCharacterSelector() {
-  const selector = document.getElementById('select-character');
-  if (!selector) return;
-  const lang = getLang();
-  selector.innerHTML = '';
-
-  const allChars = Object.values(archiveState.characters);
-  allChars.forEach(c => {
-    const opt = document.createElement('option');
-    opt.value = c.id;
-    if (c.isPlaceholder && allChars.length === 1 && !c.charName && !c.charClass) {
-      opt.textContent = lang === 'en' ? '— Empty Sheet (No Saved Hero) —' : '— Scheda Vuota (Nessun PG salvato) —';
-    } else {
-      const name = (c.charName && c.charName.trim()) ? c.charName.trim() : (lang === 'en' ? 'Unnamed Hero' : 'Personaggio Senza Nome');
-      const clsObj = BASE_CLASSES_55E[c.charClass];
-      const clsLabel = clsObj ? ` • ${clsObj.label[lang]}` : '';
-      const lvl = c.charLevel || 1;
-      opt.textContent = `${name} (Lv.${lvl}${clsLabel})`;
-    }
-    if (c.id === charData.id) opt.selected = true;
-    selector.appendChild(opt);
-  });
-}
-
-function switchCharacter(targetId) {
-  if (!targetId || !archiveState.characters[targetId]) return;
-  saveArchiveToStorage();
-
-  const target = archiveState.characters[targetId];
-  charData = {
-    ...createEmptyCharData(target.lang || getLang(), target.firebaseUrl || charData.firebaseUrl || DEFAULT_FIREBASE_URL),
-    ...target,
-    proficiencies: target.proficiencies || {},
-    spentPips: target.spentPips || {},
-    weaponsList: target.weaponsList || [],
-    inventoryList: target.inventoryList || [],
-    racialTraitsList: target.racialTraitsList || [],
-    classFeaturesList: target.classFeaturesList || [],
-    featsList: target.featsList || [],
-    quickRefList: target.quickRefList || []
-  };
-  archiveState.activeId = charData.id;
-  localStorage.setItem(ARCHIVE_STORAGE_KEY, JSON.stringify(archiveState));
-
-  const langSel = document.getElementById('select-lang');
-  if (langSel) langSel.value = getLang();
-
-  buildSpellsGrid();
-  populateClassDropdown(charData.charClass || '');
-  populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
-  populateFormFromData();
-  renderAllStructuredSections();
-  applyLanguage();
-  recalculateAll();
-  refreshCharacterSelector();
-}
-
-function createNewCharacter() {
-  saveArchiveToStorage();
-  const newChar = createEmptyCharData(getLang(), charData.firebaseUrl || DEFAULT_FIREBASE_URL);
-  newChar.isPlaceholder = false;
-  charData = newChar;
-  archiveState.activeId = newChar.id;
-  archiveState.characters[newChar.id] = newChar;
-  saveArchiveToStorage();
-
-  buildSpellsGrid();
-  populateClassDropdown('');
-  populateSubclassDropdown('', '');
-  populateFormFromData();
-  renderAllStructuredSections();
-  applyLanguage();
-  recalculateAll();
-  refreshCharacterSelector();
-  scheduleCloudAutoSync();
-}
-
-async function deleteCurrentCharacter() {
-  const lang = getLang();
-  const totalCount = Object.keys(archiveState.characters).length;
-  const name = (charData.charName && charData.charName.trim())
-    ? charData.charName.trim()
-    : (lang === 'en' ? 'this sheet' : 'questa scheda');
-
-  const msg = totalCount > 1
-    ? (lang === 'en' ? `Delete "${name}" permanently from local & Firebase?` : `Eliminare definitivamente "${name}" da locale e da Firebase?`)
-    : (lang === 'en' ? `Delete "${name}" from Firebase and reset the sheet?` : `Eliminare "${name}" da Firebase e azzerare la scheda?`);
-
-  if (!window.confirm(msg)) return;
-
-  // Annulla eventuale auto-sync pendente prima della DELETE
-  clearTimeout(cloudSyncTimer);
-
-  const deletedId = charData.id;
-  deletedCharacterIds.add(deletedId);
-  saveDeletedIds();
-
-  delete archiveState.characters[deletedId];
-  localStorage.setItem(ARCHIVE_STORAGE_KEY, JSON.stringify(archiveState));
-
-  // Rimuove fisicamente il nodo characters/<deletedId>.json su Firebase
-  await deleteCharacterFromCloud(deletedId);
-
-  const remainingIds = Object.keys(archiveState.characters);
-  if (remainingIds.length > 0) {
-    switchCharacter(remainingIds[0]);
-  } else {
-    const freshChar = createEmptyCharData(lang, charData.firebaseUrl || DEFAULT_FIREBASE_URL);
-    freshChar.isPlaceholder = true;
-    charData = freshChar;
-    archiveState.activeId = freshChar.id;
-    archiveState.characters = { [freshChar.id]: freshChar };
-    saveArchiveToStorage();
-
-    buildSpellsGrid();
-    populateClassDropdown('');
-    populateSubclassDropdown('', '');
-    populateFormFromData();
-    renderAllStructuredSections();
-    applyLanguage();
-    recalculateAll();
-    refreshCharacterSelector();
-  }
-
-  const status = document.getElementById('sync-status');
-  if (status) {
-    status.textContent = lang === 'en' ? '🗑️ Deleted from local & Firebase' : '🗑️ Eliminato da locale e Firebase';
-  }
-}
-
-function applyLanguage() {
-  const lang = getLang();
-  document.documentElement.lang = lang;
-
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.dataset.i18n;
-    if (I18N[lang][key]) el.textContent = I18N[lang][key];
-  });
-
-  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
-    const key = el.dataset.i18nPh;
-    if (I18N[lang][key]) el.placeholder = I18N[lang][key];
-  });
-
-  document.querySelectorAll('[data-i18n-skill]').forEach(el => {
-    const sk = el.dataset.i18nSkill;
-    if (I18N[lang].skills[sk]) el.textContent = I18N[lang].skills[sk];
-  });
-
-  populateClassDropdown(charData.charClass || '');
-  populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
-  populateDatalistsFromCompendium();
-  refreshCharacterSelector();
-}
-
-function populateClassDropdown(selectedClass = '') {
-  const clsSelect = document.getElementById('select-class');
-  if (!clsSelect) return;
-  const lang = getLang();
-
-  clsSelect.innerHTML = `<option value="">${t('chooseClass')}</option>`;
-  Object.entries(BASE_CLASSES_55E).forEach(([key, obj]) => {
-    const opt = document.createElement('option');
-    opt.value = key;
-    opt.textContent = obj.label[lang];
-    if (key === selectedClass) opt.selected = true;
-    clsSelect.appendChild(opt);
-  });
-}
-
-function populateSubclassDropdown(classKey, selectedSub = '') {
-  const subSelect = document.getElementById('select-subclass');
-  if (!subSelect) return;
-  const lang = getLang();
-
-  const info = BASE_CLASSES_55E[classKey];
-  subSelect.innerHTML = `<option value="">${t('chooseSubclass')}</option>`;
-  if (!info || !info.subclasses) return;
-
-  Object.entries(info.subclasses).forEach(([subKey, subObj]) => {
-    const opt = document.createElement('option');
-    opt.value = subKey;
-    opt.textContent = subObj.label[lang];
-    if (subKey === selectedSub) opt.selected = true;
-    subSelect.appendChild(opt);
-  });
-}
-
-function saveAndRecalc() {
-  recalculateAll();
-  saveToLocalStorage();
-}
-
-function saveToLocalStorage() {
-  charData.updatedAt = new Date().toISOString();
-  saveArchiveToStorage();
-  const status = document.getElementById('sync-status');
-  if (status) {
-    const prefix = getLang() === 'en' ? 'Saved locally • ' : 'Salvato in locale • ';
-    status.textContent = prefix + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  }
-  if (!charData.isPlaceholder && !deletedCharacterIds.has(charData.id)) {
-    scheduleCloudAutoSync();
-  }
-}
-
-function populateFormFromData() {
-  document.querySelectorAll('[data-field]').forEach(el => {
-    const field = el.dataset.field;
-    if (el.type === 'checkbox') {
-      el.checked = Boolean(charData[field]);
-    } else {
-      el.value = charData[field] !== undefined ? charData[field] : '';
+      const imported = JSON.parse(subj.slice(prefix.length));
+      const newId = 'char_' + Date.now();
+      unmarkCharacterIdDeleted(newId);
+      archive.characters[newId] = { ...createDefaultCharacterData(), ...imported };
+      archive.activeId = newId;
+      state = archive.characters[newId];
+      saveArchive(true);
+      renderCharacterSelect();
+      applyStateToUI();
+      alert('Personaggio importato dal PDF Smart!');
+    } catch (err) {
+      console.error('Import PDF:', err);
+      alert('Errore durante la lettura del PDF Smart.');
+    } finally {
+      e.target.value = '';
     }
   });
-
-  document.querySelectorAll('.prof-dot').forEach(dot => {
-    const key = dot.dataset.profField;
-    dot.dataset.state = String(charData.proficiencies[key] || 0);
-  });
-
-  renderPortrait();
 }
 
-function renderPortrait() {
-  const img = document.getElementById('portrait-preview');
-  if (!img) return;
-  if (charData.portraitBase64) {
-    img.src = charData.portraitBase64;
-    img.hidden = false;
-  } else {
-    img.hidden = true;
-  }
-}
+// ============================================================================
+// AVVIO APPLICAZIONE & SERVICE WORKER
+// ============================================================================
+document.addEventListener('DOMContentLoaded', () => {
+  renderCharacterSelect();
+  bindUIEvents();
+  applyStateToUI();
 
-// =========================================================================
-// ESPORTAZIONE E IMPORTAZIONE PDF SMART CON PDF-LIB
-// =========================================================================
-function sanitizeWinAnsi(text) {
-  return String(text || '')
-    .replace(/[—–]/g, '-')
-    .replace(/[’‘]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/•/g, '*')
-    .replace(/[^\x09\x0A\x0D\x20-\xFF]/g, '');
-}
-
-function wrapTextLines(text, font, fontSize, maxWidth) {
-  const clean = sanitizeWinAnsi(text);
-  const paragraphs = clean.split(/\r?\n/);
-  const lines = [];
-
-  paragraphs.forEach(para => {
-    if (!para.trim()) { lines.push(''); return; }
-    const words = para.split(/\s+/);
-    let current = '';
-    words.forEach(word => {
-      const test = current ? `${current} ${word}` : word;
-      if (font.widthOfTextAtSize(test, fontSize) <= maxWidth) {
-        current = test;
-      } else {
-        if (current) lines.push(current);
-        current = word;
-      }
-    });
-    if (current) lines.push(current);
-  });
-
-  return lines;
-}
-
-async function exportSmartPdf() {
-  if (typeof PDFLib === 'undefined') return;
-  saveArchiveToStorage();
-  const { PDFDocument, StandardFonts, rgb } = PDFLib;
-  const pdfDoc = await PDFDocument.create();
-  const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
-  const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-
-  const lang = getLang();
-  const charName = (charData.charName && charData.charName.trim()) ? charData.charName.trim() : 'Personaggio D&D 5.5e';
-  const clsObj = BASE_CLASSES_55E[charData.charClass];
-  const clsName = clsObj ? clsObj.label[lang] : (charData.charClass || '—');
-  const lvl = charData.charLevel || 1;
-
-  const payload = JSON.stringify({ format: 'dnd55e-smart-pdf-v2', exportedAt: new Date().toISOString(), charData });
-  pdfDoc.setTitle(sanitizeWinAnsi(`${charName} - D&D 5.5e`));
-  pdfDoc.setSubject('DND55E_SMART_SHEET');
-  pdfDoc.setKeywords([btoa(unescape(encodeURIComponent(payload)))]);
-
-  const PAGE_W = 595.28, PAGE_H = 841.89, MARGIN = 38, CONTENT_W = PAGE_W - MARGIN * 2;
-  const crimson = rgb(0.48, 0.11, 0.11), darkInk = rgb(0.11, 0.10, 0.09), tintBg = rgb(0.95, 0.93, 0.90);
-
-  let page = pdfDoc.addPage([PAGE_W, PAGE_H]);
-  let y = PAGE_H - MARGIN;
-
-  const ensureSpace = (needed) => {
-    if (y - needed < MARGIN) { page = pdfDoc.addPage([PAGE_W, PAGE_H]); y = PAGE_H - MARGIN; }
-  };
-
-  const drawSection = (title) => {
-    ensureSpace(26);
-    y -= 6;
-    page.drawRectangle({ x: MARGIN, y: y - 4, width: CONTENT_W, height: 18, color: tintBg });
-    page.drawText(sanitizeWinAnsi(title.toUpperCase()), { x: MARGIN + 6, y: y + 1, size: 9.5, font: fontBold, color: crimson });
-    y -= 18;
-  };
-
-  const drawLine = (label, value) => {
-    if (!value) return;
-    const lbl = sanitizeWinAnsi(`${label}: `);
-    const lblW = fontBold.widthOfTextAtSize(lbl, 9.5);
-    const lines = wrapTextLines(String(value), fontRegular, 9.5, CONTENT_W - lblW - 4);
-    ensureSpace(lines.length * 13 + 6);
-    page.drawText(lbl, { x: MARGIN, y, size: 9.5, font: fontBold, color: darkInk });
-    lines.forEach((ln, i) => {
-      if (i > 0) ensureSpace(13);
-      page.drawText(ln, { x: i === 0 ? MARGIN + lblW : MARGIN + 10, y, size: 9.5, font: fontRegular, color: darkInk });
-      y -= 13;
-    });
-    y -= 2;
-  };
-
-  page.drawRectangle({ x: MARGIN, y: y - 40, width: CONTENT_W, height: 46, color: crimson });
-  page.drawText(sanitizeWinAnsi(charName.toUpperCase()), { x: MARGIN + 12, y: y - 16, size: 15, font: fontBold, color: rgb(1, 1, 1) });
-  page.drawText(sanitizeWinAnsi(`${clsName} • Liv. ${lvl} • ${charData.species || ''} • ${charData.background || ''}`), { x: MARGIN + 12, y: y - 32, size: 9.5, font: fontRegular, color: rgb(0.95, 0.9, 0.9) });
-  y -= 54;
-
-  drawSection('Parametri Vitali & Caratteristiche');
-  drawLine('Combattimento', `CA ${charData.ac || 10} | PF ${charData.hpCurrent || 10}/${charData.hpMax || 10} | Velocita ${charData.speed || '9 m'}`);
-  drawLine('Caratteristiche', `FOR ${charData.score_str} | DES ${charData.score_dex} | COS ${charData.score_con} | INT ${charData.score_int} | SAG ${charData.score_wis} | CAR ${charData.score_cha}`);
-
-  if (charData.weaponsList?.length) {
-    drawSection('Armi & Munizioni');
-    charData.weaponsList.forEach(w => drawLine(w.name, `${w.bonus} | ${w.dmg} | Gittata ${w.range}`));
-  }
-
-  if (charData.racialTraitsList?.length || charData.classFeaturesList?.length || charData.featsList?.length) {
-    drawSection('Tratti Razziali, Privilegi di Classe & Talenti');
-    [...(charData.racialTraitsList || []), ...(charData.classFeaturesList || []), ...(charData.featsList || [])]
-      .forEach(f => drawLine(f.name, f.desc));
-  }
-
-  if (charData.inventoryList?.length) {
-    drawSection('Equipaggiamento & Inventario');
-    charData.inventoryList.forEach(it => drawLine(`${it.name} (x${it.qty})`, `${it.weight} kg${it.worn ? ' [Indossato]' : ''}`));
-  }
-
-  const pdfBytes = await pdfDoc.save();
-  const blob = new Blob([pdfBytes], { type: 'application/pdf' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${charName.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_dnd55e.pdf`;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-async function importSmartPdf(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  try {
-    const arrayBuffer = await file.arrayBuffer();
-    const pdfDoc = await PDFLib.PDFDocument.load(arrayBuffer);
-    const rawKeywords = pdfDoc.getKeywords();
-    if (!rawKeywords) return alert('Questo PDF non contiene dati salvati da questa app.');
-    const parsed = JSON.parse(decodeURIComponent(escape(atob(rawKeywords.trim()))));
-    if (!parsed?.charData) return;
-
-    const imported = parsed.charData;
-    const newId = 'char_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-    charData = {
-      ...createEmptyCharData(imported.lang || getLang(), charData.firebaseUrl || DEFAULT_FIREBASE_URL),
-      ...imported,
-      id: newId,
-      isPlaceholder: false,
-      updatedAt: new Date().toISOString()
-    };
-    archiveState.activeId = charData.id;
-    archiveState.characters[charData.id] = { ...charData };
-    saveArchiveToStorage();
-    scheduleCloudAutoSync();
-
-    buildSpellsGrid();
-    populateClassDropdown(charData.charClass || '');
-    populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
-    populateFormFromData();
-    renderAllStructuredSections();
-    applyLanguage();
-    recalculateAll();
-    refreshCharacterSelector();
-  } catch (err) {
-    alert('Impossibile leggere i dati dal PDF.');
-  } finally {
-    e.target.value = '';
-  }
-}
-
-// =========================================================================
-// FIREBASE REALTIME DATABASE SYNC (CHARACTERS + BRANCHE MODULARI dnd_2024/)
-// =========================================================================
-let cloudSyncTimer = null;
-
-function scheduleCloudAutoSync() {
-  if (!charData.firebaseUrl || charData.isPlaceholder || deletedCharacterIds.has(charData.id)) return;
-  clearTimeout(cloudSyncTimer);
-  cloudSyncTimer = setTimeout(() => pushActiveCharacterToCloud(true), 1500);
-}
-
-async function pushActiveCharacterToCloud(silent = false) {
-  const baseUrl = charData.firebaseUrl;
-  if (!baseUrl || !charData.id || charData.isPlaceholder || deletedCharacterIds.has(charData.id)) return;
-  const status = document.getElementById('sync-status');
-  try {
-    const res = await fetch(`${baseUrl}/characters/${encodeURIComponent(charData.id)}.json`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...charData, updatedAt: charData.updatedAt || new Date().toISOString() })
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    if (status) status.textContent = '☁️ Cloud sincronizzato • ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  } catch (err) {
-    if (!silent && status) status.textContent = '⚠️ Errore sync Cloud';
-  }
-}
-
-async function deleteCharacterFromCloud(charId) {
-  const baseUrl = charData.firebaseUrl || DEFAULT_FIREBASE_URL;
-  if (!baseUrl || !charId) return;
-  try {
-    await fetch(`${baseUrl}/characters/${encodeURIComponent(charId)}.json`, { method: 'DELETE' });
-  } catch (err) {}
-}
-
-async function configureOrSyncFirebase() {
-  const currentUrl = charData.firebaseUrl || DEFAULT_FIREBASE_URL;
-  const url = prompt('URL Firebase Realtime Database (sincronizza personaggi e branche dnd_2024):', currentUrl);
-  if (url === null) return;
-  const cleanUrl = url.trim().replace(/\/+$/, '');
-  if (!cleanUrl) return;
-
-  charData.firebaseUrl = cleanUrl;
-  Object.values(archiveState.characters).forEach(c => { c.firebaseUrl = cleanUrl; });
-  saveArchiveToStorage();
-
-  try {
-    // 1. Pubblica e aggiorna tutte le branche modulari su dnd_2024/
-    await publishModularBranchesToFirebase(cleanUrl);
-
-    // 2. Scarica personaggi remoti ed elimina eventuali record nella blacklist
-    const charsRes = await fetch(`${cleanUrl}/characters.json`);
-    if (!charsRes.ok) throw new Error(`HTTP ${charsRes.status}`);
-    const cloudChars = (await charsRes.json()) || {};
-
-    for (const [id, remoteChar] of Object.entries(cloudChars)) {
-      if (deletedCharacterIds.has(id)) {
-        await fetch(`${cleanUrl}/characters/${encodeURIComponent(id)}.json`, { method: 'DELETE' });
-        continue;
-      }
-      if (!remoteChar || typeof remoteChar !== 'object' || remoteChar.isPlaceholder) continue;
-      const localChar = archiveState.characters[id];
-      if (!localChar || new Date(remoteChar.updatedAt || 0) > new Date(localChar.updatedAt || 0)) {
-        archiveState.characters[id] = { ...createEmptyCharData('it', cleanUrl), ...remoteChar, id, firebaseUrl: cleanUrl };
-      }
-    }
-
-    if (archiveState.characters[charData.id]) {
-      charData = { ...createEmptyCharData('it', cleanUrl), ...archiveState.characters[charData.id], firebaseUrl: cleanUrl };
-    }
-
-    const payloadToPush = {};
-    Object.entries(archiveState.characters).forEach(([id, c]) => {
-      if (!c.isPlaceholder && !deletedCharacterIds.has(id)) payloadToPush[id] = c;
-    });
-
-    await fetch(`${cleanUrl}/characters.json`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payloadToPush)
-    });
-
-    saveArchiveToStorage();
-    buildSpellsGrid();
-    populateClassDropdown(charData.charClass || '');
-    populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
-    populateFormFromData();
-    renderAllStructuredSections();
-    applyLanguage();
-    recalculateAll();
-    refreshCharacterSelector();
-    alert('Sincronizzazione Cloud e aggiornamento branche dnd_2024 completati!');
-  } catch (err) {
-    alert('Impossibile connettersi a Firebase.');
-  }
-}
-
-function registerServiceWorker() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
-}
+
+  syncWithFirebaseCloud(false);
+});
