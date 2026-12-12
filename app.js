@@ -5,6 +5,7 @@
    - AppLogger (registro completo + esportazione file .txt per debug)
    - Navigazione pagine (1, 2, 3, 4, Tutte) e modalità Pagina 4 (Auto/Plancia/Incantesimi)
    - Autocompilazione da COMPENDIUM_2024 (Specie, Classe, Sottoclasse, Background, Talenti)
+   - Calcolo automatico Punti Ferita (Liv. 1 + livelli successivi + COS + Robusto/Nano)
    - Calcolo automatico Modificatori, TS, Abilità (0/1/2), CA, Iniziativa, Peso e Ingombro
    - Archivio multi-personaggio locale + sincronizzazione Firebase
    - Esportazione / Stampa PDF della scheda compilata
@@ -231,6 +232,12 @@
     return Math.ceil(l / 4) + 1;
   }
 
+  function parseHitDieSides(hitDieStr) {
+    const match = String(hitDieStr || "d8").match(/d(\d+)/i);
+    const sides = match ? Number(match[1]) : 8;
+    return Number.isFinite(sides) && sides > 0 ? sides : 8;
+  }
+
   function uid(prefix = "id") {
     return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
   }
@@ -245,6 +252,7 @@
       updatedAt: Date.now(),
       p4Mode: "auto",
       acManual: false,
+      hpManual: false,
       fields: {
         charName: name,
         charClass: "guerriero",
@@ -457,7 +465,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. AUTOCOMPILAZIONE DAL COMPENDIO 2024 & CALCOLI DERIVATI
+     4. AUTOCOMPILAZIONE DAL COMPENDIO 2024 & CALCOLI DERIVATI (INCLUSI PF)
      ------------------------------------------------------------------------ */
   function applyCompendiumAutofill(opts = {}) {
     const {
@@ -500,6 +508,7 @@
           isCustom: false,
           mods: emptyMods()
         }));
+        ch.hpManual = false;
         AppLogger.log("INFO", "AUTOFILL", "Specie applicata", {
           species: sp.name,
           speed: f.speed,
@@ -563,6 +572,7 @@
         }
 
         ch.classFeatures = features;
+        ch.hpManual = false;
 
         if (Array.isArray(cls.extraTools) && cls.extraTools.length > 0 && !f.otherProficiencies) {
           f.otherProficiencies = cls.extraTools.join(", ");
@@ -645,6 +655,41 @@
     return total;
   }
 
+  function computeMaxHP(ch, comp, lvl, conMod, activeMods) {
+    const f = ch.fields;
+    const cls = comp.classes?.[f.charClass];
+    const hitDieSides = parseHitDieSides(cls?.hitDie || f.hitDiceTotal || "d8");
+    const avgGainPerLevel = Math.floor(hitDieSides / 2) + 1;
+
+    // Livello 1: dado vita pieno + mod COS (minimo 1)
+    const lvl1Hp = Math.max(1, hitDieSides + conMod);
+    // Livelli 2..N: media fissa 2024 + mod COS per ogni livello (minimo 1 per livello)
+    const higherLevelsHp = lvl > 1 ? (lvl - 1) * Math.max(1, avgGainPerLevel + conMod) : 0;
+
+    let totalHp = lvl1Hp + higherLevelsHp;
+
+    // Bonus talento "Robusto" (+2 PF per livello)
+    const hasTough = toArraySafe(ch.feats).some((ft) =>
+      String(ft.name || "").toLowerCase().includes("robusto")
+    );
+    if (hasTough) {
+      totalHp += 2 * lvl;
+    }
+
+    // Bonus tratto specie "Robustezza Nanica" (+1 PF per livello)
+    const hasDwarvenToughness = toArraySafe(ch.racialTraits).some((tr) =>
+      String(tr.name || "").toLowerCase().includes("robustezza nanica")
+    );
+    if (hasDwarvenToughness) {
+      totalHp += 1 * lvl;
+    }
+
+    // Bonus PF da elementi custom / oggetti equipaggiati
+    totalHp += Number(activeMods.hp) || 0;
+
+    return Math.max(1, totalHp);
+  }
+
   function recomputeAll(logResult = false) {
     const ch = getActiveChar();
     const f = ch.fields;
@@ -652,6 +697,9 @@
     const lvl = Math.max(1, Math.min(20, Number(f.charLevel) || 1));
     const pb = profBonusFromLevel(lvl);
     const activeMods = collectActiveMods(ch);
+
+    // Bonus competenza
+    setText("prof-bonus", `+${pb}`);
 
     // PE prossimo livello
     const nextXpEl = document.getElementById("input-next-xp");
@@ -683,6 +731,28 @@
 
       setText(`val-skill-${sk.key}`, fmtMod(bonus));
       setProfDot(skField, rank);
+    }
+
+    // Calcolo Punti Ferita Massimi (automatico se non sovrascritto manualmente)
+    const conMod = modFromScore((Number(f.score_con) || 10) + (activeMods.con || 0));
+    if (!ch.hpManual) {
+      const prevMax = Number(f.hpMax) || 0;
+      const newMax = computeMaxHP(ch, comp, lvl, conMod, activeMods);
+      f.hpMax = newMax;
+
+      // Se i PF attuali erano allineati al vecchio massimo (o vuoti), li aggiorna al nuovo massimo
+      if (Number(f.hpCurrent) === prevMax || Number(f.hpCurrent) <= 0 || Number(f.hpCurrent) > newMax) {
+        f.hpCurrent = newMax;
+      }
+
+      const hpMaxEl = document.getElementById("input-hp-max");
+      if (hpMaxEl && document.activeElement !== hpMaxEl) {
+        hpMaxEl.value = String(f.hpMax);
+      }
+      const hpCurEl = document.getElementById("input-hp-current");
+      if (hpCurEl && document.activeElement !== hpCurEl) {
+        hpCurEl.value = String(f.hpCurrent);
+      }
     }
 
     // Percezione Passiva & Indagare Passivo
@@ -741,7 +811,6 @@
         }
         protNotes.push(`${armor.name} (CA ${baseAc})`);
       } else if (f.charClass === "barbaro") {
-        const conMod = modFromScore((Number(f.score_con) || 10) + (activeMods.con || 0));
         calcAc = 10 + dexMod + conMod;
         protNotes.push("Difesa Senza Armatura (Barbaro)");
       } else if (f.charClass === "monaco" && !shield) {
@@ -854,6 +923,8 @@
       AppLogger.log("INFO", "CALCOLO", "Ricalcolo completato", {
         level: lvl,
         profBonus: pb,
+        hpMax: f.hpMax,
+        hpManual: ch.hpManual,
         ac: f.ac,
         carriedWeight: carriedWeight.toFixed(1)
       });
@@ -1148,7 +1219,8 @@
   function renderPage4Mode(ch, comp) {
     const mode = ch.p4Mode || "auto";
     document.querySelectorAll(".mini-mode-btn[data-p3-mode]").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.p3-mode === mode);
+      const btnMode = btn.getAttribute("data-p3-mode") || btn.dataset.p3Mode || "";
+      btn.classList.toggle("active", btnMode === mode);
     });
 
     const cls = comp.classes?.[ch.fields.charClass];
@@ -1439,6 +1511,25 @@
     bar.appendChild(btn);
   }
 
+  function injectRecalcHpButton() {
+    if (document.getElementById("btn-recalc-hp")) return;
+    const hpMaxEl = document.getElementById("input-hp-max");
+    if (!hpMaxEl || !hpMaxEl.parentElement) return;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "btn-recalc-hp";
+    btn.className = "recalc-mini-btn no-print";
+    btn.title = "Ricalcola Punti Ferita Massimi automatici (Livello + Dado Vita + COS)";
+    btn.textContent = "🔄";
+    btn.addEventListener("click", () => {
+      getActiveChar().hpManual = false;
+      recomputeAll(true);
+      saveArchive(false);
+    });
+    hpMaxEl.parentElement.appendChild(btn);
+  }
+
   function bindEvents() {
     // Tab pagine 1..4 / Tutte
     document.querySelectorAll(".tab-btn[data-target]").forEach((btn) => {
@@ -1459,7 +1550,7 @@
     // Modalità Pagina 4
     document.querySelectorAll(".mini-mode-btn[data-p3-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        getActiveChar().p4Mode = btn.dataset.p3-mode;
+        getActiveChar().p4Mode = btn.getAttribute("data-p3-mode") || btn.dataset.p3Mode || "auto";
         saveArchive(false);
         renderPage4Mode(getActiveChar(), getCompendium());
       });
@@ -1490,7 +1581,7 @@
       renderAll();
     });
 
-    // Cloud Firebase (click = push, doppio click o shift+click = pull)
+    // Cloud Firebase (click = push, shift+click = pull)
     onClick("btn-firebase-sync", (e) => {
       if (e.shiftKey) {
         pullFromFirebase();
@@ -1643,6 +1734,7 @@
           });
         }
         document.getElementById("search-racial-trait").value = "";
+        recomputeAll(false);
         saveArchive(false);
         renderEntryCollection("racial-traits-container", ch.racialTraits, "racialTraits");
       } else {
@@ -1697,6 +1789,7 @@
           mods: emptyMods()
         });
         document.getElementById("search-feat").value = "";
+        recomputeAll(false);
         saveArchive(false);
         renderEntryCollection("feats-container", ch.feats, "feats");
       } else {
@@ -1768,6 +1861,7 @@
         } else if (el.type === "number") {
           ch.fields[key] = Number(el.value);
           if (key === "ac") ch.acManual = true;
+          if (key === "hpMax") ch.hpManual = true;
         } else {
           ch.fields[key] = el.value;
         }
@@ -1913,6 +2007,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     AppLogger.log("INFO", "SYSTEM", "DOM caricato, avvio scheda");
     injectLogButton();
+    injectRecalcHpButton();
     loadArchiveFromLocal();
     bindEvents();
     recomputeAll(true);
