@@ -1498,3 +1498,29 @@ body {
     padding: 8mm;
   }
 }
+.modal-page-ref {
+  display: inline-block;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #57534e;
+  background: #e7dfd1;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-bottom: 6px;
+}
+
+.modal-rule-text {
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 0.96rem;
+  line-height: 1.5;
+  color: var(--ink);
+  white-space: pre-line;
+  max-height: 52vh;
+  overflow-y: auto;
+  user-select: text;
+}
