@@ -1,10 +1,10 @@
-const CACHE_NAME = 'dnd55e-sheet-v12';
+const CACHE_NAME = 'dnd55e-sheet-v13';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=11',
-  './compendium_2024.js?v=1',
-  './app.js?v=11',
+  './style.css?v=12',
+  './compendium_2024.js?v=2',
+  './app.js?v=12',
   './manifest.json',
   './icon.png'
 ];
