@@ -1,11 +1,19 @@
 // =========================================================================
-// MOTORE SCHEDA PERSONAGGIO D&D 5.5E (REGOLE 2024) - COMPENDIO, PDF & CLOUD
+// MOTORE SCHEDA PERSONAGGIO D&D 5.5E (4 PAGINE) - COMPENDIO, POPUP & CLOUD
 // =========================================================================
 
 const LEGACY_STORAGE_KEY = 'dnd55e_character_sheet_v1';
 const ARCHIVE_STORAGE_KEY = 'dnd55e_characters_archive_v1';
 const RULES_CACHE_KEY = 'dnd55e_rules_cache_v1';
 const DEFAULT_FIREBASE_URL = 'https://scheda-dnd-5-5e-default-rtdb.europe-west1.firebasedatabase.app';
+
+// Tabella Punti Esperienza D&D 5e / 5.5e per livello successivo
+const XP_NEXT_LEVEL = {
+  1: 300, 2: 900, 3: 2700, 4: 6500, 5: 14000,
+  6: 23000, 7: 34000, 8: 48000, 9: 64000, 10: 85000,
+  11: 100000, 12: 120000, 13: 140000, 14: 165000, 15: 195000,
+  16: 225000, 17: 265000, 18: 305000, 19: 355000, 20: 'MAX'
+};
 
 // DIZIONARIO INTERFACCIA IT / EN
 const I18N = {
@@ -14,8 +22,9 @@ const I18N = {
     localSaveActive: 'Salvataggio locale attivo',
     btnNewChar: '+ Nuovo',
     btnImportPdf: '⬆️ PDF',
-    tabCombat: '1. Combattimento',
-    tabBio: '2. Storia & Bio',
+    tabP1: '1. Combattimento',
+    tabP2: '2. Tratti & Talenti',
+    tabP3: '3. Inventario & Pesi',
     tabAll: 'Tutte',
     editionTag: 'EDIZIONE 2024 • 5.5E',
     lblCharName: 'NOME PERSONAGGIO',
@@ -26,93 +35,71 @@ const I18N = {
     lblSubclass: 'SOTTOCLASSE',
     lblBackground: 'BACKGROUND',
     phBackground: 'es. Nobile, Accolito...',
-    lblSpecies: 'SPECIE (RAZZA)',
+    lblSpecies: 'RAZZA / SPECIE',
     phSpecies: 'es. Umano, Elfo, Nano...',
     lblAlignment: 'ALLINEAMENTO',
     phAlignment: 'es. Caotico Buono',
-    lblPlayerXp: 'GIOCATORE & PUNTI EXP',
+    lblPlayerXpNext: 'GIOCATORE • P.E. • PROSSIMO LIV.',
     phPlayer: 'Giocatore',
     statStr: 'FORZA', statDex: 'DESTREZZA', statCon: 'COSTITUZIONE',
     statInt: 'INTELLIGENZA', statWis: 'SAGGEZZA', statCha: 'CARISMA',
-    saveStr: 'Forza', saveDex: 'Destrezza', saveCon: 'Costituzione',
-    saveInt: 'Intelligenza', saveWis: 'Saggezza', saveCha: 'Carisma',
-    lblInspiration: 'ISPIRAZIONE EROICA',
-    lblProfBonus: 'BONUS DI COMPETENZA',
-    boxSavingThrows: 'TIRI SALVEZZA',
-    profLegend: '● Comp.   ◉ Maestria',
-    boxSkills: 'ABILITÀ',
+    lblSave: 'Tiro Salvezza',
+    lblInspiration: 'ISPIRAZIONE',
+    lblProfBonus: 'BONUS COMPETENZA',
+    profLegendFull: '○ Nessuna   ● Comp.   ◉ Maestria',
     lblPassivePerception: 'SAGGEZZA (PERCEZIONE) PASSIVA',
-    boxOtherProf: 'ALTRE COMPETENZE & LINGUAGGI',
-    phOtherProf: 'Armature, Armi, Strumenti, Linguaggi (Comune...)',
+    lblPassiveInvestigation: 'INTELLIGENZA (INDAGARE) PASSIVO',
     lblAc: 'CLASSE ARMATURA',
     lblInitiative: 'INIZIATIVA',
-    lblSpeed: 'VELOCITÀ',
-    lblHpMax: 'Massimo dei Punti Ferita',
+    boxArmorProt: 'ARMATURA, SCUDO, PROTEZIONI',
+    boxResistances: 'VANTAGGI, RESISTENZE, IMMUNITÀ',
+    lblHpMax: 'MASSIMO DEI PUNTI FERITA',
     boxHpCurrent: 'PUNTI FERITA ATTUALI',
     boxHpTemp: 'PUNTI FERITA TEMPORANEI',
-    lblTotal: 'Totale',
+    lblTotal: 'Totali',
     boxHitDice: 'DADI VITA',
-    lblSuccesses: 'SUCCESSI',
-    lblFailures: 'FALLIMENTI',
-    boxDeathSaves: 'TS CONTRO MORTE',
-    phSearchWeapon: '🔍 Cerca arma manuale (es. Stocco, Arco...)',
+    lblSuccesses: 'Successi',
+    lblFailures: 'Fallimenti',
+    boxDeathSaves: 'TIRI VS. MORTE',
+    phSearchWeapon: '🔍 Cerca arma dal manuale (o scrivi arma custom)...',
     btnAddWeapon: '+ Arma',
-    phSearchItem: '🔍 Cerca armatura, pozione, oggetto...',
-    btnAddItem: '+ Oggetto',
-    colAtkName: 'NOME',
-    colAtkBonus: 'BONUS ATT.',
-    colAtkDmg: 'DANNI / TIPO / MAESTRIA',
-    phAttacksNotes: 'Note su Maestrie nelle Armi (Weapon Mastery 5.5e), munizioni o trucchetti d\'attacco...',
-    boxAttacks: 'ATTACCHI & INCANTESIMI',
-    coinCp: 'MR', coinSp: 'MA', coinEp: 'ME', coinGp: 'MO', coinPp: 'MP',
-    phEquipment: 'Armatura, zaino, razioni, oggetti magici...',
-    boxEquipment: 'EQUIPAGGIAMENTO',
-    boxTraits: 'TRATTI CARATTERIALI', phTraits: 'Tratti caratteriali...',
-    boxIdeals: 'IDEALI', phIdeals: 'Ideali...',
-    boxBonds: 'LEGAMI', phBonds: 'Legami...',
-    boxFlaws: 'DIFETTI', phFlaws: 'Difetti...',
-    boxFeatures: 'PRIVILEGI & TRATTI',
-    phFeatures: 'Privilegi di Classe, Sottoclasse, Specie e Talenti (Origin Feats 5.5e)...',
-    footerP1: 'Scheda Personaggio D&D 5.5e (Regole 2024) • Pagina 1',
-    lblAge: 'ETÀ', lblHeight: 'ALTEZZA', lblWeight: 'PESO',
-    lblEyes: 'OCCHI', lblSkin: 'CARNAGIONE', lblHair: 'CAPELLI',
-    btnUploadPortrait: '🖼️ Carica Ritratto',
-    boxAppearance: 'ASPETTO', phAppearance: 'Descrizione fisica, abbigliamento, segni particolari...',
-    boxBackstory: 'STORIA', phBackstory: 'La storia del tuo personaggio...',
-    boxAllies: 'ALLEATI & ORGANIZZAZIONI', phAllies: 'Alleati, contatti, fazioni...',
-    phOrgName: 'Nome Organizzazione', lblSymbol: 'SIMBOLO',
-    boxExtraFeatures: 'TRATTI & PRIVILEGI AGGIUNTIVI', phExtraFeatures: 'Talenti aggiuntivi, privilegi di livello alto, note di campagna...',
-    boxTreasure: 'TESORO', phTreasure: 'Gemme, opere d\'arte, oggetti magici custoditi...',
-    footerP2: 'Pagina 2 • Dettagli Personaggio & Storia',
+    phAttacksNotes: 'Munizioni, proprietà speciali o trucchetti d\'attacco...',
+    boxWeapons: 'ARMI & MUNIZIONI',
+    lblVision: 'VISIONE',
+    lblSpecialMove: 'MOVIMENTO SPECIALE',
+    lblSpeed: 'VELOCITÀ',
+    lblPerHour: "ALL'ORA",
+    lblPerDay: 'AL GIORNO',
+    boxSensesMove: 'SENSI E MOVIMENTO',
+    boxQuickRef: 'RIFERIMENTO RAPIDO PER TALENTI, PRIVILEGI DI CLASSE E ALTRE ABILITÀ',
     modeAuto: 'Auto', modeMartial: 'Plancia Classe', modeSpells: 'Incantesimi',
     lblActiveClassSub: 'CLASSE & SOTTOCLASSE ATTIVA',
-    lblSpellClass: 'CLASSE / SOTTOCLASSE DA INCANTATORE',
-    lblSpellAbility: 'CARATTERISTICA DA INCANTATORE',
-    lblSpellDc: 'CD TIRO SALVEZZA INCANTESIMI',
-    lblSpellAtk: 'BONUS DI ATTACCO INCANTESIMI',
+    lblSpellClass: 'CLASSE DA INCANTATORE',
+    lblSpellAbility: 'CARATTERISTICA',
+    lblSpellDc: 'CD TIRO SALVEZZA',
+    lblSpellAtk: 'BONUS ATTACCO',
     optWis: 'SAG', optCha: 'CAR',
     cantrips: 'TRUCCHETTI', phCantrip: 'Trucchetto...', phSpell: 'Incantesimo...',
-    tabSpells: '3. Incantesimi', tabClassFallback: '3. Classe',
-    footerP3: 'Pagina 3 • Plancia Dinamica di Classe & Magia',
+    tabSpells: '4. Incantesimi', tabClassFallback: '4. Classe',
     skills: {
-      acrobatics: 'Acrobazia <small>(Des)</small>',
-      animal_handling: 'Addestrare Animali <small>(Sag)</small>',
-      arcana: 'Arcano <small>(Int)</small>',
-      athletics: 'Atletica <small>(For)</small>',
-      stealth: 'Furtività <small>(Des)</small>',
-      investigation: 'Indagare <small>(Int)</small>',
-      deception: 'Inganno <small>(Car)</small>',
-      intimidation: 'Intimidire <small>(Car)</small>',
-      performance: 'Intrattenere <small>(Car)</small>',
-      insight: 'Intuizione <small>(Sag)</small>',
-      medicine: 'Medicina <small>(Sag)</small>',
-      nature: 'Natura <small>(Int)</small>',
-      perception: 'Percezione <small>(Sag)</small>',
-      persuasion: 'Persuasione <small>(Car)</small>',
-      sleight_of_hand: 'Rapidità di Mano <small>(Des)</small>',
-      religion: 'Religione <small>(Int)</small>',
-      survival: 'Sopravvivenza <small>(Sag)</small>',
-      history: 'Storia <small>(Int)</small>'
+      acrobatics: 'Acrobazia',
+      animal_handling: 'Addestrare animali',
+      arcana: 'Arcano',
+      athletics: 'Atletica',
+      stealth: 'Furtività',
+      investigation: 'Indagare',
+      deception: 'Inganno',
+      intimidation: 'Intimidire',
+      performance: 'Intrattenere',
+      insight: 'Intuizione',
+      medicine: 'Medicina',
+      nature: 'Natura',
+      perception: 'Percepire',
+      persuasion: 'Persuasione',
+      sleight_of_hand: 'Rapidità di mano',
+      religion: 'Religione',
+      survival: 'Sopravvivenza',
+      history: 'Storia'
     }
   },
   en: {
@@ -120,8 +107,9 @@ const I18N = {
     localSaveActive: 'Local autosave active',
     btnNewChar: '+ New',
     btnImportPdf: '⬆️ PDF',
-    tabCombat: '1. Combat',
-    tabBio: '2. Story & Bio',
+    tabP1: '1. Combat',
+    tabP2: '2. Traits & Feats',
+    tabP3: '3. Gear & Weight',
     tabAll: 'All Pages',
     editionTag: '2024 EDITION • 5.5E',
     lblCharName: 'CHARACTER NAME',
@@ -136,94 +124,72 @@ const I18N = {
     phSpecies: 'e.g. Human, Elf, Dwarf...',
     lblAlignment: 'ALIGNMENT',
     phAlignment: 'e.g. Chaotic Good',
-    lblPlayerXp: 'PLAYER & XP',
+    lblPlayerXpNext: 'PLAYER • XP • NEXT LVL',
     phPlayer: 'Player Name',
     statStr: 'STRENGTH', statDex: 'DEXTERITY', statCon: 'CONSTITUTION',
     statInt: 'INTELLIGENCE', statWis: 'WISDOM', statCha: 'CHARISMA',
-    saveStr: 'Strength', saveDex: 'Dexterity', saveCon: 'Constitution',
-    saveInt: 'Intelligence', saveWis: 'Wisdom', saveCha: 'Charisma',
-    lblInspiration: 'HEROIC INSPIRATION',
+    lblSave: 'Saving Throw',
+    lblInspiration: 'INSPIRATION',
     lblProfBonus: 'PROFICIENCY BONUS',
-    boxSavingThrows: 'SAVING THROWS',
-    profLegend: '● Prof.   ◉ Expertise',
-    boxSkills: 'SKILLS',
+    profLegendFull: '○ None   ● Prof.   ◉ Expertise',
     lblPassivePerception: 'PASSIVE WISDOM (PERCEPTION)',
-    boxOtherProf: 'OTHER PROFICIENCIES & LANGUAGES',
-    phOtherProf: 'Armor, Weapons, Tools, Languages (Common...)',
+    lblPassiveInvestigation: 'PASSIVE INTELLIGENCE (INVESTIGATION)',
     lblAc: 'ARMOR CLASS',
     lblInitiative: 'INITIATIVE',
-    lblSpeed: 'SPEED',
-    lblHpMax: 'Hit Point Maximum',
+    boxArmorProt: 'ARMOR, SHIELD, PROTECTIONS',
+    boxResistances: 'ADVANTAGES, RESISTANCES, IMMUNITIES',
+    lblHpMax: 'HIT POINT MAXIMUM',
     boxHpCurrent: 'CURRENT HIT POINTS',
     boxHpTemp: 'TEMPORARY HIT POINTS',
     lblTotal: 'Total',
     boxHitDice: 'HIT DICE',
-    lblSuccesses: 'SUCCESSES',
-    lblFailures: 'FAILURES',
+    lblSuccesses: 'Successes',
+    lblFailures: 'Failures',
     boxDeathSaves: 'DEATH SAVES',
-    phSearchWeapon: '🔍 Search manual weapon (e.g. Rapier, Bow...)',
+    phSearchWeapon: '🔍 Search manual weapon (or type custom weapon)...',
     btnAddWeapon: '+ Weapon',
-    phSearchItem: '🔍 Search armor, potion, gear...',
-    btnAddItem: '+ Item',
-    colAtkName: 'NAME',
-    colAtkBonus: 'ATK BONUS',
-    colAtkDmg: 'DAMAGE / TYPE / MASTERY',
-    phAttacksNotes: 'Notes on Weapon Mastery (5.5e), ammunition, or attack cantrips...',
-    boxAttacks: 'ATTACKS & SPELLCASTING',
-    coinCp: 'CP', coinSp: 'SP', coinEp: 'EP', coinGp: 'GP', coinPp: 'PP',
-    phEquipment: 'Armor, backpack, rations, magic items...',
-    boxEquipment: 'EQUIPMENT',
-    boxTraits: 'PERSONALITY TRAITS', phTraits: 'Personality traits...',
-    boxIdeals: 'IDEALS', phIdeals: 'Ideals...',
-    boxBonds: 'BONDS', phBonds: 'Bonds...',
-    boxFlaws: 'FLAWS', phFlaws: 'Flaws...',
-    boxFeatures: 'FEATURES & TRAITS',
-    phFeatures: 'Class, Subclass, Species features and Origin Feats (5.5e)...',
-    footerP1: 'D&D 5.5e Character Sheet (2024 Rules) • Page 1',
-    lblAge: 'AGE', lblHeight: 'HEIGHT', lblWeight: 'WEIGHT',
-    lblEyes: 'EYES', lblSkin: 'SKIN', lblHair: 'HAIR',
-    btnUploadPortrait: '🖼️ Upload Portrait',
-    boxAppearance: 'APPEARANCE', phAppearance: 'Physical description, clothing, distinguishing marks...',
-    boxBackstory: 'BACKSTORY', phBackstory: 'Your character’s backstory...',
-    boxAllies: 'ALLIES & ORGANIZATIONS', phAllies: 'Allies, contacts, factions...',
-    phOrgName: 'Organization Name', lblSymbol: 'SYMBOL',
-    boxExtraFeatures: 'ADDITIONAL FEATURES & TRAITS', phExtraFeatures: 'Extra feats, high-level features, campaign notes...',
-    boxTreasure: 'TREASURE', phTreasure: 'Gems, art objects, stored magic items...',
-    footerP2: 'Page 2 • Character Details & Backstory',
+    phAttacksNotes: 'Ammunition, special properties or attack cantrips...',
+    boxWeapons: 'WEAPONS & AMMUNITION',
+    lblVision: 'VISION',
+    lblSpecialMove: 'SPECIAL MOVEMENT',
+    lblSpeed: 'SPEED',
+    lblPerHour: 'PER HOUR',
+    lblPerDay: 'PER DAY',
+    boxSensesMove: 'SENSES & MOVEMENT',
+    boxQuickRef: 'QUICK REFERENCE FOR FEATS, CLASS FEATURES & OTHER ABILITIES',
     modeAuto: 'Auto', modeMartial: 'Class Board', modeSpells: 'Spells',
     lblActiveClassSub: 'ACTIVE CLASS & SUBCLASS',
-    lblSpellClass: 'SPELLCASTING CLASS / SUBCLASS',
-    lblSpellAbility: 'SPELLCASTING ABILITY',
+    lblSpellClass: 'SPELLCASTING CLASS',
+    lblSpellAbility: 'ABILITY',
     lblSpellDc: 'SPELL SAVE DC',
-    lblSpellAtk: 'SPELL ATTACK BONUS',
+    lblSpellAtk: 'ATTACK BONUS',
     optWis: 'WIS', optCha: 'CHA',
     cantrips: 'CANTRIPS', phCantrip: 'Cantrip...', phSpell: 'Spell...',
-    tabSpells: '3. Spells', tabClassFallback: '3. Class',
-    footerP3: 'Page 3 • Dynamic Class Board & Magic',
+    tabSpells: '4. Spells', tabClassFallback: '4. Class',
     skills: {
-      acrobatics: 'Acrobatics <small>(Dex)</small>',
-      animal_handling: 'Animal Handling <small>(Wis)</small>',
-      arcana: 'Arcana <small>(Int)</small>',
-      athletics: 'Athletics <small>(Str)</small>',
-      stealth: 'Stealth <small>(Dex)</small>',
-      investigation: 'Investigation <small>(Int)</small>',
-      deception: 'Deception <small>(Cha)</small>',
-      intimidation: 'Intimidation <small>(Cha)</small>',
-      performance: 'Performance <small>(Cha)</small>',
-      insight: 'Insight <small>(Wis)</small>',
-      medicine: 'Medicine <small>(Wis)</small>',
-      nature: 'Nature <small>(Int)</small>',
-      perception: 'Perception <small>(Wis)</small>',
-      persuasion: 'Persuasion <small>(Cha)</small>',
-      sleight_of_hand: 'Sleight of Hand <small>(Dex)</small>',
-      religion: 'Religion <small>(Int)</small>',
-      survival: 'Survival <small>(Wis)</small>',
-      history: 'History <small>(Int)</small>'
+      acrobatics: 'Acrobatics',
+      animal_handling: 'Animal Handling',
+      arcana: 'Arcana',
+      athletics: 'Athletics',
+      stealth: 'Stealth',
+      investigation: 'Investigation',
+      deception: 'Deception',
+      intimidation: 'Intimidation',
+      performance: 'Performance',
+      insight: 'Insight',
+      medicine: 'Medicine',
+      nature: 'Nature',
+      perception: 'Perception',
+      persuasion: 'Persuasion',
+      sleight_of_hand: 'Sleight of Hand',
+      religion: 'Religion',
+      survival: 'Survival',
+      history: 'History'
     }
   }
 };
 
-// 12 Classi e 48 Sottoclassi ufficiali D&D 5.5e (Edizione 2024) con nomi IT / EN
+// 12 Classi e 48 Sottoclassi ufficiali D&D 5.5e (Edizione 2024)
 const BASE_CLASSES_55E = {
   barbaro: {
     hd: 12, saves: ['str', 'con'], spellAbility: '', p3Mode: 'martial',
@@ -372,6 +338,8 @@ function createEmptyCharData(lang = 'it', firebaseUrl = DEFAULT_FIREBASE_URL) {
     ac: 10,
     initiative: '+0',
     speed: '9 m',
+    speedHour: '4,5 km',
+    speedDay: '36 km',
     hpMax: 10,
     hpCurrent: 10,
     hpTemp: 0,
@@ -380,18 +348,21 @@ function createEmptyCharData(lang = 'it', firebaseUrl = DEFAULT_FIREBASE_URL) {
     coin_cp: 0, coin_sp: 0, coin_ep: 0, coin_gp: 0, coin_pp: 0,
     proficiencies: {},
     spentPips: {},
+    weaponsList: [],
+    inventoryList: [],
+    racialTraitsList: [],
+    classFeaturesList: [],
+    featsList: [],
+    quickRefList: [],
     p3Override: 'auto',
     portraitBase64: ''
   };
 }
 
-let archiveState = {
-  activeId: null,
-  characters: {}
-};
-
+let archiveState = { activeId: null, characters: {} };
 let charData = createEmptyCharData();
 let rulesDatabase = null;
+let activeModalContext = null;
 
 function getLang() {
   return charData.lang === 'en' ? 'en' : 'it';
@@ -409,6 +380,10 @@ function getLocalizedLabel(obj) {
   return obj[lang] || obj.it || obj.en || '';
 }
 
+function makeItemId(prefix = 'it') {
+  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+}
+
 // =========================================================================
 // INIZIALIZZAZIONE
 // =========================================================================
@@ -423,6 +398,7 @@ document.addEventListener('DOMContentLoaded', () => {
   populateClassDropdown(charData.charClass || '');
   populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
   populateFormFromData();
+  renderAllStructuredSections();
   refreshCharacterSelector();
   applyLanguage();
   bindEvents();
@@ -434,14 +410,12 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // =========================================================================
-// GESTIONE COMPENDIO MANUALE (SPECIES, BACKGROUNDS, WEAPONS, ITEMS, SPELLS)
+// COMPENDIO FIREBASE (SPECIES, BACKGROUNDS, WEAPONS, ITEMS, FEATS, CLASSES, SPELLS)
 // =========================================================================
 function loadCachedRulesDatabase() {
   try {
     const cached = localStorage.getItem(RULES_CACHE_KEY);
-    if (cached) {
-      rulesDatabase = JSON.parse(cached);
-    }
+    if (cached) rulesDatabase = JSON.parse(cached);
   } catch (err) {
     console.warn('Errore lettura cache regole:', err);
   }
@@ -467,7 +441,6 @@ async function fetchRulesDatabaseSilently() {
 
 function populateDatalistsFromFirebase() {
   if (!rulesDatabase) return;
-  const lang = getLang();
 
   // 1. Specie
   const spList = document.getElementById('list-species');
@@ -506,7 +479,50 @@ function populateDatalistsFromFirebase() {
       }).join('');
   }
 
-  // 5. Incantesimi (per ciascun livello 0..9)
+  // 5. Talenti (Feats)
+  const featList = document.getElementById('list-feats');
+  if (featList && rulesDatabase.feats) {
+    featList.innerHTML = Object.values(rulesDatabase.feats)
+      .map(f => {
+        const fName = getLocalizedLabel(f.name);
+        return `<option value="${fName}" label="${fName} [${f.cat || ''}]">`;
+      }).join('');
+  }
+
+  // 6. Privilegi di Classe & Sottoclasse (tutte le voci ricercabili)
+  const cfList = document.getElementById('list-class-features');
+  const allAbilList = document.getElementById('list-all-abilities');
+  const collectedNames = new Set();
+
+  if (rulesDatabase.classes) {
+    Object.values(rulesDatabase.classes).forEach(cls => {
+      if (cls.features) {
+        Object.values(cls.features).forEach(arr => {
+          if (Array.isArray(arr)) arr.forEach(f => collectedNames.add(getLocalizedLabel(f.name)));
+        });
+      }
+      if (cls.subclasses) {
+        Object.values(cls.subclasses).forEach(sub => {
+          if (sub.features) {
+            Object.values(sub.features).forEach(arr => {
+              if (Array.isArray(arr)) arr.forEach(f => collectedNames.add(getLocalizedLabel(f.name)));
+            });
+          }
+        });
+      }
+    });
+  }
+
+  if (cfList) {
+    cfList.innerHTML = Array.from(collectedNames).map(n => `<option value="${n}">`).join('');
+  }
+  if (allAbilList) {
+    const featNames = rulesDatabase.feats ? Object.values(rulesDatabase.feats).map(f => getLocalizedLabel(f.name)) : [];
+    const combined = Array.from(new Set([...collectedNames, ...featNames]));
+    allAbilList.innerHTML = combined.map(n => `<option value="${n}">`).join('');
+  }
+
+  // 7. Incantesimi (per livello 0..9)
   if (rulesDatabase.spells) {
     for (let lvl = 0; lvl <= 9; lvl++) {
       const dl = document.getElementById(`list-spells-${lvl}`);
@@ -515,133 +531,702 @@ function populateDatalistsFromFirebase() {
         dl.innerHTML = Object.values(lvlSpells)
           .map(sp => {
             const spName = getLocalizedLabel(sp.name);
-            return `<option value="${spName}" label="${spName} (${sp.school || ''}) — ${sp.desc || ''}">`;
+            return `<option value="${spName}" label="${spName} (${sp.school || ''})">`;
           }).join('');
       }
     }
   }
 }
 
-function findWeaponByQuery(query) {
+// =========================================================================
+// POPUP MODALE DESCRIZIONE DAL MANUALE (ICONA i)
+// =========================================================================
+function openManualInfoModal({ badge = 'MANUALE 5.5E', title = '', meta = '', desc = '', onSave = null }) {
+  const modal = document.getElementById('manual-info-modal');
+  if (!modal) return;
+
+  document.getElementById('modal-info-badge').textContent = badge;
+  document.getElementById('modal-info-title').textContent = title;
+  const metaEl = document.getElementById('modal-info-meta');
+  metaEl.textContent = meta;
+  metaEl.style.display = meta ? 'block' : 'none';
+
+  const descArea = document.getElementById('modal-info-desc');
+  descArea.value = desc || '';
+
+  activeModalContext = { onSave };
+  modal.hidden = false;
+}
+
+function closeManualInfoModal() {
+  const modal = document.getElementById('manual-info-modal');
+  if (modal) modal.hidden = true;
+  activeModalContext = null;
+}
+
+function saveManualInfoModal() {
+  const descArea = document.getElementById('modal-info-desc');
+  if (activeModalContext && typeof activeModalContext.onSave === 'function' && descArea) {
+    activeModalContext.onSave(descArea.value);
+  }
+  closeManualInfoModal();
+}
+
+// =========================================================================
+// RENDERING E GESTIONE DELLE SEZIONI STRUTTURATE (CON i E x)
+// =========================================================================
+function renderAllStructuredSections() {
+  renderWeaponsList();
+  renderInventoryList();
+  renderGenericStructuredList('racialTraitsList', 'racial-traits-container', 'RAZZA / SPECIE');
+  renderGenericStructuredList('classFeaturesList', 'class-features-container', 'PRIVILEGIO DI CLASSE');
+  renderGenericStructuredList('featsList', 'feats-container', 'TALENTO');
+  renderQuickRefList();
+}
+
+// 1. ARMI & MUNIZIONI (PAGINA 1)
+function findWeaponInDb(query) {
   if (!rulesDatabase || !rulesDatabase.weapons || !query) return null;
   const q = query.trim().toLowerCase();
   return Object.values(rulesDatabase.weapons).find(w => {
     const itName = (w.name?.it || '').toLowerCase();
     const enName = (w.name?.en || '').toLowerCase();
-    return q === itName || q === enName || q.startsWith(itName + ' ') || q.startsWith(enName + ' ');
+    return q === itName || q === enName;
   }) || null;
 }
 
-function buildWeaponAttackStats(weapon) {
-  const lang = getLang();
+function computeWeaponStatsFromDb(w) {
   const lvl = Math.max(1, Math.min(20, parseInt(charData.charLevel || 1, 10)));
   const prof = getProficiencyBonus(lvl);
   const strMod = getMod(charData.score_str || 10);
   const dexMod = getMod(charData.score_dex || 10);
 
   let abilityMod = strMod;
-  if (weapon.ranged) {
-    abilityMod = dexMod;
-  } else if (weapon.finesse) {
-    abilityMod = Math.max(strMod, dexMod);
-  }
+  if (w.ranged) abilityMod = dexMod;
+  else if (w.finesse) abilityMod = Math.max(strMod, dexMod);
 
   const atkBonus = formatBonus(abilityMod + prof);
   const dmgModStr = abilityMod === 0 ? '' : (abilityMod > 0 ? `+${abilityMod}` : `${abilityMod}`);
-  const dmgType = getLocalizedLabel(weapon.dmgType);
-  const masteryTag = weapon.mastery ? ` (${weapon.mastery})` : '';
+  const dmgType = getLocalizedLabel(w.dmgType);
+  const masteryTag = w.mastery ? ` (${w.mastery})` : '';
 
   return {
-    name: getLocalizedLabel(weapon.name),
+    name: getLocalizedLabel(w.name),
     bonus: atkBonus,
-    dmg: `${weapon.dice}${dmgModStr} ${dmgType}${masteryTag}`
+    dmg: `${w.dice}${dmgModStr} ${dmgType}${masteryTag}`,
+    range: w.range || (w.ranged ? '24/96 m' : '1,5 m'),
+    weight: typeof w.weight === 'number' ? w.weight : 1,
+    desc: getLocalizedLabel(w.desc) || `Danni: ${w.dice} ${dmgType}. Proprietà Maestria 2024: ${w.mastery || 'Nessuna'}.`
   };
 }
 
-function addWeaponFromSearch() {
+function addWeaponItem() {
   const input = document.getElementById('search-weapon');
-  if (!input || !input.value.trim()) return;
+  const query = (input?.value || '').trim();
+  if (!query) return;
 
-  const rawQuery = input.value.trim();
-  const weapon = findWeaponByQuery(rawQuery);
+  if (!Array.isArray(charData.weaponsList)) charData.weaponsList = [];
+  const dbWeapon = findWeaponInDb(query);
 
-  let rowIdx = [1, 2, 3, 4].find(n => !(charData[`atk_name_${n}`] || '').trim());
-  if (!rowIdx) rowIdx = 4;
-
-  if (weapon) {
-    const stats = buildWeaponAttackStats(weapon);
-    charData[`atk_name_${rowIdx}`] = stats.name;
-    charData[`atk_bonus_${rowIdx}`] = stats.bonus;
-    charData[`atk_dmg_${rowIdx}`] = stats.dmg;
+  if (dbWeapon) {
+    const stats = computeWeaponStatsFromDb(dbWeapon);
+    charData.weaponsList.push({
+      id: makeItemId('wp'),
+      dbKey: Object.keys(rulesDatabase.weapons).find(k => rulesDatabase.weapons[k] === dbWeapon) || '',
+      name: stats.name,
+      bonus: stats.bonus,
+      dmg: stats.dmg,
+      range: stats.range,
+      weight: stats.weight,
+      desc: stats.desc
+    });
   } else {
-    // Supporto immediato anche se l'utente scrive un'arma custom nella barra
-    charData[`atk_name_${rowIdx}`] = rawQuery;
+    charData.weaponsList.push({
+      id: makeItemId('wp'),
+      dbKey: '',
+      name: query,
+      bonus: '+0',
+      dmg: '1d6',
+      range: '1,5 m',
+      weight: 1,
+      desc: 'Arma personalizzata. Clicca qui per aggiungere note, proprietà o maestrie.'
+    });
   }
 
-  input.value = '';
-  populateFormFromData();
+  if (input) input.value = '';
+  renderWeaponsList();
+  recalculateEncumbrance();
   saveToLocalStorage();
 }
 
-function findItemByQuery(query) {
+function recalculateAllWeapons() {
+  if (!Array.isArray(charData.weaponsList)) return;
+  charData.weaponsList.forEach(wp => {
+    const dbWeapon = (wp.dbKey && rulesDatabase?.weapons?.[wp.dbKey]) || findWeaponInDb(wp.name);
+    if (dbWeapon) {
+      const stats = computeWeaponStatsFromDb(dbWeapon);
+      wp.bonus = stats.bonus;
+      wp.dmg = stats.dmg;
+    }
+  });
+  renderWeaponsList();
+  saveToLocalStorage();
+}
+
+function renderWeaponsList() {
+  const container = document.getElementById('weapons-rows-container');
+  if (!container) return;
+  if (!Array.isArray(charData.weaponsList)) charData.weaponsList = [];
+
+  container.innerHTML = '';
+  charData.weaponsList.forEach((wp, idx) => {
+    const row = document.createElement('div');
+    row.className = 'weapon-struct-row';
+    row.innerHTML = `
+      <input type="text" data-wp-field="name" value="${escapeHtml(wp.name)}" placeholder="Arma">
+      <input type="text" data-wp-field="bonus" value="${escapeHtml(wp.bonus)}" placeholder="+0">
+      <input type="text" data-wp-field="dmg" value="${escapeHtml(wp.dmg)}" placeholder="1d8+3">
+      <input type="text" data-wp-field="range" value="${escapeHtml(wp.range || '')}" placeholder="1,5 m">
+      <input type="number" step="0.1" data-wp-field="weight" value="${wp.weight ?? 0}" placeholder="kg">
+      <div class="row-actions-pair">
+        <button type="button" class="info-i-btn" title="Descrizione / Proprietà">i</button>
+        <button type="button" class="remove-x-btn" title="Rimuovi arma">×</button>
+      </div>
+    `;
+
+    row.querySelectorAll('[data-wp-field]').forEach(inp => {
+      inp.addEventListener('input', (e) => {
+        const f = e.target.dataset.wpField;
+        wp[f] = f === 'weight' ? (parseFloat(e.target.value) || 0) : e.target.value;
+        if (f === 'weight') recalculateEncumbrance();
+        saveToLocalStorage();
+      });
+    });
+
+    row.querySelector('.info-i-btn').addEventListener('click', () => {
+      openManualInfoModal({
+        badge: 'ARMA & MAESTRIA',
+        title: wp.name || 'Arma',
+        meta: `Attacco: ${wp.bonus} • Danni: ${wp.dmg} • Gittata: ${wp.range || '—'}`,
+        desc: wp.desc || '',
+        onSave: (newDesc) => {
+          wp.desc = newDesc;
+          saveToLocalStorage();
+        }
+      });
+    });
+
+    row.querySelector('.remove-x-btn').addEventListener('click', () => {
+      charData.weaponsList.splice(idx, 1);
+      renderWeaponsList();
+      recalculateEncumbrance();
+      saveToLocalStorage();
+    });
+
+    container.appendChild(row);
+  });
+}
+
+// 2. INVENTARIO STRUTTURATO (PAGINA 3) + CALCOLO DINAMICO CA E INGOMBRO
+function findItemInDb(query) {
   if (!rulesDatabase || !rulesDatabase.items || !query) return null;
   const q = query.trim().toLowerCase();
   return Object.values(rulesDatabase.items).find(it => {
     const itName = (it.name?.it || '').toLowerCase();
     const enName = (it.name?.en || '').toLowerCase();
-    return q === itName || q === enName || q.startsWith(itName + ' ') || q.startsWith(enName + ' ');
+    return q === itName || q === enName;
   }) || null;
 }
 
-function addItemFromSearch() {
+function addInventoryItem() {
   const input = document.getElementById('search-item');
-  if (!input || !input.value.trim()) return;
+  const query = (input?.value || '').trim();
+  if (!query) return;
 
-  const lang = getLang();
-  const rawQuery = input.value.trim();
-  const item = findItemByQuery(rawQuery);
+  if (!Array.isArray(charData.inventoryList)) charData.inventoryList = [];
+  const dbItem = findItemInDb(query);
 
-  let entryLine = rawQuery;
-  if (item) {
-    const iName = getLocalizedLabel(item.name);
-    const iNote = getLocalizedLabel(item.note);
-    entryLine = iNote ? `• ${iName} (${iNote})` : `• ${iName}`;
-
-    // Se è un'armatura o uno scudo, propone l'aggiornamento automatico della CA
-    const dexMod = getMod(charData.score_dex || 10);
-    if (item.cat === 'armor' && typeof item.acBase === 'number') {
-      const dexContrib = item.dexCap === null ? dexMod : Math.min(dexMod, item.dexCap);
-      const newAc = item.acBase + dexContrib;
-      const askMsg = lang === 'en'
-        ? `Equip "${iName}" and update Armor Class (AC) to ${newAc}?`
-        : `Vuoi equipaggiare "${iName}" e aggiornare la Classe Armatura (CA) a ${newAc}?`;
-      if (confirm(askMsg)) {
-        charData.ac = newAc;
-      }
-    } else if (item.cat === 'shield' && typeof item.acBonus === 'number') {
-      const currentAc = parseInt(charData.ac || 10, 10);
-      const newAc = currentAc + item.acBonus;
-      const askMsg = lang === 'en'
-        ? `Equip "${iName}" (+${item.acBonus} AC) and update AC to ${newAc}?`
-        : `Vuoi equipaggiare "${iName}" (+${item.acBonus} CA) e aggiornare la CA a ${newAc}?`;
-      if (confirm(askMsg)) {
-        charData.ac = newAc;
-      }
+  if (dbItem) {
+    const isEquip = dbItem.cat === 'armor' || dbItem.cat === 'shield';
+    if (dbItem.cat === 'armor') {
+      // Un'armatura indossata alla volta
+      charData.inventoryList.forEach(existing => {
+        if (existing.cat === 'armor') existing.worn = false;
+      });
     }
+    charData.inventoryList.push({
+      id: makeItemId('inv'),
+      name: getLocalizedLabel(dbItem.name),
+      qty: 1,
+      weight: typeof dbItem.weight === 'number' ? dbItem.weight : 0.5,
+      inBag: !isEquip,
+      inPocket: false,
+      worn: isEquip,
+      cat: dbItem.cat || 'gear',
+      acBase: dbItem.acBase ?? null,
+      dexCap: dbItem.dexCap !== undefined ? dbItem.dexCap : null,
+      acBonus: dbItem.acBonus ?? 0,
+      desc: getLocalizedLabel(dbItem.note) || ''
+    });
   } else {
-    entryLine = `• ${rawQuery}`;
+    charData.inventoryList.push({
+      id: makeItemId('inv'),
+      name: query,
+      qty: 1,
+      weight: 0.5,
+      inBag: true,
+      inPocket: false,
+      worn: false,
+      cat: 'gear',
+      acBase: null,
+      dexCap: null,
+      acBonus: 0,
+      desc: 'Oggetto personalizzato.'
+    });
   }
 
-  const currentGear = (charData.equipment || '').trim();
-  charData.equipment = currentGear ? `${currentGear}\n${entryLine}` : entryLine;
-
-  input.value = '';
-  populateFormFromData();
+  if (input) input.value = '';
+  renderInventoryList();
+  recalculateArmorClassFromWorn();
+  recalculateEncumbrance();
   saveToLocalStorage();
 }
 
+function renderInventoryList() {
+  const container = document.getElementById('inventory-rows-container');
+  if (!container) return;
+  if (!Array.isArray(charData.inventoryList)) charData.inventoryList = [];
+
+  container.innerHTML = '';
+  charData.inventoryList.forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.className = `inv-struct-row ${item.worn ? 'is-worn' : ''}`;
+    row.innerHTML = `
+      <input type="text" data-inv-field="name" value="${escapeHtml(item.name)}" placeholder="Oggetto">
+      <input type="number" min="0" data-inv-field="qty" value="${item.qty ?? 1}">
+      <input type="number" step="0.1" min="0" data-inv-field="weight" value="${item.weight ?? 0}">
+      <input type="checkbox" data-inv-field="inBag" ${item.inBag ? 'checked' : ''} title="Nello Zaino (Z)">
+      <input type="checkbox" data-inv-field="inPocket" ${item.inPocket ? 'checked' : ''} title="In Tasca (T)">
+      <input type="checkbox" data-inv-field="worn" ${item.worn ? 'checked' : ''} title="Indossato / Equipaggiato (I)">
+      <div class="row-actions-pair">
+        <button type="button" class="info-i-btn" title="Descrizione oggetto">i</button>
+        <button type="button" class="remove-x-btn" title="Rimuovi oggetto">×</button>
+      </div>
+    `;
+
+    row.querySelectorAll('[data-inv-field]').forEach(el => {
+      const evType = el.type === 'checkbox' ? 'change' : 'input';
+      el.addEventListener(evType, (e) => {
+        const f = e.target.dataset.invField;
+        if (el.type === 'checkbox') {
+          item[f] = e.target.checked;
+          if (f === 'worn') {
+            if (item.worn && item.cat === 'armor') {
+              charData.inventoryList.forEach(other => {
+                if (other !== item && other.cat === 'armor') other.worn = false;
+              });
+            }
+            renderInventoryList();
+            recalculateArmorClassFromWorn();
+          }
+        } else if (f === 'qty' || f === 'weight') {
+          item[f] = parseFloat(e.target.value) || 0;
+        } else {
+          item[f] = e.target.value;
+        }
+        recalculateEncumbrance();
+        saveToLocalStorage();
+      });
+    });
+
+    row.querySelector('.info-i-btn').addEventListener('click', () => {
+      openManualInfoModal({
+        badge: 'EQUIPAGGIAMENTO',
+        title: item.name || 'Oggetto',
+        meta: `Quantità: ${item.qty} • Peso unitario: ${item.weight} kg${item.worn ? ' • [Indossato]' : ''}`,
+        desc: item.desc || '',
+        onSave: (newDesc) => {
+          item.desc = newDesc;
+          saveToLocalStorage();
+        }
+      });
+    });
+
+    row.querySelector('.remove-x-btn').addEventListener('click', () => {
+      const wasWorn = item.worn;
+      charData.inventoryList.splice(idx, 1);
+      renderInventoryList();
+      if (wasWorn) recalculateArmorClassFromWorn();
+      recalculateEncumbrance();
+      saveToLocalStorage();
+    });
+
+    container.appendChild(row);
+  });
+}
+
+function recalculateArmorClassFromWorn() {
+  const dexMod = getMod(charData.score_dex || 10);
+  const conMod = getMod(charData.score_con || 10);
+  const wisMod = getMod(charData.score_wis || 10);
+  const cls = charData.charClass || '';
+
+  const wornItems = (charData.inventoryList || []).filter(it => it.worn);
+  const wornArmor = wornItems.find(it => it.cat === 'armor' && typeof it.acBase === 'number');
+  const shieldBonus = wornItems
+    .filter(it => it.cat === 'shield' || (it.acBonus && it.cat !== 'armor'))
+    .reduce((acc, it) => acc + (parseInt(it.acBonus, 10) || 0), 0);
+
+  let baseAc = 10 + dexMod;
+  let summaryLines = [];
+
+  if (wornArmor) {
+    const dexContrib = wornArmor.dexCap === null ? dexMod : Math.min(dexMod, wornArmor.dexCap);
+    baseAc = wornArmor.acBase + dexContrib;
+    summaryLines.push(`${wornArmor.name} (${wornArmor.acBase}${wornArmor.dexCap === 0 ? '' : (wornArmor.dexCap === 2 ? ' + Des max 2' : ' + Des')})`);
+  } else if (cls === 'barbaro') {
+    baseAc = 10 + dexMod + conMod;
+    summaryLines.push('Difesa Senza Armatura Barbaro (10 + Des + Cos)');
+  } else if (cls === 'monaco' && shieldBonus === 0) {
+    baseAc = 10 + dexMod + wisMod;
+    summaryLines.push('Difesa Senza Armatura Monaco (10 + Des + Sag)');
+  } else {
+    summaryLines.push('Nessuna armatura (10 + Des)');
+  }
+
+  wornItems.filter(it => it !== wornArmor && (it.cat === 'shield' || it.acBonus)).forEach(extra => {
+    summaryLines.push(`${extra.name} (+${extra.acBonus || 2})`);
+  });
+
+  const finalAc = baseAc + shieldBonus;
+  charData.ac = finalAc;
+  const acInput = document.getElementById('input-ac');
+  if (acInput) acInput.value = finalAc;
+
+  const protBox = document.getElementById('textarea-armor-protections');
+  if (protBox) {
+    protBox.value = summaryLines.join('\n');
+    charData.armorProtections = protBox.value;
+  }
+}
+
+function recalculateEncumbrance() {
+  const strScore = parseInt(charData.score_str || 10, 10);
+  const lightLimit = +(strScore * 2.5).toFixed(1);
+  const heavyLimit = +(strScore * 5).toFixed(1);
+  const maxLimit = +(strScore * 7.5).toFixed(1);
+  const pushLimit = +(strScore * 15).toFixed(1);
+
+  document.getElementById('enc-light').textContent = `${lightLimit} kg`;
+  document.getElementById('enc-heavy').textContent = `${heavyLimit} kg`;
+  document.getElementById('enc-max').textContent = `${maxLimit} kg`;
+  document.getElementById('enc-push').textContent = `${pushLimit} kg`;
+
+  const coinsCount = ['coin_pp', 'coin_gp', 'coin_ep', 'coin_sp', 'coin_cp']
+    .reduce((sum, k) => sum + (parseInt(charData[k], 10) || 0), 0);
+  const coinsWeight = coinsCount / 100;
+  const coinsEl = document.getElementById('coins-weight-val');
+  if (coinsEl) coinsEl.textContent = coinsWeight.toFixed(2);
+
+  const weaponsWeight = (charData.weaponsList || []).reduce((sum, w) => sum + (parseFloat(w.weight) || 0), 0);
+  let allItemsWeight = weaponsWeight + coinsWeight;
+  let carriedWeight = weaponsWeight + coinsWeight;
+
+  (charData.inventoryList || []).forEach(it => {
+    const rowW = (parseFloat(it.qty) || 0) * (parseFloat(it.weight) || 0);
+    allItemsWeight += rowW;
+    if (it.worn || it.inBag || it.inPocket) {
+      carriedWeight += rowW;
+    }
+  });
+
+  const totAllEl = document.getElementById('weight-total-all');
+  const totCarEl = document.getElementById('weight-total-carried');
+  if (totAllEl) totAllEl.textContent = allItemsWeight.toFixed(1);
+  if (totCarEl) totCarEl.textContent = carriedWeight.toFixed(1);
+
+  const banner = document.getElementById('encumbrance-status-banner');
+  if (banner) {
+    if (carriedWeight > heavyLimit) {
+      banner.className = 'encumbrance-heavy';
+      banner.textContent = `Ingombro Pesante (${carriedWeight.toFixed(1)} kg > ${heavyLimit} kg): Mov. -6 m, Svantaggio For/Des/Cos`;
+    } else if (carriedWeight > lightLimit) {
+      banner.className = 'encumbrance-warn';
+      banner.textContent = `Ingombro Leggero (${carriedWeight.toFixed(1)} kg > ${lightLimit} kg): Movimento -3 m`;
+    } else {
+      banner.className = 'encumbrance-ok';
+      banner.textContent = `Carico Normale (${carriedWeight.toFixed(1)} / ${lightLimit} kg)`;
+    }
+  }
+}
+
+// 3. TRATTI RAZZIALI, PRIVILEGI DI CLASSE, TALENTI & RIFERIMENTO RAPIDO
+function renderGenericStructuredList(listKey, containerId, badgeLabel) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  if (!Array.isArray(charData[listKey])) charData[listKey] = [];
+
+  container.innerHTML = '';
+  charData[listKey].forEach((entry, idx) => {
+    const card = document.createElement('div');
+    card.className = 'struct-item-card';
+    card.innerHTML = `
+      <div class="struct-item-main">
+        <input type="text" class="struct-item-title-input" value="${escapeHtml(entry.name)}" placeholder="Titolo...">
+        <div class="struct-item-sub">${escapeHtml(entry.desc || '')}</div>
+      </div>
+      <div class="row-actions-pair">
+        <button type="button" class="info-i-btn" title="Leggi/Modifica descrizione">i</button>
+        <button type="button" class="remove-x-btn" title="Rimuovi voce">×</button>
+      </div>
+    `;
+
+    card.querySelector('.struct-item-title-input').addEventListener('input', (e) => {
+      entry.name = e.target.value;
+      saveToLocalStorage();
+    });
+
+    card.querySelector('.info-i-btn').addEventListener('click', () => {
+      openManualInfoModal({
+        badge: badgeLabel,
+        title: entry.name,
+        meta: entry.source || '',
+        desc: entry.desc || '',
+        onSave: (newDesc) => {
+          entry.desc = newDesc;
+          renderGenericStructuredList(listKey, containerId, badgeLabel);
+          saveToLocalStorage();
+        }
+      });
+    });
+
+    card.querySelector('.remove-x-btn').addEventListener('click', () => {
+      charData[listKey].splice(idx, 1);
+      renderGenericStructuredList(listKey, containerId, badgeLabel);
+      saveToLocalStorage();
+    });
+
+    container.appendChild(card);
+  });
+}
+
+function renderQuickRefList() {
+  const container = document.getElementById('quickref-list-container');
+  if (!container) return;
+  if (!Array.isArray(charData.quickRefList)) charData.quickRefList = [];
+
+  container.innerHTML = '';
+  charData.quickRefList.forEach((entry, idx) => {
+    const usesCount = Math.max(0, Math.min(8, parseInt(entry.maxUses || 0, 10)));
+    let pipsHtml = '';
+    for (let u = 0; u < usesCount; u++) {
+      const checked = Array.isArray(entry.usedFlags) && entry.usedFlags[u] ? 'checked' : '';
+      pipsHtml += `<input type="checkbox" data-use-idx="${u}" ${checked} title="Uso ${u + 1}">`;
+    }
+
+    const card = document.createElement('div');
+    card.className = 'struct-item-card';
+    card.innerHTML = `
+      <div class="struct-item-main">
+        <input type="text" class="struct-item-title-input" value="${escapeHtml(entry.name)}" placeholder="Nome potere...">
+        <div class="struct-item-sub">${escapeHtml(entry.usesLabel || entry.desc || '')}</div>
+      </div>
+      <div class="struct-uses-pips">${pipsHtml}</div>
+      <div class="row-actions-pair">
+        <button type="button" class="info-i-btn" title="Descrizione dal manuale">i</button>
+        <button type="button" class="remove-x-btn" title="Rimuovi">×</button>
+      </div>
+    `;
+
+    card.querySelector('.struct-item-title-input').addEventListener('input', (e) => {
+      entry.name = e.target.value;
+      saveToLocalStorage();
+    });
+
+    card.querySelectorAll('[data-use-idx]').forEach(chk => {
+      chk.addEventListener('change', (e) => {
+        const uIdx = parseInt(e.target.dataset.useIdx, 10);
+        if (!Array.isArray(entry.usedFlags)) entry.usedFlags = [];
+        entry.usedFlags[uIdx] = e.target.checked;
+        saveToLocalStorage();
+      });
+    });
+
+    card.querySelector('.info-i-btn').addEventListener('click', () => {
+      openManualInfoModal({
+        badge: 'RIFERIMENTO RAPIDO',
+        title: entry.name,
+        meta: entry.usesLabel || '',
+        desc: entry.desc || '',
+        onSave: (newDesc) => {
+          entry.desc = newDesc;
+          renderQuickRefList();
+          saveToLocalStorage();
+        }
+      });
+    });
+
+    card.querySelector('.remove-x-btn').addEventListener('click', () => {
+      charData.quickRefList.splice(idx, 1);
+      renderQuickRefList();
+      saveToLocalStorage();
+    });
+
+    container.appendChild(card);
+  });
+}
+
+// Aggiunta manuale nelle sezioni di Pagina 1 e Pagina 2
+function addManualRacialTrait() {
+  const input = document.getElementById('search-racial-trait');
+  const q = (input?.value || '').trim();
+  if (!q) return;
+
+  const foundSp = rulesDatabase?.species
+    ? Object.values(rulesDatabase.species).find(s => getLocalizedLabel(s.name).toLowerCase() === q.toLowerCase())
+    : null;
+
+  charData.racialTraitsList.push({
+    id: makeItemId('rt'),
+    name: foundSp ? getLocalizedLabel(foundSp.name) : q,
+    source: 'Razza / Specie',
+    desc: foundSp ? getLocalizedLabel(foundSp.traits) : 'Tratto razziale personalizzato.'
+  });
+  if (input) input.value = '';
+  renderGenericStructuredList('racialTraitsList', 'racial-traits-container', 'RAZZA / SPECIE');
+  saveToLocalStorage();
+}
+
+function addManualClassFeature() {
+  const input = document.getElementById('search-class-feature');
+  const q = (input?.value || '').trim();
+  if (!q) return;
+
+  let matchedFeat = null;
+  if (rulesDatabase?.classes) {
+    Object.values(rulesDatabase.classes).forEach(cls => {
+      Object.values(cls.features || {}).forEach(arr => {
+        if (Array.isArray(arr)) {
+          const f = arr.find(item => getLocalizedLabel(item.name).toLowerCase() === q.toLowerCase());
+          if (f) matchedFeat = f;
+        }
+      });
+    });
+  }
+
+  charData.classFeaturesList.push({
+    id: makeItemId('cf'),
+    name: matchedFeat ? getLocalizedLabel(matchedFeat.name) : q,
+    source: 'Privilegio di Classe',
+    desc: matchedFeat ? getLocalizedLabel(matchedFeat.desc) : 'Privilegio di classe personalizzato.'
+  });
+  if (input) input.value = '';
+  renderGenericStructuredList('classFeaturesList', 'class-features-container', 'PRIVILEGIO DI CLASSE');
+  saveToLocalStorage();
+}
+
+function addManualFeat() {
+  const input = document.getElementById('search-feat');
+  const q = (input?.value || '').trim();
+  if (!q) return;
+
+  const foundFeat = rulesDatabase?.feats
+    ? Object.values(rulesDatabase.feats).find(f => getLocalizedLabel(f.name).toLowerCase() === q.toLowerCase())
+    : null;
+
+  charData.featsList.push({
+    id: makeItemId('ft'),
+    name: foundFeat ? getLocalizedLabel(foundFeat.name) : q,
+    source: foundFeat ? `Talento ${foundFeat.cat || ''}` : 'Talento',
+    desc: foundFeat ? getLocalizedLabel(foundFeat.desc) : 'Descrizione talento personalizzato.'
+  });
+  if (input) input.value = '';
+  renderGenericStructuredList('featsList', 'feats-container', 'TALENTO');
+  saveToLocalStorage();
+}
+
+function addManualQuickRef() {
+  const input = document.getElementById('search-quickref');
+  const q = (input?.value || '').trim();
+  if (!q) return;
+
+  let foundDesc = 'Abilità o risorsa in riferimento rapido.';
+  if (rulesDatabase?.feats) {
+    const f = Object.values(rulesDatabase.feats).find(x => getLocalizedLabel(x.name).toLowerCase() === q.toLowerCase());
+    if (f) foundDesc = getLocalizedLabel(f.desc);
+  }
+
+  charData.quickRefList.push({
+    id: makeItemId('qr'),
+    name: q,
+    usesLabel: 'Riposo Breve / Lungo',
+    maxUses: 2,
+    usedFlags: [false, false],
+    desc: foundDesc
+  });
+  if (input) input.value = '';
+  renderQuickRefList();
+  saveToLocalStorage();
+}
+
+// =========================================================================
+// AUTOCOMPILAZIONE DA CLASSE, SOTTOCLASSE, RAZZA E BACKGROUND (MODIFICABILE)
+// =========================================================================
+function syncClassFeaturesFromRules(classKey, subKey, lvl) {
+  if (!rulesDatabase?.classes?.[classKey]) return;
+  const clsData = rulesDatabase.classes[classKey];
+
+  // Rimuove solo le voci precedentemente auto-generate (mantiene intatte quelle custom dell'utente)
+  charData.classFeaturesList = (charData.classFeaturesList || []).filter(item => !item.autoGenerated);
+  charData.quickRefList = (charData.quickRefList || []).filter(item => !item.autoGenerated);
+
+  const pushFeature = (f, sourceTag) => {
+    const fName = getLocalizedLabel(f.name);
+    const fDesc = getLocalizedLabel(f.desc);
+    charData.classFeaturesList.push({
+      id: makeItemId('cf'),
+      autoGenerated: true,
+      name: fName,
+      source: sourceTag,
+      desc: fDesc
+    });
+
+    if (f.uses) {
+      const parsedCount = parseInt(String(f.uses), 10);
+      charData.quickRefList.push({
+        id: makeItemId('qr'),
+        autoGenerated: true,
+        name: fName,
+        usesLabel: f.uses,
+        maxUses: isNaN(parsedCount) ? 2 : Math.min(6, Math.max(1, parsedCount)),
+        usedFlags: [],
+        desc: fDesc
+      });
+    }
+  };
+
+  if (clsData.features) {
+    Object.entries(clsData.features).forEach(([fLvl, feats]) => {
+      if (parseInt(fLvl, 10) <= lvl && Array.isArray(feats)) {
+        feats.forEach(f => pushFeature(f, `Classe Liv. ${fLvl}`));
+      }
+    });
+  }
+
+  if (subKey && clsData.subclasses?.[subKey]?.features) {
+    Object.entries(clsData.subclasses[subKey].features).forEach(([fLvl, feats]) => {
+      if (parseInt(fLvl, 10) <= lvl && Array.isArray(feats)) {
+        feats.forEach(f => pushFeature(f, `Sottoclasse Liv. ${fLvl}`));
+      }
+    });
+  }
+
+  renderGenericStructuredList('classFeaturesList', 'class-features-container', 'PRIVILEGIO DI CLASSE');
+  renderQuickRefList();
+}
+
 function handleSpeciesAutoFill(speciesText) {
-  if (!rulesDatabase || !rulesDatabase.species || !speciesText) return;
+  if (!rulesDatabase?.species || !speciesText) return;
   const q = speciesText.trim().toLowerCase();
   const found = Object.values(rulesDatabase.species).find(s =>
     (s.name?.it || '').toLowerCase() === q || (s.name?.en || '').toLowerCase() === q
@@ -654,19 +1239,20 @@ function handleSpeciesAutoFill(speciesText) {
     if (speedEl) speedEl.value = found.speed;
   }
 
-  const traitText = getLocalizedLabel(found.traits);
-  const spName = getLocalizedLabel(found.name);
-  const currentFeats = charData.featuresTraits || '';
-  if (traitText && !currentFeats.includes(spName)) {
-    const header = `[${spName}] ${traitText}`;
-    charData.featuresTraits = currentFeats.trim() ? `${header}\n\n${currentFeats}` : header;
-    const featEl = document.getElementById('textarea-features');
-    if (featEl) featEl.value = charData.featuresTraits;
-  }
+  charData.racialTraitsList = (charData.racialTraitsList || []).filter(item => !item.autoGenerated);
+  charData.racialTraitsList.push({
+    id: makeItemId('rt'),
+    autoGenerated: true,
+    name: getLocalizedLabel(found.name),
+    source: `Velocità: ${found.speed || '9 m'}`,
+    desc: getLocalizedLabel(found.traits)
+  });
+
+  renderGenericStructuredList('racialTraitsList', 'racial-traits-container', 'RAZZA / SPECIE');
 }
 
 function handleBackgroundAutoFill(bgText) {
-  if (!rulesDatabase || !rulesDatabase.backgrounds || !bgText) return;
+  if (!rulesDatabase?.backgrounds || !bgText) return;
   const q = bgText.trim().toLowerCase();
   const found = Object.values(rulesDatabase.backgrounds).find(b =>
     (b.name?.it || '').toLowerCase() === q || (b.name?.en || '').toLowerCase() === q
@@ -684,249 +1270,37 @@ function handleBackgroundAutoFill(bgText) {
     });
   }
 
-  const bgName = getLocalizedLabel(found.name);
-  const currentFeats = charData.featuresTraits || '';
-  if (found.feat && !currentFeats.includes(bgName)) {
-    const line = `[Background: ${bgName}] Talento / Feat: ${found.feat}`;
-    charData.featuresTraits = currentFeats.trim() ? `${currentFeats}\n${line}` : line;
-    const featEl = document.getElementById('textarea-features');
-    if (featEl) featEl.value = charData.featuresTraits;
+  if (found.feat) {
+    charData.featsList = (charData.featsList || []).filter(item => !item.autoGenerated);
+    const dbFeat = rulesDatabase.feats
+      ? Object.values(rulesDatabase.feats).find(f =>
+          (f.name?.it || '').toLowerCase() === found.feat.toLowerCase() ||
+          (f.name?.en || '').toLowerCase() === found.feat.toLowerCase()
+        )
+      : null;
+
+    charData.featsList.push({
+      id: makeItemId('ft'),
+      autoGenerated: true,
+      name: dbFeat ? getLocalizedLabel(dbFeat.name) : found.feat,
+      source: `Talento Origine (${getLocalizedLabel(found.name)})`,
+      desc: dbFeat ? getLocalizedLabel(dbFeat.desc) : `Talento conferito dal background ${getLocalizedLabel(found.name)}.`
+    });
+    renderGenericStructuredList('featsList', 'feats-container', 'TALENTO');
   }
 }
 
 // =========================================================================
-// GESTIONE ARCHIVIO MULTI-PERSONAGGIO
+// GENERAZIONE GRIGLIA INCANTESIMI (PAGINA 4) CON ICONA i & RIMUOVI x
 // =========================================================================
-function loadArchiveFromStorage() {
-  try {
-    const rawArchive = localStorage.getItem(ARCHIVE_STORAGE_KEY);
-    if (rawArchive) {
-      const parsed = JSON.parse(rawArchive);
-      if (parsed && parsed.characters && Object.keys(parsed.characters).length > 0) {
-        archiveState = parsed;
-        const activeId = archiveState.activeId && archiveState.characters[archiveState.activeId]
-          ? archiveState.activeId
-          : Object.keys(archiveState.characters)[0];
-        archiveState.activeId = activeId;
-        const loaded = archiveState.characters[activeId];
-        charData = {
-          ...createEmptyCharData(loaded.lang || 'it', loaded.firebaseUrl || DEFAULT_FIREBASE_URL),
-          ...loaded,
-          firebaseUrl: loaded.firebaseUrl || DEFAULT_FIREBASE_URL,
-          proficiencies: loaded.proficiencies || {},
-          spentPips: loaded.spentPips || {}
-        };
-        return;
-      }
-    }
-
-    const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (legacyRaw) {
-      const legacyParsed = JSON.parse(legacyRaw);
-      const migrated = {
-        ...createEmptyCharData(legacyParsed.lang || 'it', legacyParsed.firebaseUrl || DEFAULT_FIREBASE_URL),
-        ...legacyParsed,
-        firebaseUrl: legacyParsed.firebaseUrl || DEFAULT_FIREBASE_URL,
-        proficiencies: legacyParsed.proficiencies || {},
-        spentPips: legacyParsed.spentPips || {}
-      };
-      archiveState.activeId = migrated.id;
-      archiveState.characters[migrated.id] = migrated;
-      charData = migrated;
-      saveArchiveToStorage();
-      return;
-    }
-
-    charData = createEmptyCharData('it', DEFAULT_FIREBASE_URL);
-    archiveState.activeId = charData.id;
-    archiveState.characters[charData.id] = charData;
-    saveArchiveToStorage();
-  } catch (err) {
-    console.warn('Errore caricamento archivio personaggi:', err);
-  }
+function findSpellInDb(lvl, nameQuery) {
+  if (!rulesDatabase?.spells?.[String(lvl)] || !nameQuery) return null;
+  const q = nameQuery.trim().toLowerCase();
+  return Object.values(rulesDatabase.spells[String(lvl)]).find(sp =>
+    (sp.name?.it || '').toLowerCase() === q || (sp.name?.en || '').toLowerCase() === q
+  ) || null;
 }
 
-function saveArchiveToStorage() {
-  try {
-    if (!charData.id) {
-      charData.id = 'char_' + Date.now();
-    }
-    archiveState.activeId = charData.id;
-    archiveState.characters[charData.id] = { ...charData };
-    localStorage.setItem(ARCHIVE_STORAGE_KEY, JSON.stringify(archiveState));
-  } catch (err) {
-    console.warn('Errore salvataggio archivio personaggi:', err);
-  }
-}
-
-function refreshCharacterSelector() {
-  const selector = document.getElementById('select-character');
-  if (!selector) return;
-  const lang = getLang();
-  selector.innerHTML = '';
-
-  Object.values(archiveState.characters).forEach(c => {
-    const opt = document.createElement('option');
-    opt.value = c.id;
-    const name = (c.charName && c.charName.trim()) ? c.charName.trim() : (lang === 'en' ? 'Unnamed Hero' : 'Personaggio Senza Nome');
-    const clsObj = BASE_CLASSES_55E[c.charClass];
-    const clsLabel = clsObj ? ` • ${clsObj.label[lang]}` : '';
-    const lvl = c.charLevel || 1;
-    opt.textContent = `${name} (Lv.${lvl}${clsLabel})`;
-    if (c.id === charData.id) opt.selected = true;
-    selector.appendChild(opt);
-  });
-}
-
-function switchCharacter(targetId) {
-  if (!targetId || !archiveState.characters[targetId]) return;
-  saveArchiveToStorage();
-
-  const target = archiveState.characters[targetId];
-  charData = {
-    ...createEmptyCharData(target.lang || getLang(), target.firebaseUrl || charData.firebaseUrl || DEFAULT_FIREBASE_URL),
-    ...target,
-    proficiencies: target.proficiencies || {},
-    spentPips: target.spentPips || {}
-  };
-  archiveState.activeId = charData.id;
-  localStorage.setItem(ARCHIVE_STORAGE_KEY, JSON.stringify(archiveState));
-
-  const langSel = document.getElementById('select-lang');
-  if (langSel) langSel.value = getLang();
-
-  buildSpellsGrid();
-  populateClassDropdown(charData.charClass || '');
-  populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
-  populateFormFromData();
-  applyLanguage();
-  recalculateAll();
-  refreshCharacterSelector();
-}
-
-function createNewCharacter() {
-  saveArchiveToStorage();
-  const newChar = createEmptyCharData(getLang(), charData.firebaseUrl || DEFAULT_FIREBASE_URL);
-  charData = newChar;
-  archiveState.activeId = newChar.id;
-  archiveState.characters[newChar.id] = newChar;
-  saveArchiveToStorage();
-
-  buildSpellsGrid();
-  populateClassDropdown('');
-  populateSubclassDropdown('', '');
-  populateFormFromData();
-  applyLanguage();
-  recalculateAll();
-  refreshCharacterSelector();
-  scheduleCloudAutoSync();
-}
-
-function deleteCurrentCharacter() {
-  const lang = getLang();
-  const name = charData.charName || (lang === 'en' ? 'this character' : 'questo personaggio');
-
-  const msg = lang === 'en'
-    ? `Delete "${name}" permanently?`
-    : `Vuoi eliminare definitivamente "${name}"?`;
-  if (!confirm(msg)) return;
-
-  const deletedId = charData.id;
-  delete archiveState.characters[deletedId];
-  deleteCharacterFromCloud(deletedId);
-
-  const remainingIds = Object.keys(archiveState.characters);
-  if (remainingIds.length > 0) {
-    const nextId = remainingIds[0];
-    const nextChar = archiveState.characters[nextId];
-    charData = {
-      ...createEmptyCharData(nextChar.lang || lang, nextChar.firebaseUrl || DEFAULT_FIREBASE_URL),
-      ...nextChar,
-      proficiencies: nextChar.proficiencies || {},
-      spentPips: nextChar.spentPips || {}
-    };
-    archiveState.activeId = nextId;
-  } else {
-    charData = createEmptyCharData(lang, charData.firebaseUrl || DEFAULT_FIREBASE_URL);
-    archiveState.activeId = charData.id;
-    archiveState.characters[charData.id] = charData;
-  }
-
-  localStorage.setItem(ARCHIVE_STORAGE_KEY, JSON.stringify(archiveState));
-  buildSpellsGrid();
-  populateClassDropdown(charData.charClass || '');
-  populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
-  populateFormFromData();
-  applyLanguage();
-  recalculateAll();
-  refreshCharacterSelector();
-}
-
-// =========================================================================
-// APPLICAZIONE LINGUA (IT / EN)
-// =========================================================================
-function applyLanguage() {
-  const lang = getLang();
-  document.documentElement.lang = lang;
-
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.dataset.i18n;
-    if (I18N[lang][key]) el.textContent = I18N[lang][key];
-  });
-
-  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
-    const key = el.dataset.i18nPh;
-    if (I18N[lang][key]) el.placeholder = I18N[lang][key];
-  });
-
-  document.querySelectorAll('[data-i18n-skill]').forEach(el => {
-    const sk = el.dataset.i18nSkill;
-    if (I18N[lang].skills[sk]) el.innerHTML = I18N[lang].skills[sk];
-  });
-
-  populateClassDropdown(charData.charClass || '');
-  populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
-  populateDatalistsFromFirebase();
-  refreshCharacterSelector();
-}
-
-function populateClassDropdown(selectedClass = '') {
-  const clsSelect = document.getElementById('select-class');
-  if (!clsSelect) return;
-  const lang = getLang();
-
-  clsSelect.innerHTML = `<option value="">${t('chooseClass')}</option>`;
-  Object.entries(BASE_CLASSES_55E).forEach(([key, obj]) => {
-    const opt = document.createElement('option');
-    opt.value = key;
-    opt.textContent = obj.label[lang];
-    if (key === selectedClass) opt.selected = true;
-    clsSelect.appendChild(opt);
-  });
-}
-
-function populateSubclassDropdown(classKey, selectedSub = '') {
-  const subSelect = document.getElementById('select-subclass');
-  if (!subSelect) return;
-  const lang = getLang();
-
-  const info = BASE_CLASSES_55E[classKey];
-  subSelect.innerHTML = `<option value="">${t('chooseSubclass')}</option>`;
-
-  if (!info || !info.subclasses) return;
-
-  Object.entries(info.subclasses).forEach(([subKey, subObj]) => {
-    const opt = document.createElement('option');
-    opt.value = subKey;
-    opt.textContent = subObj.label[lang];
-    if (subKey === selectedSub) opt.selected = true;
-    subSelect.appendChild(opt);
-  });
-}
-
-// =========================================================================
-// GENERAZIONE GRIGLIA INCANTESIMI (PAGINA 3 - VISTA INCANTATORI)
-// =========================================================================
 function buildSpellsGrid() {
   const grid = document.getElementById('spells-grid');
   if (!grid) return;
@@ -947,7 +1321,6 @@ function buildSpellsGrid() {
       const card = document.createElement('div');
       card.className = 'spell-level-card';
 
-      // Datalist dedicata per gli incantesimi di questo livello
       const dl = document.createElement('datalist');
       dl.id = `list-spells-${lvl}`;
       card.appendChild(dl);
@@ -983,11 +1356,13 @@ function buildSpellsGrid() {
         line.className = 'spell-line';
         const prepHtml = lvl === 0
           ? `<span style="width:12px;text-align:center;color:#78716c;font-size:0.7rem;">•</span>`
-          : `<input type="checkbox" data-field="spell_prep_${lvl}_${i}">`;
+          : `<input type="checkbox" data-field="spell_prep_${lvl}_${i}" title="Preparato">`;
 
         line.innerHTML = `
           ${prepHtml}
           <input type="text" data-field="spell_name_${lvl}_${i}" list="list-spells-${lvl}" placeholder="${lvl === 0 ? t('phCantrip') : t('phSpell')}">
+          <button type="button" class="info-i-btn no-print" data-spell-info="${lvl}_${i}" title="Descrizione incantesimo">i</button>
+          <button type="button" class="remove-x-btn no-print" data-spell-clear="${lvl}_${i}" title="Cancella riga">×</button>
         `;
         card.appendChild(line);
       }
@@ -1007,13 +1382,51 @@ function buildSpellsGrid() {
     });
   });
 
+  grid.querySelectorAll('[data-spell-info]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [lvl, idx] = btn.dataset.spellInfo.split('_');
+      const spName = (charData[`spell_name_${lvl}_${idx}`] || '').trim();
+      if (!spName) return;
+
+      const customDescKey = `spell_desc_${lvl}_${idx}`;
+      const dbSpell = findSpellInDb(lvl, spName);
+      const currentDesc = charData[customDescKey] || (dbSpell ? dbSpell.desc : 'Descrizione incantesimo personalizzato.');
+      const meta = dbSpell ? `Livello ${lvl} • Scuola: ${dbSpell.school || '—'}` : `Livello ${lvl}`;
+
+      openManualInfoModal({
+        badge: 'INCANTESIMO',
+        title: spName,
+        meta,
+        desc: currentDesc,
+        onSave: (newDesc) => {
+          charData[customDescKey] = newDesc;
+          saveToLocalStorage();
+        }
+      });
+    });
+  });
+
+  grid.querySelectorAll('[data-spell-clear]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [lvl, idx] = btn.dataset.spellClear.split('_');
+      charData[`spell_name_${lvl}_${idx}`] = '';
+      charData[`spell_prep_${lvl}_${idx}`] = false;
+      charData[`spell_desc_${lvl}_${idx}`] = '';
+      const inp = grid.querySelector(`[data-field="spell_name_${lvl}_${idx}"]`);
+      const chk = grid.querySelector(`[data-field="spell_prep_${lvl}_${idx}"]`);
+      if (inp) inp.value = '';
+      if (chk) chk.checked = false;
+      saveToLocalStorage();
+    });
+  });
+
   populateDatalistsFromFirebase();
 }
 
 // =========================================================================
-// COSTRUZIONE DINAMICA PAGINA 3 (PLANCIA CLASSE & SOTTOCLASSE)
+// COSTRUZIONE DINAMICA PAGINA 4 (PLANCIA CLASSE & SOTTOCLASSE)
 // =========================================================================
-function renderDynamicPage3(classKey, subKey, level, profBonus, mods) {
+function renderDynamicPage4(classKey, subKey, level, profBonus, mods) {
   const lang = getLang();
   const isEn = lang === 'en';
   const info = BASE_CLASSES_55E[classKey];
@@ -1024,7 +1437,7 @@ function renderDynamicPage3(classKey, subKey, level, profBonus, mods) {
 
   const martialView = document.getElementById('p3-martial-view');
   const spellsView = document.getElementById('p3-spells-view');
-  const tabBtn = document.getElementById('tab-page-3');
+  const tabBtn = document.getElementById('tab-page-4');
   const modeLabel = document.getElementById('p3-mode-label');
 
   document.querySelectorAll('.mini-mode-btn').forEach(btn => {
@@ -1045,10 +1458,10 @@ function renderDynamicPage3(classKey, subKey, level, profBonus, mods) {
 
   if (martialView) martialView.hidden = false;
   if (spellsView) spellsView.hidden = true;
-  if (tabBtn) tabBtn.textContent = info ? `3. ${info.label[lang]}` : t('tabClassFallback');
+  if (tabBtn) tabBtn.textContent = info ? `4. ${info.label[lang]}` : t('tabClassFallback');
 
   const fullTitle = info
-    ? (subInfo ? `${info.label[lang]} — ${subInfo.label[lang]} (Lvl. ${level})` : `${info.label[lang]} (Lvl. ${level})`)
+    ? (subInfo ? `${info.label[lang]} — ${subInfo.label[lang]} (Liv. ${level})` : `${info.label[lang]} (Liv. ${level})`)
     : (isEn ? 'Class Board' : 'Plancia di Classe');
 
   if (modeLabel) modeLabel.textContent = `${isEn ? 'Dynamic Board' : 'Plancia Dinamica'} • ${fullTitle}`;
@@ -1063,134 +1476,81 @@ function renderDynamicPage3(classKey, subKey, level, profBonus, mods) {
     const sneakDice = `${Math.ceil(level / 2)}d6`;
     const cunningDc = 8 + profBonus + mods.dex;
     const isSoulknife = subKey === 'soulknife' && level >= 3;
-    const isAssassin = subKey === 'assassino' && level >= 3;
-
     const psiDiceCount = level >= 17 ? 12 : level >= 11 ? 10 : level >= 5 ? 8 : 6;
     const psiDieSize = level >= 17 ? 'd12' : level >= 11 ? 'd10' : level >= 5 ? 'd8' : 'd6';
 
     kpiBar.innerHTML = `
       <div class="spell-stat-box"><div class="spell-calc-num">${sneakDice}</div><label>${isEn ? 'SNEAK ATTACK' : 'ATTACCO FURTIVO'}</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${cunningDc}</div><label>${isEn ? 'CUNNING STRIKE DC (DEX)' : 'CD COLPO SCALTRO (DES)'}</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${isSoulknife ? psiDiceCount + psiDieSize : (subInfo ? subInfo.label[lang].split(' ')[0] : '—')}</div><label>${isSoulknife ? (isEn ? 'PSIONIC ENERGY' : 'ENERGIA PSIONICA') : (isEn ? 'SPECIALIZATION' : 'SPECIALIZZAZIONE')}</label></div>
+      <div class="spell-stat-box"><div class="spell-calc-num">${cunningDc}</div><label>${isEn ? 'CUNNING STRIKE DC' : 'CD COLPO SCALTRO'}</label></div>
+      <div class="spell-stat-box"><div class="spell-calc-num">${isSoulknife ? psiDiceCount + psiDieSize : (subInfo ? subInfo.label[lang].split(' ')[0] : '—')}</div><label>${isSoulknife ? 'ENERGIA PSIONICA' : 'SPECIALIZZAZIONE'}</label></div>
     `;
 
-    let leftPanelHtml = '';
-    if (isSoulknife) {
-      leftPanelHtml = `
-        <p style="font-size:0.76rem;color:var(--ink-muted);text-align:center;">${isEn ? `Psionic Energy Dice (${psiDieSize}) • Short Rest: +1 die` : `Dadi Energia Psionica (${psiDieSize}) • Riposo Breve: +1 dado`}</p>
-        <div class="resource-pips-row">${buildPipsHtml('rogue_psi', psiDiceCount, psiDieSize)}</div>
-        <ul class="maneuver-list" style="margin-bottom:8px;">
-          <li><strong>${isEn ? 'Psychic Blades:' : 'Lame Psichiche:'}</strong> ${isEn ? '1d6 Psychic (60 ft) + Bonus Action 1d4 Psychic.' : '1d6 Psichico (18 m) + Azione Bonus 1d4 Psichico.'}</li>
-          <li><strong>${isEn ? 'Psi-Bolstered Knack:' : 'Abilità Potenziata:'}</strong> ${isEn ? 'Add 1 Psionic die to a failed skill check (expended only if it succeeds).' : 'Aggiungi 1 dado psionico a una prova fallita (speso solo se riesce).'}</li>
-          <li><strong>${isEn ? 'Psychic Whispers:' : 'Sussurri Psichici:'}</strong> ${isEn ? `Telepathy up to ${profBonus} creatures for hours = die roll.` : `Telepatia fino a ${profBonus} creature per ore = risultato dado.`}</li>
-          ${level >= 9 ? `<li><strong>${isEn ? 'Soul Blades:' : 'Lame Guidate & Teletrasporto:'}</strong> ${isEn ? 'Add die to missed attack roll or teleport up to 10 × roll ft.' : 'Aggiungi dado al tiro per colpire o teletrasportati fino a 3 × dado metri.'}</li>` : ''}
-        </ul>
-        <textarea style="min-height:110px;" data-field="classResourceNotes" placeholder="${isEn ? 'Additional Soulknife notes...' : 'Note aggiuntive Soulknife...'}">${charData.classResourceNotes || ''}</textarea>
-      `;
-    } else if (isAssassin) {
-      leftPanelHtml = `
-        <ul class="maneuver-list" style="margin-bottom:8px;">
-          <li><strong>${isEn ? 'Assassinate:' : 'Assassinare:'}</strong> ${isEn ? `Advantage on Initiative and attacks vs creatures that haven't acted in round 1 (+${level} extra damage on first Sneak Attack).` : `Vantaggio all'Iniziativa e agli attacchi contro chi non ha ancora agito nel 1° turno (+${level} danni extra al primo Furtivo).`}</li>
-          <li><strong>${isEn ? 'Assassin’s Tools:' : 'Strumenti dell’Assassino:'}</strong> ${isEn ? 'Proficiency with Disguise Kit and Poisoner’s Kit.' : 'Competenza nel Kit da Camuffamento e Kit da Avvelenatore.'}</li>
-          ${level >= 9 ? `<li><strong>${isEn ? 'Infiltrating Weapons:' : 'Armi Infiltranti:'}</strong> ${isEn ? 'Cunning Strike Poison ignores Poison resistance and deals +2d6 extra damage.' : 'Colpo Scaltro Veleno ignora la resistenza al veleno e infligge +2d6 danni extra.'}</li>` : ''}
-        </ul>
-        <textarea style="min-height:140px;" data-field="classResourceNotes" placeholder="${isEn ? 'Cover identities, poisons and targets...' : 'Identità false, veleni preparati e bersagli...'}">${charData.classResourceNotes || ''}</textarea>
-      `;
-    } else {
-      leftPanelHtml = `
-        <textarea class="martial-notes-area" data-field="classResourceNotes" placeholder="${isEn ? 'Subclass features, Uncanny Dodge, Evasion, Stroke of Luck...' : 'Privilegi di Sottoclasse, Schivata Prodigiosa, Elusione, Colpo di Fortuna...'}">${charData.classResourceNotes || ''}</textarea>
-      `;
-    }
+    const leftPanelHtml = isSoulknife
+      ? `<p style="font-size:0.76rem;color:#57534e;text-align:center;">Dadi Energia Psionica (${psiDieSize})</p>
+         <div class="resource-pips-row">${buildPipsHtml('rogue_psi', psiDiceCount, psiDieSize)}</div>
+         <textarea style="min-height:150px;" data-field="classResourceNotes">${escapeHtml(charData.classResourceNotes || '')}</textarea>`
+      : `<textarea class="martial-notes-area" data-field="classResourceNotes" placeholder="Privilegi di Sottoclasse, Schivata Prodigiosa, Elusione...">${escapeHtml(charData.classResourceNotes || '')}</textarea>`;
 
     grid.innerHTML = `
-      <div class="box-panel">
-        <div>${leftPanelHtml}</div>
-        <div class="box-footer-title">${isEn ? 'SUBCLASS RESOURCES & FEATURES' : 'RISORSE & PRIVILEGI SOTTOCLASSE'}</div>
-      </div>
-
+      <div class="box-panel"><div>${leftPanelHtml}</div><div class="box-footer-title">RISORSE &amp; SOTTOCLASSE</div></div>
       <div class="box-panel">
         <ul class="maneuver-list">
-          <li><strong>${isEn ? 'Cunning Action (Bonus Action):' : 'Azione Scaltra (Azione Bonus):'}</strong> ${isEn ? 'Dash, Disengage, or Hide.' : 'Scatto, Disimpegno o Nascondersi.'}</li>
-          <li><strong>${isEn ? 'Steady Aim (Bonus Action):' : 'Mira Stabile (Azione Bonus):'}</strong> ${isEn ? 'Advantage on next attack roll if you don’t move.' : 'Vantaggio al prossimo tiro per colpire se non ti muovi.'}</li>
-          <li><strong>${isEn ? 'Poison (-1d6 Sneak):' : 'Veleno (-1d6 Furtivo):'}</strong> ${isEn ? 'Con save or Poisoned for 1 min.' : 'TS Costituzione o Avvelenato per 1 min.'}</li>
-          <li><strong>${isEn ? 'Trip (-1d6 Sneak):' : 'Sbilanciare (-1d6 Furtivo):'}</strong> ${isEn ? 'Dex save or Prone (Large or smaller).' : 'TS Destrezza o Prono (creature Grandi o inferiori).'}</li>
-          <li><strong>${isEn ? 'Withdraw (-1d6 Sneak):' : 'Ritirata (-1d6 Furtivo):'}</strong> ${isEn ? 'Move up to half speed without provoking Opportunity Attacks.' : 'Muoviti fino a metà velocità senza provocare attacchi d\'opportunità.'}</li>
-          ${level >= 14 ? `<li><strong>${isEn ? 'Devious Strikes (Lvl 14+):' : 'Colpi Implacabili (Liv. 14+):'}</strong> ${isEn ? 'Use up to two Cunning Strike effects on the same attack.' : 'Usa fino a due effetti di Colpo Scaltro sullo stesso attacco.'}</li>` : ''}
+          <li><strong>Azione Scaltra (Bonus):</strong> Scatto, Disimpegno o Nascondersi.</li>
+          <li><strong>Mira Stabile (Bonus):</strong> Vantaggio al prossimo attacco se non ti muovi.</li>
+          <li><strong>Veleno (-1d6 Furtivo):</strong> TS Costituzione o Avvelenato per 1 min.</li>
+          <li><strong>Sbilanciare (-1d6 Furtivo):</strong> TS Destrezza o Prono.</li>
+          <li><strong>Ritirata (-1d6 Furtivo):</strong> Muoviti metà velocità senza Attacchi d'Opportunità.</li>
         </ul>
-        <div class="box-footer-title">${isEn ? 'CUNNING ACTION & CUNNING STRIKE (5.5E)' : 'AZIONE SCALTRA & COLPO SCALTRO (5.5E)'}</div>
+        <div class="box-footer-title">AZIONE SCALTRA &amp; COLPO SCALTRO (5.5E)</div>
       </div>
-
       <div class="box-panel">
-        <textarea class="martial-notes-area" data-field="classExtraNotes" placeholder="${isEn ? 'Thieves’ Tools, active Weapon Masteries (Vex, Nick) and tactical notes...' : 'Strumenti da Scasso, Maestrie nelle Armi attive (Vex, Nick) e appunti tattici...'}">${charData.classExtraNotes || ''}</textarea>
-        <div class="box-footer-title">${isEn ? 'WEAPON MASTERIES, TOOLS & NOTES' : 'MAESTRIE ARMI, STRUMENTI & NOTE'}</div>
+        <textarea class="martial-notes-area" data-field="classExtraNotes" placeholder="Maestrie nelle Armi attive e note tattiche...">${escapeHtml(charData.classExtraNotes || '')}</textarea>
+        <div class="box-footer-title">MAESTRIE ARMI &amp; NOTE</div>
       </div>
     `;
   } else if (classKey === 'guerriero') {
-    const secondWindUses = level >= 10 ? 4 : level >= 4 ? 3 : 2;
-    const actionSurgeUses = level >= 17 ? 2 : 1;
+    const swUses = level >= 10 ? 4 : level >= 4 ? 3 : 2;
+    const asUses = level >= 17 ? 2 : 1;
     const maneuverDc = 8 + profBonus + Math.max(mods.str, mods.dex);
-    const isBattleMaster = subKey === 'maestro_battaglia' && level >= 3;
-    const supDiceCount = level >= 15 ? 6 : level >= 7 ? 5 : 4;
-    const supDieSize = level >= 18 ? 'd12' : level >= 10 ? 'd10' : 'd8';
+    const isBM = subKey === 'maestro_battaglia' && level >= 3;
+    const supCount = level >= 15 ? 6 : level >= 7 ? 5 : 4;
+    const supSize = level >= 18 ? 'd12' : level >= 10 ? 'd10' : 'd8';
 
     kpiBar.innerHTML = `
-      <div class="spell-stat-box"><div class="spell-calc-num">1d10+${level}</div><label>${isEn ? 'SECOND WIND' : 'RECUPERARE ENERGIE'}</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${maneuverDc}</div><label>${isEn ? 'MANEUVER / MASTERY DC' : 'CD MANOVRE / MAESTRIE'}</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${isBattleMaster ? supDiceCount + supDieSize : (level >= 20 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1)}</div><label>${isBattleMaster ? (isEn ? 'SUPERIORITY DICE' : 'DADI SUPERIORITÀ') : (isEn ? 'ATTACKS PER ACTION' : 'ATTACCHI PER AZIONE')}</label></div>
+      <div class="spell-stat-box"><div class="spell-calc-num">1d10+${level}</div><label>RECUPERARE ENERGIE</label></div>
+      <div class="spell-stat-box"><div class="spell-calc-num">${maneuverDc}</div><label>CD MANOVRE / MAESTRIE</label></div>
+      <div class="spell-stat-box"><div class="spell-calc-num">${isBM ? supCount + supSize : (level >= 20 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1)}</div><label>${isBM ? 'DADI SUPERIORITÀ' : 'ATTACCHI PER AZIONE'}</label></div>
     `;
 
     grid.innerHTML = `
       <div class="box-panel">
         <div>
-          <strong style="font-size:0.72rem;">${isEn ? 'Second Wind Uses' : 'Recuperare Energie (Second Wind)'}</strong>
-          <div class="resource-pips-row">${buildPipsHtml('ftr_sw', secondWindUses, 'SW')}</div>
-          <strong style="font-size:0.72rem;">${isEn ? 'Action Surge & Indomitable' : 'Azione Impetuosa & Indomito'}</strong>
-          <div class="resource-pips-row">${buildPipsHtml('ftr_as', actionSurgeUses + (level >= 9 ? 1 : 0), '⚡')}</div>
-          ${isBattleMaster ? `<strong style="font-size:0.72rem;">${isEn ? `Superiority Dice (${supDieSize})` : `Dadi Superiorità (${supDieSize})`}</strong><div class="resource-pips-row">${buildPipsHtml('ftr_sup', supDiceCount, supDieSize)}</div>` : ''}
-          <textarea style="min-height:140px;" data-field="classResourceNotes" placeholder="${isEn ? 'Known maneuvers or subclass features...' : 'Manovre conosciute o privilegi di sottoclasse...'}">${charData.classResourceNotes || ''}</textarea>
+          <strong style="font-size:0.72rem;">Recuperare Energie</strong>
+          <div class="resource-pips-row">${buildPipsHtml('ftr_sw', swUses, 'SW')}</div>
+          <strong style="font-size:0.72rem;">Azione Impetuosa</strong>
+          <div class="resource-pips-row">${buildPipsHtml('ftr_as', asUses, '⚡')}</div>
+          ${isBM ? `<strong style="font-size:0.72rem;">Dadi Superiorità (${supSize})</strong><div class="resource-pips-row">${buildPipsHtml('ftr_sup', supCount, supSize)}</div>` : ''}
+          <textarea style="min-height:130px;" data-field="classResourceNotes">${escapeHtml(charData.classResourceNotes || '')}</textarea>
         </div>
-        <div class="box-footer-title">${isEn ? 'FIGHTER RESOURCES' : 'RISORSE DEL GUERRIERO'}</div>
+        <div class="box-footer-title">RISORSE DEL GUERRIERO</div>
       </div>
-      <div class="box-panel">
-        <textarea class="martial-notes-area" data-field="classExtraNotes" placeholder="${isEn ? 'Weapon Masteries (5.5e) and Tactical Master...' : 'Maestrie nelle Armi (Weapon Mastery 5.5e) e Padronanza Tattica...'}">${charData.classExtraNotes || ''}</textarea>
-        <div class="box-footer-title">${isEn ? 'WEAPON MASTERIES (5.5E)' : 'MAESTRIE NELLE ARMI (5.5E)'}</div>
-      </div>
-      <div class="box-panel">
-        <textarea class="martial-notes-area" data-field="classTacticsNotes" placeholder="${isEn ? 'Fighting Style, martial feats and combos...' : 'Stile di Combattimento, talenti marziali e combo...'}">${charData.classTacticsNotes || ''}</textarea>
-        <div class="box-footer-title">${isEn ? 'FIGHTING STYLE & NOTES' : 'STILE DI COMBATTIMENTO & NOTE'}</div>
-      </div>
+      <div class="box-panel"><textarea class="martial-notes-area" data-field="classExtraNotes">${escapeHtml(charData.classExtraNotes || '')}</textarea><div class="box-footer-title">MAESTRIE NELLE ARMI (5.5E)</div></div>
+      <div class="box-panel"><textarea class="martial-notes-area" data-field="classTacticsNotes">${escapeHtml(charData.classTacticsNotes || '')}</textarea><div class="box-footer-title">STILE DI COMBATTIMENTO &amp; NOTE</div></div>
     `;
   } else if (classKey === 'barbaro') {
     const rages = level >= 17 ? 6 : level >= 12 ? 5 : level >= 6 ? 4 : level >= 3 ? 3 : 2;
     const rageDmg = level >= 16 ? '+4' : level >= 9 ? '+3' : '+2';
 
     kpiBar.innerHTML = `
-      <div class="spell-stat-box"><div class="spell-calc-num">${rages}</div><label>${isEn ? 'RAGE USES' : 'USI DI IRA'}</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${rageDmg}</div><label>${isEn ? 'RAGE DAMAGE' : 'DANNI EXTRA IRA'}</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${8 + profBonus + mods.str}</div><label>${isEn ? 'BRUTAL STRIKE DC' : 'CD COLPO BRUTALE'}</label></div>
+      <div class="spell-stat-box"><div class="spell-calc-num">${rages}</div><label>USI DI IRA</label></div>
+      <div class="spell-stat-box"><div class="spell-calc-num">${rageDmg}</div><label>DANNI EXTRA IRA</label></div>
+      <div class="spell-stat-box"><div class="spell-calc-num">${8 + profBonus + mods.str}</div><label>CD COLPO BRUTALE</label></div>
     `;
 
     grid.innerHTML = `
-      <div class="box-panel">
-        <div>
-          <strong style="font-size:0.72rem;">${isEn ? 'Daily Rages Counter' : 'Contatore Ire Giornaliere'}</strong>
-          <div class="resource-pips-row">${buildPipsHtml('brb_rage', rages, '🔥')}</div>
-          <textarea class="martial-notes-area" data-field="classResourceNotes" placeholder="${isEn ? 'Primal Path features and active resistances...' : 'Privilegi del Cammino Primordiale e resistenze attive...'}">${charData.classResourceNotes || ''}</textarea>
-        </div>
-        <div class="box-footer-title">${isEn ? 'RAGE & PRIMAL PATH' : 'IRA & CAMMINO PRIMORDIALE'}</div>
-      </div>
-      <div class="box-panel">
-        <ul class="maneuver-list">
-          <li><strong>${isEn ? 'Rage (Bonus Action):' : 'Ira (Azione Bonus):'}</strong> ${isEn ? 'Resistance to Bludgeoning, Piercing, Slashing; Advantage on Str checks/saves.' : 'Resistenza ai danni Contundenti, Perforanti e Taglienti; vantaggio prove/TS Forza.'}</li>
-          <li><strong>${isEn ? 'Reckless Attack:' : 'Attacco Irruento:'}</strong> ${isEn ? 'Advantage on Str attacks, enemies have Advantage against you.' : 'Vantaggio agli attacchi su Forza, ma i nemici hanno vantaggio contro di te.'}</li>
-          <li><strong>${isEn ? 'Brutal Strike (Lvl 9+):' : 'Colpo Brutale (Liv. 9+):'}</strong> ${isEn ? 'Forgo Advantage for +1d10 damage and push/hamstring effects.' : 'Rinuncia al vantaggio per +1d10 danni ed effetti di spinta/rallentamento.'}</li>
-        </ul>
-        <div class="box-footer-title">${isEn ? 'BARBARIAN MANEUVERS (5.5E)' : 'MANOVRE DEL BARBARO (5.5E)'}</div>
-      </div>
-      <div class="box-panel">
-        <textarea class="martial-notes-area" data-field="classExtraNotes" placeholder="${isEn ? 'Weapon Masteries and combat notes...' : 'Maestrie nelle Armi e note di combattimento...'}">${charData.classExtraNotes || ''}</textarea>
-        <div class="box-footer-title">${isEn ? 'WEAPON MASTERIES & NOTES' : 'MAESTRIE ARMI & NOTE'}</div>
-      </div>
+      <div class="box-panel"><div><strong style="font-size:0.72rem;">Contatore Ire</strong><div class="resource-pips-row">${buildPipsHtml('brb_rage', rages, '🔥')}</div><textarea class="martial-notes-area" data-field="classResourceNotes">${escapeHtml(charData.classResourceNotes || '')}</textarea></div><div class="box-footer-title">IRA &amp; CAMMINO PRIMORDIALE</div></div>
+      <div class="box-panel"><ul class="maneuver-list"><li><strong>Ira (Bonus):</strong> Resistenza danni fisici, vantaggio prove/TS Forza.</li><li><strong>Attacco Irruento:</strong> Vantaggio attacchi Forza, svantaggio difensivo.</li><li><strong>Colpo Brutale (Liv. 9+):</strong> +1d10 danni ed effetti spinta/rallentamento.</li></ul><div class="box-footer-title">MANOVRE DEL BARBARO</div></div>
+      <div class="box-panel"><textarea class="martial-notes-area" data-field="classExtraNotes">${escapeHtml(charData.classExtraNotes || '')}</textarea><div class="box-footer-title">MAESTRIE ARMI &amp; NOTE</div></div>
     `;
   } else {
     const focusPts = level >= 2 ? level : 0;
@@ -1198,33 +1558,15 @@ function renderDynamicPage3(classKey, subKey, level, profBonus, mods) {
     const focusDc = 8 + profBonus + mods.wis;
 
     kpiBar.innerHTML = `
-      <div class="spell-stat-box"><div class="spell-calc-num">${focusPts}</div><label>${isEn ? 'FOCUS POINTS' : 'PUNTI CONCENTRAZIONE'}</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${maDie}</div><label>${isEn ? 'MARTIAL ARTS DIE' : 'DADO ARTI MARZIALI'}</label></div>
-      <div class="spell-stat-box"><div class="spell-calc-num">${focusDc}</div><label>${isEn ? 'FOCUS SAVE DC (WIS)' : 'CD CONCENTRAZIONE (SAG)'}</label></div>
+      <div class="spell-stat-box"><div class="spell-calc-num">${focusPts}</div><label>PUNTI CONCENTRAZIONE</label></div>
+      <div class="spell-stat-box"><div class="spell-calc-num">${maDie}</div><label>DADO ARTI MARZIALI</label></div>
+      <div class="spell-stat-box"><div class="spell-calc-num">${focusDc}</div><label>CD CONCENTRAZIONE (SAG)</label></div>
     `;
 
     grid.innerHTML = `
-      <div class="box-panel">
-        <div>
-          <strong style="font-size:0.72rem;">${isEn ? 'Focus Points' : 'Punti Concentrazione (Focus)'}</strong>
-          <div class="resource-pips-row">${buildPipsHtml('mnk_focus', Math.max(focusPts, 2), '☯')}</div>
-          <textarea class="martial-notes-area" data-field="classResourceNotes" placeholder="${isEn ? 'Monastic Subclass features...' : 'Privilegi della Sottoclasse Monastica...'}">${charData.classResourceNotes || ''}</textarea>
-        </div>
-        <div class="box-footer-title">${isEn ? 'FOCUS & SUBCLASS' : 'CONCENTRAZIONE & SOTTOCLASSE'}</div>
-      </div>
-      <div class="box-panel">
-        <ul class="maneuver-list">
-          <li><strong>${isEn ? 'Flurry of Blows (1 Focus):' : 'Raffica di Colpi (1 Punto):'}</strong> ${isEn ? 'Two unarmed strikes as Bonus Action (3 at lvl 10).' : 'Due attacchi senz\'armi con Azione Bonus (3 dal liv. 10).'}</li>
-          <li><strong>${isEn ? 'Patient Defense (Bonus Action):' : 'Difesa Paziente (Azione Bonus):'}</strong> ${isEn ? 'Free Disengage; 1 Focus to add Dodge.' : 'Disimpegno gratis; 1 Punto per aggiungere Schivata.'}</li>
-          <li><strong>${isEn ? 'Step of the Wind (Bonus Action):' : 'Passo del Vento (Azione Bonus):'}</strong> ${isEn ? 'Free Dash; 1 Focus for Disengage + Dash and doubled jump.' : 'Scatto gratis; 1 Punto per Disimpegno + Scatto e salto raddoppiato.'}</li>
-          <li><strong>${isEn ? 'Deflect Attacks (Reaction):' : 'Deviare Attacchi (Reazione):'}</strong> ${isEn ? 'Reduce damage by 1d10 + Dex mod + Monk level.' : 'Riduci i danni subiti di 1d10 + mod Des + livello Monaco.'}</li>
-        </ul>
-        <div class="box-footer-title">${isEn ? 'MONK DISCIPLINE (5.5E)' : 'DISCIPLINA DEL MONACO (5.5E)'}</div>
-      </div>
-      <div class="box-panel">
-        <textarea class="martial-notes-area" data-field="classExtraNotes" placeholder="${isEn ? 'Monk Weapon Masteries and tactical notes...' : 'Maestrie nelle Armi da Monaco e note...'}">${charData.classExtraNotes || ''}</textarea>
-        <div class="box-footer-title">${isEn ? 'TACTICAL NOTES' : 'NOTE TATTICHE'}</div>
-      </div>
+      <div class="box-panel"><div><strong style="font-size:0.72rem;">Punti Concentrazione</strong><div class="resource-pips-row">${buildPipsHtml('mnk_focus', Math.max(focusPts, 2), '☯')}</div><textarea class="martial-notes-area" data-field="classResourceNotes">${escapeHtml(charData.classResourceNotes || '')}</textarea></div><div class="box-footer-title">CONCENTRAZIONE &amp; SOTTOCLASSE</div></div>
+      <div class="box-panel"><ul class="maneuver-list"><li><strong>Raffica di Colpi (1 Punto):</strong> Due colpi senz'armi con Azione Bonus.</li><li><strong>Difesa Paziente (Bonus):</strong> Disimpegno gratis; 1 Punto per Schivata.</li><li><strong>Passo del Vento (Bonus):</strong> Scatto gratis; 1 Punto per Disimpegno + Scatto.</li><li><strong>Deviare Attacchi (Reazione):</strong> Riduci danni di 1d10 + Des + livello.</li></ul><div class="box-footer-title">DISCIPLINA DEL MONACO</div></div>
+      <div class="box-panel"><textarea class="martial-notes-area" data-field="classExtraNotes">${escapeHtml(charData.classExtraNotes || '')}</textarea><div class="box-footer-title">NOTE TATTICHE</div></div>
     `;
   }
 
@@ -1256,189 +1598,11 @@ function buildPipsHtml(prefix, count, label) {
 }
 
 // =========================================================================
-// EVENTI INTERFACCIA E NAVIGAZIONE
-// =========================================================================
-function bindEvents() {
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-
-      const target = btn.dataset.target;
-      const wrapper = document.querySelector('.sheets-wrapper');
-      const pages = document.querySelectorAll('.sheet-page');
-
-      if (target === 'all') {
-        wrapper.classList.add('show-all');
-      } else {
-        wrapper.classList.remove('show-all');
-        pages.forEach(p => p.classList.toggle('active-page', p.id === target));
-      }
-    });
-  });
-
-  // Multi-Personaggio
-  document.getElementById('select-character')?.addEventListener('change', (e) => {
-    switchCharacter(e.target.value);
-  });
-  document.getElementById('btn-new-char')?.addEventListener('click', createNewCharacter);
-  document.getElementById('btn-delete-char')?.addEventListener('click', deleteCurrentCharacter);
-
-  // Ricerca rapida Armi e Oggetti dal manuale
-  document.getElementById('btn-add-weapon')?.addEventListener('click', addWeaponFromSearch);
-  document.getElementById('search-weapon')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      addWeaponFromSearch();
-    }
-  });
-
-  document.getElementById('btn-add-item')?.addEventListener('click', addItemFromSearch);
-  document.getElementById('search-item')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      addItemFromSearch();
-    }
-  });
-
-  // Se l'utente sceglie un'arma direttamente dal tendina nelle righe d'attacco, compila bonus e danni
-  [1, 2, 3, 4].forEach(n => {
-    const atkInput = document.querySelector(`[data-field="atk_name_${n}"]`);
-    if (atkInput) {
-      atkInput.addEventListener('change', (e) => {
-        const w = findWeaponByQuery(e.target.value);
-        if (w) {
-          const stats = buildWeaponAttackStats(w);
-          charData[`atk_name_${n}`] = stats.name;
-          charData[`atk_bonus_${n}`] = stats.bonus;
-          charData[`atk_dmg_${n}`] = stats.dmg;
-          populateFormFromData();
-          saveToLocalStorage();
-        }
-      });
-    }
-  });
-
-  // Autocompilazione Specie & Background
-  document.getElementById('input-species')?.addEventListener('change', (e) => {
-    handleSpeciesAutoFill(e.target.value);
-    saveAndRecalc();
-  });
-  document.getElementById('input-background')?.addEventListener('change', (e) => {
-    handleBackgroundAutoFill(e.target.value);
-    saveAndRecalc();
-  });
-
-  // Cambio lingua IT / EN
-  const langSelect = document.getElementById('select-lang');
-  if (langSelect) {
-    langSelect.addEventListener('change', (e) => {
-      charData.lang = e.target.value;
-      buildSpellsGrid();
-      populateFormFromData();
-      applyLanguage();
-      saveAndRecalc();
-    });
-  }
-
-  document.querySelectorAll('.mini-mode-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      charData.p3Override = btn.dataset.p3Mode;
-      saveAndRecalc();
-    });
-  });
-
-  const classSelect = document.getElementById('select-class');
-  if (classSelect) {
-    classSelect.addEventListener('change', (e) => {
-      const newClass = e.target.value;
-      charData.charClass = newClass;
-      charData.charSubclass = '';
-      populateSubclassDropdown(newClass, '');
-      applyClassDefaults(newClass, '');
-      saveAndRecalc();
-    });
-  }
-
-  const subSelect = document.getElementById('select-subclass');
-  if (subSelect) {
-    subSelect.addEventListener('change', (e) => {
-      const newSub = e.target.value;
-      charData.charSubclass = newSub;
-      applyClassDefaults(charData.charClass || '', newSub);
-      saveAndRecalc();
-    });
-  }
-
-  const levelInput = document.getElementById('input-level');
-  if (levelInput) {
-    levelInput.addEventListener('change', () => {
-      updateProgressionByLevel();
-      saveAndRecalc();
-    });
-  }
-
-  document.querySelectorAll('.prof-dot').forEach(dot => {
-    dot.addEventListener('click', () => {
-      const key = dot.dataset.profField;
-      const isSave = key.startsWith('prof_save_');
-      const current = parseInt(dot.dataset.state || '0', 10);
-      const next = isSave ? (current === 1 ? 0 : 1) : ((current + 1) % 3);
-      dot.dataset.state = String(next);
-      charData.proficiencies[key] = next;
-      saveAndRecalc();
-    });
-  });
-
-  document.querySelectorAll('[data-field]').forEach(el => {
-    if (el.id === 'select-class' || el.id === 'select-subclass') return;
-    const eventType = (el.type === 'checkbox' || el.tagName === 'SELECT') ? 'change' : 'input';
-    el.addEventListener(eventType, (e) => {
-      const field = e.target.dataset.field;
-      const val = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
-      charData[field] = val;
-
-      if (field === 'charName') {
-        document.querySelectorAll('[data-field="charName"]').forEach(inp => {
-          if (inp !== e.target) inp.value = val;
-        });
-        refreshCharacterSelector();
-      }
-      if (field === 'charLevel') {
-        refreshCharacterSelector();
-      }
-      saveAndRecalc();
-    });
-  });
-
-  const portraitInput = document.getElementById('input-portrait');
-  if (portraitInput) {
-    portraitInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        charData.portraitBase64 = ev.target.result;
-        renderPortrait();
-        saveToLocalStorage();
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
-  document.getElementById('btn-print')?.addEventListener('click', () => window.print());
-  document.getElementById('btn-export-pdf')?.addEventListener('click', exportSmartPdf);
-  document.getElementById('input-import-pdf')?.addEventListener('change', importSmartPdf);
-  document.getElementById('btn-firebase-sync')?.addEventListener('click', configureOrSyncFirebase);
-}
-
-// =========================================================================
-// LOGICA REGOLE D&D 5.5E (AUTOCOMPILAZIONE & CALCOLI)
+// LOGICA REGOLE D&D 5.5E & CALCOLI
 // =========================================================================
 function getMod(score) {
   const s = parseInt(score, 10);
-  if (isNaN(s)) return 0;
-  return Math.floor((s - 10) / 2);
+  return isNaN(s) ? 0 : Math.floor((s - 10) / 2);
 }
 
 function formatBonus(num) {
@@ -1448,6 +1612,14 @@ function formatBonus(num) {
 function getProficiencyBonus(level) {
   const lvl = Math.max(1, Math.min(20, parseInt(level, 10) || 1));
   return Math.ceil(lvl / 4) + 1;
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 function applyClassDefaults(classKey, subKey = '') {
@@ -1475,15 +1647,24 @@ function applyClassDefaults(classKey, subKey = '') {
     if (spellClassEl) { spellClassEl.value = label; charData.spellcastingClass = label; }
     if (spellAbilEl) { spellAbilEl.value = effectiveSpellAbility; charData.spellAbility = effectiveSpellAbility; }
   }
+
+  const lvl = Math.max(1, Math.min(20, parseInt(charData.charLevel || 1, 10)));
+  syncClassFeaturesFromRules(classKey, subKey, lvl);
+  recalculateArmorClassFromWorn();
   refreshCharacterSelector();
 }
 
 function updateProgressionByLevel() {
   const classKey = document.getElementById('select-class')?.value;
+  const subKey = document.getElementById('select-subclass')?.value || '';
+  const lvl = Math.max(1, Math.min(20, parseInt(document.getElementById('input-level')?.value || '1', 10)));
+
+  const nextXpEl = document.getElementById('input-next-xp');
+  if (nextXpEl) nextXpEl.value = XP_NEXT_LEVEL[lvl] || 'MAX';
+
   const info = BASE_CLASSES_55E[classKey];
   if (!info) return;
 
-  const lvl = Math.max(1, Math.min(20, parseInt(document.getElementById('input-level')?.value || '1', 10)));
   const hdTotal = `${lvl}d${info.hd}`;
   const hdInput = document.getElementById('input-hd-total');
   if (hdInput) {
@@ -1499,11 +1680,16 @@ function updateProgressionByLevel() {
   const hpCurEl = document.getElementById('input-hp-current');
   if (hpMaxEl) { hpMaxEl.value = calcMaxHp; charData.hpMax = calcMaxHp; }
   if (hpCurEl) { hpCurEl.value = calcMaxHp; charData.hpCurrent = calcMaxHp; }
+
+  syncClassFeaturesFromRules(classKey, subKey, lvl);
 }
 
 function recalculateAll() {
   const lvl = Math.max(1, Math.min(20, parseInt(document.querySelector('[data-field="charLevel"]')?.value || '1', 10)));
   const prof = getProficiencyBonus(lvl);
+
+  const nextXpEl = document.getElementById('input-next-xp');
+  if (nextXpEl) nextXpEl.value = XP_NEXT_LEVEL[lvl] || 'MAX';
 
   const profEl = document.getElementById('prof-bonus');
   if (profEl) profEl.textContent = formatBonus(prof);
@@ -1530,7 +1716,9 @@ function recalculateAll() {
   });
 
   let perceptionTotal = 10 + mods.wis;
-  document.querySelectorAll('#skills-list li').forEach(li => {
+  let investigationTotal = 10 + mods.int;
+
+  document.querySelectorAll('.grouped-skills-list li[data-skill]').forEach(li => {
     const skillKey = li.dataset.skill;
     const stat = li.dataset.stat;
     const state = parseInt(charData.proficiencies[`skill_${skillKey}`] || 0, 10);
@@ -1538,13 +1726,15 @@ function recalculateAll() {
     const valEl = document.getElementById(`val-skill-${skillKey}`);
     if (valEl) valEl.textContent = formatBonus(total);
 
-    if (skillKey === 'perception') {
-      perceptionTotal = 10 + total;
-    }
+    if (skillKey === 'perception') perceptionTotal = 10 + total;
+    if (skillKey === 'investigation') investigationTotal = 10 + total;
   });
 
   const passiveEl = document.getElementById('passive-perception');
   if (passiveEl) passiveEl.textContent = String(perceptionTotal);
+
+  const passiveInvEl = document.getElementById('passive-investigation');
+  if (passiveInvEl) passiveInvEl.textContent = String(investigationTotal);
 
   const spellStat = document.getElementById('select-spell-ability')?.value;
   const dcEl = document.getElementById('spell-save-dc');
@@ -1558,52 +1748,361 @@ function recalculateAll() {
     if (atkEl) atkEl.textContent = '+0';
   }
 
+  recalculateEncumbrance();
+
   const classKey = document.getElementById('select-class')?.value || '';
   const subKey = document.getElementById('select-subclass')?.value || '';
-  renderDynamicPage3(classKey, subKey, lvl, prof, mods);
-  renderDatabaseFeatures(classKey, subKey, lvl);
+  renderDynamicPage4(classKey, subKey, lvl, prof, mods);
 }
 
-function renderDatabaseFeatures(classKey, subKey, lvl) {
-  const container = document.getElementById('auto-features-badges');
-  if (!container) return;
+// =========================================================================
+// EVENTI INTERFACCIA E NAVIGAZIONE
+// =========================================================================
+function bindEvents() {
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const target = btn.dataset.target;
+      const wrapper = document.querySelector('.sheets-wrapper');
+      const pages = document.querySelectorAll('.sheet-page');
+
+      if (target === 'all') {
+        wrapper.classList.add('show-all');
+      } else {
+        wrapper.classList.remove('show-all');
+        pages.forEach(p => p.classList.toggle('active-page', p.id === target));
+      }
+    });
+  });
+
+  // Multi-Personaggio
+  document.getElementById('select-character')?.addEventListener('change', (e) => switchCharacter(e.target.value));
+  document.getElementById('btn-new-char')?.addEventListener('click', createNewCharacter);
+  document.getElementById('btn-delete-char')?.addEventListener('click', deleteCurrentCharacter);
+
+  // Pulsanti Ricalcola CA e Armi
+  document.getElementById('btn-recalc-ac')?.addEventListener('click', () => {
+    recalculateArmorClassFromWorn();
+    saveToLocalStorage();
+  });
+  document.getElementById('btn-recalc-weapons')?.addEventListener('click', recalculateAllWeapons);
+
+  // Aggiunta Voci Strutturate (Armi, Oggetti, Tratti, Privilegi, Talenti, Riferimento Rapido)
+  document.getElementById('btn-add-weapon')?.addEventListener('click', addWeaponItem);
+  document.getElementById('search-weapon')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); addWeaponItem(); }
+  });
+
+  document.getElementById('btn-add-item')?.addEventListener('click', addInventoryItem);
+  document.getElementById('search-item')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); addInventoryItem(); }
+  });
+
+  document.getElementById('btn-add-racial-trait')?.addEventListener('click', addManualRacialTrait);
+  document.getElementById('btn-add-class-feature')?.addEventListener('click', addManualClassFeature);
+  document.getElementById('btn-add-feat')?.addEventListener('click', addManualFeat);
+  document.getElementById('btn-add-quickref')?.addEventListener('click', addManualQuickRef);
+
+  // Popup Modale i
+  document.getElementById('btn-close-info-modal')?.addEventListener('click', closeManualInfoModal);
+  document.getElementById('btn-save-info-modal')?.addEventListener('click', saveManualInfoModal);
+  document.getElementById('manual-info-modal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'manual-info-modal') closeManualInfoModal();
+  });
+
+  // Autocompilazione Specie & Background
+  document.getElementById('input-species')?.addEventListener('change', (e) => {
+    handleSpeciesAutoFill(e.target.value);
+    saveAndRecalc();
+  });
+  document.getElementById('input-background')?.addEventListener('change', (e) => {
+    handleBackgroundAutoFill(e.target.value);
+    saveAndRecalc();
+  });
+
+  // Cambio lingua IT / EN
+  document.getElementById('select-lang')?.addEventListener('change', (e) => {
+    charData.lang = e.target.value;
+    buildSpellsGrid();
+    populateFormFromData();
+    renderAllStructuredSections();
+    applyLanguage();
+    saveAndRecalc();
+  });
+
+  document.querySelectorAll('.mini-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      charData.p3Override = btn.dataset.p3Mode;
+      saveAndRecalc();
+    });
+  });
+
+  document.getElementById('select-class')?.addEventListener('change', (e) => {
+    const newClass = e.target.value;
+    charData.charClass = newClass;
+    charData.charSubclass = '';
+    populateSubclassDropdown(newClass, '');
+    applyClassDefaults(newClass, '');
+    saveAndRecalc();
+  });
+
+  document.getElementById('select-subclass')?.addEventListener('change', (e) => {
+    const newSub = e.target.value;
+    charData.charSubclass = newSub;
+    applyClassDefaults(charData.charClass || '', newSub);
+    saveAndRecalc();
+  });
+
+  document.getElementById('input-level')?.addEventListener('change', () => {
+    updateProgressionByLevel();
+    saveAndRecalc();
+  });
+
+  document.querySelectorAll('.prof-dot').forEach(dot => {
+    dot.addEventListener('click', () => {
+      const key = dot.dataset.profField;
+      const isSave = key.startsWith('prof_save_');
+      const current = parseInt(dot.dataset.state || '0', 10);
+      const next = isSave ? (current === 1 ? 0 : 1) : ((current + 1) % 3);
+      dot.dataset.state = String(next);
+      charData.proficiencies[key] = next;
+      saveAndRecalc();
+    });
+  });
+
+  document.querySelectorAll('[data-field]').forEach(el => {
+    if (el.id === 'select-class' || el.id === 'select-subclass') return;
+    const eventType = (el.type === 'checkbox' || el.tagName === 'SELECT') ? 'change' : 'input';
+    el.addEventListener(eventType, (e) => {
+      const field = e.target.dataset.field;
+      const val = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+      charData[field] = val;
+
+      if (field === 'charName') refreshCharacterSelector();
+      if (field === 'charLevel') refreshCharacterSelector();
+      if (field === 'score_dex' || field === 'score_con' || field === 'score_wis') {
+        recalculateArmorClassFromWorn();
+      }
+      saveAndRecalc();
+    });
+  });
+
+  document.getElementById('input-portrait')?.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      charData.portraitBase64 = ev.target.result;
+      renderPortrait();
+      saveToLocalStorage();
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('btn-print')?.addEventListener('click', () => window.print());
+  document.getElementById('btn-export-pdf')?.addEventListener('click', exportSmartPdf);
+  document.getElementById('input-import-pdf')?.addEventListener('change', importSmartPdf);
+  document.getElementById('btn-firebase-sync')?.addEventListener('click', configureOrSyncFirebase);
+}
+
+// =========================================================================
+// ARCHIVIO MULTI-PERSONAGGIO, LINGUA E DROPDOWN
+// =========================================================================
+function loadArchiveFromStorage() {
+  try {
+    const rawArchive = localStorage.getItem(ARCHIVE_STORAGE_KEY);
+    if (rawArchive) {
+      const parsed = JSON.parse(rawArchive);
+      if (parsed && parsed.characters && Object.keys(parsed.characters).length > 0) {
+        archiveState = parsed;
+        const activeId = archiveState.activeId && archiveState.characters[archiveState.activeId]
+          ? archiveState.activeId
+          : Object.keys(archiveState.characters)[0];
+        archiveState.activeId = activeId;
+        const loaded = archiveState.characters[activeId];
+        charData = {
+          ...createEmptyCharData(loaded.lang || 'it', loaded.firebaseUrl || DEFAULT_FIREBASE_URL),
+          ...loaded,
+          firebaseUrl: loaded.firebaseUrl || DEFAULT_FIREBASE_URL,
+          proficiencies: loaded.proficiencies || {},
+          spentPips: loaded.spentPips || {},
+          weaponsList: loaded.weaponsList || [],
+          inventoryList: loaded.inventoryList || [],
+          racialTraitsList: loaded.racialTraitsList || [],
+          classFeaturesList: loaded.classFeaturesList || [],
+          featsList: loaded.featsList || [],
+          quickRefList: loaded.quickRefList || []
+        };
+        return;
+      }
+    }
+
+    charData = createEmptyCharData('it', DEFAULT_FIREBASE_URL);
+    archiveState.activeId = charData.id;
+    archiveState.characters[charData.id] = charData;
+    saveArchiveToStorage();
+  } catch (err) {
+    console.warn('Errore caricamento archivio:', err);
+  }
+}
+
+function saveArchiveToStorage() {
+  try {
+    if (!charData.id) charData.id = 'char_' + Date.now();
+    archiveState.activeId = charData.id;
+    archiveState.characters[charData.id] = { ...charData };
+    localStorage.setItem(ARCHIVE_STORAGE_KEY, JSON.stringify(archiveState));
+  } catch (err) {
+    console.warn('Errore salvataggio archivio:', err);
+  }
+}
+
+function refreshCharacterSelector() {
+  const selector = document.getElementById('select-character');
+  if (!selector) return;
+  const lang = getLang();
+  selector.innerHTML = '';
+
+  Object.values(archiveState.characters).forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    const name = (c.charName && c.charName.trim()) ? c.charName.trim() : (lang === 'en' ? 'Unnamed Hero' : 'Personaggio Senza Nome');
+    const clsObj = BASE_CLASSES_55E[c.charClass];
+    const clsLabel = clsObj ? ` • ${clsObj.label[lang]}` : '';
+    const lvl = c.charLevel || 1;
+    opt.textContent = `${name} (Lv.${lvl}${clsLabel})`;
+    if (c.id === charData.id) opt.selected = true;
+    selector.appendChild(opt);
+  });
+}
+
+function switchCharacter(targetId) {
+  if (!targetId || !archiveState.characters[targetId]) return;
+  saveArchiveToStorage();
+
+  const target = archiveState.characters[targetId];
+  charData = {
+    ...createEmptyCharData(target.lang || getLang(), target.firebaseUrl || charData.firebaseUrl || DEFAULT_FIREBASE_URL),
+    ...target,
+    proficiencies: target.proficiencies || {},
+    spentPips: target.spentPips || {},
+    weaponsList: target.weaponsList || [],
+    inventoryList: target.inventoryList || [],
+    racialTraitsList: target.racialTraitsList || [],
+    classFeaturesList: target.classFeaturesList || [],
+    featsList: target.featsList || [],
+    quickRefList: target.quickRefList || []
+  };
+  archiveState.activeId = charData.id;
+  localStorage.setItem(ARCHIVE_STORAGE_KEY, JSON.stringify(archiveState));
+
+  const langSel = document.getElementById('select-lang');
+  if (langSel) langSel.value = getLang();
+
+  buildSpellsGrid();
+  populateClassDropdown(charData.charClass || '');
+  populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
+  populateFormFromData();
+  renderAllStructuredSections();
+  applyLanguage();
+  recalculateAll();
+  refreshCharacterSelector();
+}
+
+function createNewCharacter() {
+  saveArchiveToStorage();
+  const newChar = createEmptyCharData(getLang(), charData.firebaseUrl || DEFAULT_FIREBASE_URL);
+  charData = newChar;
+  archiveState.activeId = newChar.id;
+  archiveState.characters[newChar.id] = newChar;
+  saveArchiveToStorage();
+
+  buildSpellsGrid();
+  populateClassDropdown('');
+  populateSubclassDropdown('', '');
+  populateFormFromData();
+  renderAllStructuredSections();
+  applyLanguage();
+  recalculateAll();
+  refreshCharacterSelector();
+  scheduleCloudAutoSync();
+}
+
+function deleteCurrentCharacter() {
+  const lang = getLang();
+  const name = charData.charName || (lang === 'en' ? 'this character' : 'questo personaggio');
+  if (!confirm(lang === 'en' ? `Delete "${name}" permanently?` : `Vuoi eliminare definitivamente "${name}"?`)) return;
+
+  const deletedId = charData.id;
+  delete archiveState.characters[deletedId];
+  deleteCharacterFromCloud(deletedId);
+
+  const remainingIds = Object.keys(archiveState.characters);
+  if (remainingIds.length > 0) {
+    switchCharacter(remainingIds[0]);
+  } else {
+    createNewCharacter();
+  }
+}
+
+function applyLanguage() {
+  const lang = getLang();
+  document.documentElement.lang = lang;
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (I18N[lang][key]) el.textContent = I18N[lang][key];
+  });
+
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const key = el.dataset.i18nPh;
+    if (I18N[lang][key]) el.placeholder = I18N[lang][key];
+  });
+
+  document.querySelectorAll('[data-i18n-skill]').forEach(el => {
+    const sk = el.dataset.i18nSkill;
+    if (I18N[lang].skills[sk]) el.textContent = I18N[lang].skills[sk];
+  });
+
+  populateClassDropdown(charData.charClass || '');
+  populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
+  populateDatalistsFromFirebase();
+  refreshCharacterSelector();
+}
+
+function populateClassDropdown(selectedClass = '') {
+  const clsSelect = document.getElementById('select-class');
+  if (!clsSelect) return;
   const lang = getLang();
 
-  if (!rulesDatabase || !rulesDatabase.classes || !rulesDatabase.classes[classKey]) {
-    container.innerHTML = '';
-    return;
-  }
+  clsSelect.innerHTML = `<option value="">${t('chooseClass')}</option>`;
+  Object.entries(BASE_CLASSES_55E).forEach(([key, obj]) => {
+    const opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = obj.label[lang];
+    if (key === selectedClass) opt.selected = true;
+    clsSelect.appendChild(opt);
+  });
+}
 
-  const clsData = rulesDatabase.classes[classKey];
-  let badges = [];
+function populateSubclassDropdown(classKey, selectedSub = '') {
+  const subSelect = document.getElementById('select-subclass');
+  if (!subSelect) return;
+  const lang = getLang();
 
-  if (clsData.features) {
-    Object.entries(clsData.features).forEach(([fLvl, feats]) => {
-      if (parseInt(fLvl, 10) <= lvl && Array.isArray(feats)) {
-        feats.forEach(f => {
-          const title = (typeof f.name === 'object') ? (f.name[lang] || f.name.it) : f.name;
-          const desc = (typeof f.summary === 'object') ? (f.summary[lang] || f.summary.it) : (f.summary || '');
-          badges.push({ title: `${title} (${lang === 'en' ? 'Lvl' : 'Liv.'} ${fLvl})`, desc });
-        });
-      }
-    });
-  }
+  const info = BASE_CLASSES_55E[classKey];
+  subSelect.innerHTML = `<option value="">${t('chooseSubclass')}</option>`;
+  if (!info || !info.subclasses) return;
 
-  if (subKey && clsData.subclasses && clsData.subclasses[subKey] && clsData.subclasses[subKey].features) {
-    Object.entries(clsData.subclasses[subKey].features).forEach(([fLvl, feats]) => {
-      if (parseInt(fLvl, 10) <= lvl && Array.isArray(feats)) {
-        feats.forEach(f => {
-          const title = (typeof f.name === 'object') ? (f.name[lang] || f.name.it) : f.name;
-          const desc = (typeof f.summary === 'object') ? (f.summary[lang] || f.summary.it) : (f.summary || '');
-          badges.push({ title: `${title} (${lang === 'en' ? 'Subclass Lvl' : 'Sottoclasse Liv.'} ${fLvl})`, desc });
-        });
-      }
-    });
-  }
-
-  container.innerHTML = badges
-    .map(b => `<div class="auto-feature-item"><strong>${b.title}</strong>${b.desc}</div>`)
-    .join('');
+  Object.entries(info.subclasses).forEach(([subKey, subObj]) => {
+    const opt = document.createElement('option');
+    opt.value = subKey;
+    opt.textContent = subObj.label[lang];
+    if (subKey === selectedSub) opt.selected = true;
+    subSelect.appendChild(opt);
+  });
 }
 
 function saveAndRecalc() {
@@ -1634,8 +2133,7 @@ function populateFormFromData() {
 
   document.querySelectorAll('.prof-dot').forEach(dot => {
     const key = dot.dataset.profField;
-    const state = charData.proficiencies[key] || 0;
-    dot.dataset.state = String(state);
+    dot.dataset.state = String(charData.proficiencies[key] || 0);
   });
 
   renderPortrait();
@@ -1670,10 +2168,7 @@ function wrapTextLines(text, font, fontSize, maxWidth) {
   const lines = [];
 
   paragraphs.forEach(para => {
-    if (!para.trim()) {
-      lines.push('');
-      return;
-    }
+    if (!para.trim()) { lines.push(''); return; }
     const words = para.split(/\s+/);
     let current = '';
     words.forEach(word => {
@@ -1692,11 +2187,7 @@ function wrapTextLines(text, font, fontSize, maxWidth) {
 }
 
 async function exportSmartPdf() {
-  if (typeof PDFLib === 'undefined') {
-    alert(getLang() === 'en' ? 'pdf-lib library not loaded yet.' : 'Libreria pdf-lib non ancora caricata.');
-    return;
-  }
-
+  if (typeof PDFLib === 'undefined') return;
   saveArchiveToStorage();
   const { PDFDocument, StandardFonts, rgb } = PDFLib;
   const pdfDoc = await PDFDocument.create();
@@ -1704,205 +2195,80 @@ async function exportSmartPdf() {
   const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
 
   const lang = getLang();
-  const isEn = lang === 'en';
-  const charName = (charData.charName && charData.charName.trim()) ? charData.charName.trim() : (isEn ? 'Unnamed Hero' : 'Personaggio D&D 5.5e');
+  const charName = (charData.charName && charData.charName.trim()) ? charData.charName.trim() : 'Personaggio D&D 5.5e';
   const clsObj = BASE_CLASSES_55E[charData.charClass];
   const clsName = clsObj ? clsObj.label[lang] : (charData.charClass || '—');
-  const subName = (clsObj && clsObj.subclasses && clsObj.subclasses[charData.charSubclass])
-    ? clsObj.subclasses[charData.charSubclass].label[lang]
-    : '';
   const lvl = charData.charLevel || 1;
 
-  const payload = JSON.stringify({
-    format: 'dnd55e-smart-pdf-v1',
-    exportedAt: new Date().toISOString(),
-    charData
-  });
-  const encodedPayload = btoa(unescape(encodeURIComponent(payload)));
-
+  const payload = JSON.stringify({ format: 'dnd55e-smart-pdf-v2', exportedAt: new Date().toISOString(), charData });
   pdfDoc.setTitle(sanitizeWinAnsi(`${charName} - D&D 5.5e`));
-  pdfDoc.setAuthor(sanitizeWinAnsi(charData.playerName || 'D&D 5.5e Sheet App'));
   pdfDoc.setSubject('DND55E_SMART_SHEET');
-  pdfDoc.setKeywords([encodedPayload]);
+  pdfDoc.setKeywords([btoa(unescape(encodeURIComponent(payload)))]);
 
-  const PAGE_W = 595.28;
-  const PAGE_H = 841.89;
-  const MARGIN = 38;
-  const CONTENT_W = PAGE_W - MARGIN * 2;
-  const crimson = rgb(0.48, 0.11, 0.11);
-  const darkInk = rgb(0.11, 0.10, 0.09);
-  const mutedInk = rgb(0.35, 0.33, 0.31);
-  const tintBg = rgb(0.95, 0.93, 0.90);
+  const PAGE_W = 595.28, PAGE_H = 841.89, MARGIN = 38, CONTENT_W = PAGE_W - MARGIN * 2;
+  const crimson = rgb(0.48, 0.11, 0.11), darkInk = rgb(0.11, 0.10, 0.09), tintBg = rgb(0.95, 0.93, 0.90);
 
   let page = pdfDoc.addPage([PAGE_W, PAGE_H]);
   let y = PAGE_H - MARGIN;
 
   const ensureSpace = (needed) => {
-    if (y - needed < MARGIN) {
-      page = pdfDoc.addPage([PAGE_W, PAGE_H]);
-      y = PAGE_H - MARGIN;
-    }
+    if (y - needed < MARGIN) { page = pdfDoc.addPage([PAGE_W, PAGE_H]); y = PAGE_H - MARGIN; }
   };
 
-  const drawSectionTitle = (title) => {
+  const drawSection = (title) => {
     ensureSpace(26);
     y -= 6;
     page.drawRectangle({ x: MARGIN, y: y - 4, width: CONTENT_W, height: 18, color: tintBg });
-    page.drawText(sanitizeWinAnsi(title.toUpperCase()), {
-      x: MARGIN + 6,
-      y: y + 1,
-      size: 9.5,
-      font: fontBold,
-      color: crimson
-    });
+    page.drawText(sanitizeWinAnsi(title.toUpperCase()), { x: MARGIN + 6, y: y + 1, size: 9.5, font: fontBold, color: crimson });
     y -= 18;
   };
 
-  const drawBlockText = (label, value) => {
-    if (value === undefined || value === null || String(value).trim() === '') return;
-    const labelClean = sanitizeWinAnsi(`${label}: `);
-    const labelW = fontBold.widthOfTextAtSize(labelClean, 9.5);
-    const lines = wrapTextLines(String(value), fontRegular, 9.5, CONTENT_W - labelW - 4);
+  const drawLine = (label, value) => {
+    if (!value) return;
+    const lbl = sanitizeWinAnsi(`${label}: `);
+    const lblW = fontBold.widthOfTextAtSize(lbl, 9.5);
+    const lines = wrapTextLines(String(value), fontRegular, 9.5, CONTENT_W - lblW - 4);
     ensureSpace(lines.length * 13 + 6);
-
-    page.drawText(labelClean, { x: MARGIN, y, size: 9.5, font: fontBold, color: darkInk });
-    lines.forEach((line, idx) => {
-      if (idx > 0) ensureSpace(13);
-      page.drawText(line, {
-        x: idx === 0 ? MARGIN + labelW : MARGIN + 10,
-        y,
-        size: 9.5,
-        font: fontRegular,
-        color: darkInk
-      });
+    page.drawText(lbl, { x: MARGIN, y, size: 9.5, font: fontBold, color: darkInk });
+    lines.forEach((ln, i) => {
+      if (i > 0) ensureSpace(13);
+      page.drawText(ln, { x: i === 0 ? MARGIN + lblW : MARGIN + 10, y, size: 9.5, font: fontRegular, color: darkInk });
       y -= 13;
     });
     y -= 2;
   };
 
-  page.drawRectangle({ x: MARGIN, y: y - 42, width: CONTENT_W, height: 48, color: crimson });
-  page.drawText(sanitizeWinAnsi(charName.toUpperCase()), {
-    x: MARGIN + 12,
-    y: y - 16,
-    size: 16,
-    font: fontBold,
-    color: rgb(1, 1, 1)
-  });
-  const subtitle = `${clsName}${subName ? ' (' + subName + ')' : ''} • Liv. ${lvl} • ${charData.species || ''} • ${charData.background || ''}`;
-  page.drawText(sanitizeWinAnsi(subtitle), {
-    x: MARGIN + 12,
-    y: y - 33,
-    size: 9.5,
-    font: fontRegular,
-    color: rgb(0.96, 0.92, 0.92)
-  });
-  y -= 56;
+  page.drawRectangle({ x: MARGIN, y: y - 40, width: CONTENT_W, height: 46, color: crimson });
+  page.drawText(sanitizeWinAnsi(charName.toUpperCase()), { x: MARGIN + 12, y: y - 16, size: 15, font: fontBold, color: rgb(1, 1, 1) });
+  page.drawText(sanitizeWinAnsi(`${clsName} • Liv. ${lvl} • ${charData.species || ''} • ${charData.background || ''}`), { x: MARGIN + 12, y: y - 32, size: 9.5, font: fontRegular, color: rgb(0.95, 0.9, 0.9) });
+  y -= 54;
 
-  drawSectionTitle(isEn ? 'Abilities & Combat Vitals' : 'Caratteristiche & Parametri Vitali');
-  const stats = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
-  const statNames = isEn ? ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'] : ['FOR', 'DES', 'COS', 'INT', 'SAG', 'CAR'];
-  const colW = CONTENT_W / 6;
+  drawSection('Parametri Vitali & Caratteristiche');
+  drawLine('Combattimento', `CA ${charData.ac || 10} | PF ${charData.hpCurrent || 10}/${charData.hpMax || 10} | Velocita ${charData.speed || '9 m'}`);
+  drawLine('Caratteristiche', `FOR ${charData.score_str} | DES ${charData.score_dex} | COS ${charData.score_con} | INT ${charData.score_int} | SAG ${charData.score_wis} | CAR ${charData.score_cha}`);
 
-  ensureSpace(42);
-  stats.forEach((st, i) => {
-    const score = charData[`score_${st}`] || 10;
-    const mod = formatBonus(getMod(score));
-    const bx = MARGIN + i * colW;
-    page.drawRectangle({ x: bx + 2, y: y - 32, width: colW - 4, height: 36, color: tintBg });
-    page.drawText(statNames[i], { x: bx + 26, y: y - 7, size: 8, font: fontBold, color: mutedInk });
-    page.drawText(`${mod} (${score})`, { x: bx + 16, y: y - 23, size: 10.5, font: fontBold, color: darkInk });
-  });
-  y -= 44;
-
-  const profBonus = formatBonus(getProficiencyBonus(lvl));
-  const vitalsLine = isEn
-    ? `AC: ${charData.ac || 10}   |   Initiative: ${document.getElementById('input-initiative')?.value || '+0'}   |   Speed: ${charData.speed || '9 m'}   |   HP: ${charData.hpCurrent || 10}/${charData.hpMax || 10}   |   Hit Dice: ${charData.hitDiceTotal || '1d8'}   |   Prof. Bonus: ${profBonus}`
-    : `CA: ${charData.ac || 10}   |   Iniziativa: ${document.getElementById('input-initiative')?.value || '+0'}   |   Velocita: ${charData.speed || '9 m'}   |   PF: ${charData.hpCurrent || 10}/${charData.hpMax || 10}   |   Dadi Vita: ${charData.hitDiceTotal || '1d8'}   |   Bonus Comp.: ${profBonus}`;
-  drawBlockText(isEn ? 'Combat' : 'Combattimento', vitalsLine);
-
-  const activeSaves = stats
-    .filter(s => (charData.proficiencies[`prof_save_${s}`] || 0) > 0)
-    .map(s => `${s.toUpperCase()} (${document.getElementById(`val-save-${s}`)?.textContent || '+0'})`);
-  drawBlockText(isEn ? 'Proficient Saving Throws' : 'Tiri Salvezza con Competenza', activeSaves.join(', ') || '—');
-
-  const activeSkills = [];
-  document.querySelectorAll('#skills-list li').forEach(li => {
-    const sk = li.dataset.skill;
-    const state = charData.proficiencies[`skill_${sk}`] || 0;
-    if (state > 0) {
-      const label = li.querySelector('.prof-name')?.textContent?.trim() || sk;
-      const val = document.getElementById(`val-skill-${sk}`)?.textContent || '+0';
-      activeSkills.push(`${label} ${val}${state === 2 ? ' [M]' : ''}`);
-    }
-  });
-  drawBlockText(isEn ? 'Proficient Skills' : 'Abilita con Competenza', activeSkills.join(', ') || '—');
-
-  drawSectionTitle(isEn ? 'Attacks & Spellcasting' : 'Attacchi & Incantesimi');
-  [1, 2, 3, 4].forEach(n => {
-    const aName = charData[`atk_name_${n}`];
-    if (aName) {
-      drawBlockText(aName, `${charData[`atk_bonus_${n}`] || ''}  |  ${charData[`atk_dmg_${n}`] || ''}`);
-    }
-  });
-  drawBlockText(isEn ? 'Combat Notes' : 'Note Attacchi', charData.attacksNotes);
-
-  drawSectionTitle(isEn ? 'Equipment & Coins' : 'Equipaggiamento & Monete');
-  const coins = `MR:${charData.coin_cp || 0}  MA:${charData.coin_sp || 0}  ME:${charData.coin_ep || 0}  MO:${charData.coin_gp || 0}  MP:${charData.coin_pp || 0}`;
-  drawBlockText(isEn ? 'Coins' : 'Monete', coins);
-  drawBlockText(isEn ? 'Gear' : 'Equipaggiamento', charData.equipment);
-  drawBlockText(isEn ? 'Other Proficiencies & Languages' : 'Altre Competenze & Linguaggi', charData.otherProficiencies);
-
-  drawSectionTitle(isEn ? 'Features, Traits & Personality' : 'Privilegi, Tratti & Personalita');
-  drawBlockText(isEn ? 'Features & Traits' : 'Privilegi & Tratti', charData.featuresTraits);
-  drawBlockText(isEn ? 'Additional Features' : 'Privilegi Aggiuntivi', charData.extraFeatures);
-  drawBlockText(isEn ? 'Class Notes' : 'Note di Classe', charData.classResourceNotes);
-  drawBlockText(isEn ? 'Tactical Notes' : 'Note Tattiche', charData.classExtraNotes);
-
-  if (charData.appearance || charData.backstory || charData.allies || charData.treasure) {
-    drawSectionTitle(isEn ? 'Appearance, Backstory & Treasure' : 'Aspetto, Storia & Tesoro');
-    drawBlockText(isEn ? 'Appearance' : 'Aspetto', charData.appearance);
-    drawBlockText(isEn ? 'Backstory' : 'Storia', charData.backstory);
-    drawBlockText(isEn ? 'Allies' : 'Alleati', charData.allies);
-    drawBlockText(isEn ? 'Treasure' : 'Tesoro', charData.treasure);
+  if (charData.weaponsList?.length) {
+    drawSection('Armi & Munizioni');
+    charData.weaponsList.forEach(w => drawLine(w.name, `${w.bonus} | ${w.dmg} | Gittata ${w.range}`));
   }
 
-  const spellsByLvl = [];
-  for (let l = 0; l <= 9; l++) {
-    const names = [];
-    for (let r = 1; r <= 13; r++) {
-      const sp = charData[`spell_name_${l}_${r}`];
-      if (sp && sp.trim()) {
-        const prep = charData[`spell_prep_${l}_${r}`] ? '[*] ' : '';
-        names.push(`${prep}${sp.trim()}`);
-      }
-    }
-    if (names.length > 0) {
-      spellsByLvl.push({ lvl: l, list: names.join(', ') });
-    }
-  }
-  if (spellsByLvl.length > 0) {
-    drawSectionTitle(isEn ? 'Spellbook' : 'Grimorio Incantesimi');
-    spellsByLvl.forEach(item => {
-      drawBlockText(item.lvl === 0 ? (isEn ? 'Cantrips' : 'Trucchetti') : `${isEn ? 'Level' : 'Livello'} ${item.lvl}`, item.list);
-    });
+  if (charData.racialTraitsList?.length || charData.classFeaturesList?.length || charData.featsList?.length) {
+    drawSection('Tratti Razziali, Privilegi di Classe & Talenti');
+    [...(charData.racialTraitsList || []), ...(charData.classFeaturesList || []), ...(charData.featsList || [])]
+      .forEach(f => drawLine(f.name, f.desc));
   }
 
-  ensureSpace(20);
-  page.drawText(sanitizeWinAnsi('Smart PDF • D&D 5.5e Character Sheet (ricaricabile nella web app)'), {
-    x: MARGIN,
-    y: MARGIN - 15,
-    size: 7.5,
-    font: fontRegular,
-    color: mutedInk
-  });
+  if (charData.inventoryList?.length) {
+    drawSection('Equipaggiamento & Inventario');
+    charData.inventoryList.forEach(it => drawLine(`${it.name} (x${it.qty})`, `${it.weight} kg${it.worn ? ' [Indossato]' : ''}`));
+  }
 
   const pdfBytes = await pdfDoc.save();
   const blob = new Blob([pdfBytes], { type: 'application/pdf' });
   const url = URL.createObjectURL(blob);
-  const safeFile = charName.toLowerCase().replace(/[^a-z0-9]+/g, '_');
   const a = document.createElement('a');
   a.href = url;
-  a.download = `${safeFile}_dnd55e.pdf`;
+  a.download = `${charName.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_dnd55e.pdf`;
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -1910,148 +2276,87 @@ async function exportSmartPdf() {
 async function importSmartPdf(e) {
   const file = e.target.files[0];
   if (!file) return;
-
-  const lang = getLang();
   try {
-    if (typeof PDFLib === 'undefined') {
-      throw new Error('pdf-lib not loaded');
-    }
-
     const arrayBuffer = await file.arrayBuffer();
-    const { PDFDocument } = PDFLib;
-    const pdfDoc = await PDFDocument.load(arrayBuffer);
+    const pdfDoc = await PDFLib.PDFDocument.load(arrayBuffer);
     const rawKeywords = pdfDoc.getKeywords();
-
-    if (!rawKeywords) {
-      alert(lang === 'en'
-        ? 'This PDF does not contain saved character data from this app.'
-        : 'Questo PDF non contiene dati salvati da questa web app.');
-      return;
-    }
-
-    const decodedJson = decodeURIComponent(escape(atob(rawKeywords.trim())));
-    const parsed = JSON.parse(decodedJson);
-
-    if (!parsed || !parsed.charData) {
-      throw new Error('Invalid payload');
-    }
+    if (!rawKeywords) return alert('Questo PDF non contiene dati salvati da questa app.');
+    const parsed = JSON.parse(decodeURIComponent(escape(atob(rawKeywords.trim()))));
+    if (!parsed?.charData) return;
 
     const imported = parsed.charData;
     const newId = 'char_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
     charData = {
-      ...createEmptyCharData(imported.lang || lang, charData.firebaseUrl || imported.firebaseUrl || DEFAULT_FIREBASE_URL),
+      ...createEmptyCharData(imported.lang || getLang(), charData.firebaseUrl || DEFAULT_FIREBASE_URL),
       ...imported,
       id: newId,
-      updatedAt: new Date().toISOString(),
-      proficiencies: imported.proficiencies || {},
-      spentPips: imported.spentPips || {}
+      updatedAt: new Date().toISOString()
     };
-
     archiveState.activeId = charData.id;
     archiveState.characters[charData.id] = { ...charData };
     saveArchiveToStorage();
     scheduleCloudAutoSync();
 
-    const langSel = document.getElementById('select-lang');
-    if (langSel) langSel.value = getLang();
-
     buildSpellsGrid();
     populateClassDropdown(charData.charClass || '');
     populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
     populateFormFromData();
+    renderAllStructuredSections();
     applyLanguage();
     recalculateAll();
     refreshCharacterSelector();
-
-    alert(lang === 'en'
-      ? `Character "${charData.charName || 'Hero'}" loaded from PDF!`
-      : `Personaggio "${charData.charName || 'Eroe'}" ricaricato dal PDF con successo!`);
   } catch (err) {
-    console.error('Errore importazione PDF:', err);
-    alert(lang === 'en'
-      ? 'Could not read character data from this PDF.'
-      : 'Impossibile leggere i dati dal PDF. Assicurati di selezionare un PDF esportato da questa app.');
+    alert('Impossibile leggere i dati dal PDF.');
   } finally {
     e.target.value = '';
   }
 }
 
 // =========================================================================
-// FIREBASE REALTIME DATABASE (SYNC MULTI-PERSONAGGIO + MANUALE REGOLE)
+// FIREBASE REALTIME DATABASE SYNC
 // =========================================================================
 let cloudSyncTimer = null;
 
 function scheduleCloudAutoSync() {
   if (!charData.firebaseUrl) return;
   clearTimeout(cloudSyncTimer);
-  cloudSyncTimer = setTimeout(() => {
-    pushActiveCharacterToCloud(true);
-  }, 1500);
+  cloudSyncTimer = setTimeout(() => pushActiveCharacterToCloud(true), 1500);
 }
 
 async function pushActiveCharacterToCloud(silent = false) {
   const baseUrl = charData.firebaseUrl;
   if (!baseUrl || !charData.id) return;
-
   const status = document.getElementById('sync-status');
   try {
     const res = await fetch(`${baseUrl}/characters/${encodeURIComponent(charData.id)}.json`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        ...charData,
-        updatedAt: charData.updatedAt || new Date().toISOString()
-      })
+      body: JSON.stringify({ ...charData, updatedAt: charData.updatedAt || new Date().toISOString() })
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-    if (status) {
-      const prefix = getLang() === 'en' ? '☁️ Cloud synced • ' : '☁️ Cloud sincronizzato • ';
-      status.textContent = prefix + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    }
+    if (status) status.textContent = '☁️ Cloud sincronizzato • ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   } catch (err) {
-    console.warn('Errore autosync Cloud:', err);
-    if (!silent && status) {
-      status.textContent = getLang() === 'en' ? '⚠️ Cloud sync error' : '⚠️ Errore sync Cloud';
-    }
+    if (!silent && status) status.textContent = '⚠️ Errore sync Cloud';
   }
 }
 
 async function deleteCharacterFromCloud(charId) {
-  const baseUrl = charData.firebaseUrl;
-  if (!baseUrl || !charId) return;
+  if (!charData.firebaseUrl || !charId) return;
   try {
-    await fetch(`${baseUrl}/characters/${encodeURIComponent(charId)}.json`, {
-      method: 'DELETE'
-    });
-  } catch (err) {
-    console.warn('Errore eliminazione dal Cloud:', err);
-  }
+    await fetch(`${charData.firebaseUrl}/characters/${encodeURIComponent(charId)}.json`, { method: 'DELETE' });
+  } catch (err) {}
 }
 
 async function configureOrSyncFirebase() {
-  const lang = getLang();
   const currentUrl = charData.firebaseUrl || DEFAULT_FIREBASE_URL;
-  const promptMsg = lang === 'en'
-    ? 'Firebase Realtime Database URL (click OK to sync now):'
-    : 'URL del tuo Firebase Realtime Database (premi OK per sincronizzare ora):';
-
-  const url = prompt(promptMsg, currentUrl);
+  const url = prompt('URL Firebase Realtime Database (premi OK per sincronizzare ora):', currentUrl);
   if (url === null) return;
-
   const cleanUrl = url.trim().replace(/\/+$/, '');
-  if (!cleanUrl) {
-    charData.firebaseUrl = '';
-    saveToLocalStorage();
-    return;
-  }
+  if (!cleanUrl) return;
 
   charData.firebaseUrl = cleanUrl;
   Object.values(archiveState.characters).forEach(c => { c.firebaseUrl = cleanUrl; });
   saveArchiveToStorage();
-
-  const status = document.getElementById('sync-status');
-  if (status) status.textContent = lang === 'en' ? '☁️ Syncing with Firebase...' : '☁️ Sincronizzazione con Firebase...';
 
   try {
     const charsRes = await fetch(`${cleanUrl}/characters.json`);
@@ -2061,37 +2366,13 @@ async function configureOrSyncFirebase() {
     Object.entries(cloudChars).forEach(([id, remoteChar]) => {
       if (!remoteChar || typeof remoteChar !== 'object') return;
       const localChar = archiveState.characters[id];
-      if (!localChar) {
-        archiveState.characters[id] = {
-          ...createEmptyCharData(remoteChar.lang || lang, cleanUrl),
-          ...remoteChar,
-          id,
-          firebaseUrl: cleanUrl,
-          proficiencies: remoteChar.proficiencies || {},
-          spentPips: remoteChar.spentPips || {}
-        };
-      } else {
-        const remoteTime = new Date(remoteChar.updatedAt || 0).getTime();
-        const localTime = new Date(localChar.updatedAt || 0).getTime();
-        if (remoteTime > localTime) {
-          archiveState.characters[id] = {
-            ...createEmptyCharData(remoteChar.lang || lang, cleanUrl),
-            ...remoteChar,
-            id,
-            firebaseUrl: cleanUrl,
-            proficiencies: remoteChar.proficiencies || {},
-            spentPips: remoteChar.spentPips || {}
-          };
-        }
+      if (!localChar || new Date(remoteChar.updatedAt || 0) > new Date(localChar.updatedAt || 0)) {
+        archiveState.characters[id] = { ...createEmptyCharData('it', cleanUrl), ...remoteChar, id, firebaseUrl: cleanUrl };
       }
     });
 
     if (archiveState.characters[charData.id]) {
-      charData = {
-        ...createEmptyCharData(lang, cleanUrl),
-        ...archiveState.characters[charData.id],
-        firebaseUrl: cleanUrl
-      };
+      charData = { ...createEmptyCharData('it', cleanUrl), ...archiveState.characters[charData.id], firebaseUrl: cleanUrl };
     }
 
     await fetch(`${cleanUrl}/characters.json`, {
@@ -2101,37 +2382,18 @@ async function configureOrSyncFirebase() {
     });
 
     saveArchiveToStorage();
+    await fetchRulesDatabaseSilently();
     buildSpellsGrid();
     populateClassDropdown(charData.charClass || '');
     populateSubclassDropdown(charData.charClass || '', charData.charSubclass || '');
     populateFormFromData();
+    renderAllStructuredSections();
     applyLanguage();
     recalculateAll();
     refreshCharacterSelector();
-
-    const rulesRes = await fetch(`${cleanUrl}/dnd_rules_55e.json`);
-    if (rulesRes.ok) {
-      const dataRules = await rulesRes.json();
-      if (dataRules) {
-        rulesDatabase = dataRules;
-        localStorage.setItem(RULES_CACHE_KEY, JSON.stringify(dataRules));
-        populateDatalistsFromFirebase();
-        recalculateAll();
-      }
-    }
-
-    if (status) {
-      status.textContent = lang === 'en'
-        ? `☁️ Cloud synced (${Object.keys(archiveState.characters).length} chars)`
-        : `☁️ Cloud sincronizzato (${Object.keys(archiveState.characters).length} PG)`;
-    }
-    alert(lang === 'en' ? 'Cloud sync completed!' : 'Sincronizzazione Cloud completata!');
+    alert('Sincronizzazione Cloud completata!');
   } catch (err) {
-    console.error('Errore Firebase:', err);
-    if (status) status.textContent = lang === 'en' ? '⚠️ Firebase connection error' : '⚠️ Errore connessione Firebase';
-    alert(lang === 'en'
-      ? 'Cannot connect to Firebase. Check the URL and Database Rules.'
-      : 'Impossibile connettersi a Firebase. Controlla l’URL e le regole del Database.');
+    alert('Impossibile connettersi a Firebase.');
   }
 }
 
