@@ -1,11 +1,12 @@
-const CACHE_NAME = 'dnd55e-sheet-v11';
+const CACHE_NAME = 'dnd55e-sheet-v12';
 const ASSETS = [
   './',
   './index.html',
   './style.css?v=11',
   './compendium_2024.js?v=1',
   './app.js?v=11',
-  './manifest.json'
+  './manifest.json',
+  './icon.png'
 ];
 
 self.addEventListener('install', (event) => {
