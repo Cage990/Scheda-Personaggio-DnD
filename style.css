@@ -1,1189 +1,695 @@
-:root {
-  --bg-desk: #242120;
-  --paper: #fdfbf7;
-  --paper-box: #ffffff;
-  --paper-tint: #f2eee6;
-  --ink: #1c1917;
-  --ink-muted: #57534e;
-  --accent: #7a1c1c;
-  --accent-light: #9e2a2b;
-  --border-dark: #292524;
-  --border-mid: #78716c;
-  --font-title: 'Cinzel', Georgia, serif;
-  --font-body: 'Crimson Pro', Georgia, serif;
-  --font-ui: 'Inter', system-ui, sans-serif;
-}
+/* =========================================================================
+   LAYOUT A 4 PAGINE (ISPIRATO A DRAGONS' LAIR) + LISTE STRUTTURATE & POPUP i
+   ========================================================================= */
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  background: var(--bg-desk);
-  color: var(--ink);
-  font-family: var(--font-ui);
-  line-height: 1.3;
-  padding-bottom: 40px;
-}
-
-/* ================= TOOLBAR SUPERIORE ================= */
-.app-toolbar {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: #171413;
-  color: #f5f5f4;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 18px;
-  border-bottom: 2px solid var(--accent);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-}
-
-.toolbar-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.d20-badge {
-  background: var(--accent);
-  color: #fff;
-  font-family: var(--font-title);
-  font-weight: 800;
-  padding: 5px 8px;
-  border-radius: 6px;
-  font-size: 0.85rem;
-}
-
-.toolbar-brand small {
-  display: block;
-  color: #a8a29e;
-  font-size: 0.72rem;
-}
-
-.page-tabs {
-  display: flex;
-  gap: 6px;
-  background: #292524;
-  padding: 4px;
-  border-radius: 8px;
-}
-
-.tab-btn {
-  background: transparent;
-  border: none;
-  color: #d6d3d1;
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.15s;
-}
-
-.tab-btn.active {
-  background: var(--accent);
-  color: #fff;
-}
-
-.toolbar-actions {
-  display: flex;
-  gap: 6px;
-}
-
-.action-btn {
-  background: #292524;
-  color: #f5f5f4;
-  border: 1px solid #44403c;
-  padding: 6px 10px;
-  border-radius: 6px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.action-btn:hover {
-  background: #3f3a38;
-}
-
-.action-btn.primary {
-  background: var(--accent);
-  border-color: var(--accent-light);
-}
-
-/* ================= CONTENITORE PAGINE A4 ================= */
-.sheets-wrapper {
-  max-width: 1120px;
-  margin: 20px auto;
-  padding: 0 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-
-.sheet-page {
-  display: none;
-  background: var(--paper);
-  border: 1px solid #d6d3d1;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-  padding: 20px 22px 14px;
-  border-radius: 4px;
-}
-
-.sheet-page.active-page,
-.sheets-wrapper.show-all .sheet-page {
-  display: block;
-}
-
-/* ================= INTESTAZIONE SCHEDA ================= */
-.sheet-header {
+/* Pagina 1: Griglia principale (Colonna Caratteristiche Raggruppate + Combattimento) */
+.dl-p1-grid {
   display: grid;
   grid-template-columns: 310px 1fr;
-  gap: 14px;
-  margin-bottom: 14px;
-  align-items: stretch;
-}
-
-.logo-box {
-  border: 2px solid var(--border-dark);
-  border-radius: 8px 2px 8px 2px;
-  padding: 8px 12px;
-  background: var(--paper-box);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.dnd-title {
-  font-family: var(--font-title);
-  font-weight: 800;
-  font-size: 1.15rem;
-  letter-spacing: 0.5px;
-  color: var(--ink);
-  text-align: center;
-}
-
-.dnd-title span {
-  color: var(--accent);
-  margin: 0 2px;
-}
-
-.edition-tag {
-  text-align: center;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  color: var(--accent);
-  margin-bottom: 4px;
-}
-
-.main-char-name input {
-  width: 100%;
-  border: none;
-  border-bottom: 1.5px solid var(--border-dark);
-  font-family: var(--font-body);
-  font-size: 1.25rem;
-  font-weight: 700;
-  padding: 2px 4px;
-  background: transparent;
-}
-
-.main-char-name label {
-  display: block;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  color: var(--ink-muted);
-  margin-top: 2px;
-}
-
-.header-meta-grid {
-  border: 2px solid var(--border-dark);
-  border-radius: 6px;
-  background: var(--paper-box);
-  padding: 8px 12px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px 12px;
-}
-
-.meta-cell input,
-.meta-cell select {
-  width: 100%;
-  border: none;
-  border-bottom: 1px solid var(--border-mid);
-  font-family: var(--font-body);
-  font-size: 0.98rem;
-  font-weight: 600;
-  background: transparent;
-  padding: 2px 2px;
-  color: var(--ink);
-}
-
-.meta-cell .inline-split {
-  display: grid;
-  grid-template-columns: 1fr 48px;
-  gap: 6px;
-}
-
-.meta-cell label {
-  display: block;
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: var(--ink-muted);
-  margin-top: 2px;
-}
-
-/* ================= PAGINA 1: GRIGLIA 3 COLONNE ================= */
-.p1-grid {
-  display: grid;
-  grid-template-columns: 1.05fr 1fr 1fr;
-  gap: 14px;
+  gap: 12px;
   align-items: start;
 }
 
-.box-panel {
-  background: var(--paper-box);
-  border: 1.5px solid var(--border-dark);
-  border-radius: 6px;
-  padding: 8px 9px 6px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.box-footer-title {
-  text-align: center;
-  font-size: 0.63rem;
-  font-weight: 800;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: var(--ink);
-  margin-top: 6px;
-  padding-top: 3px;
-  border-top: 1px solid #e7e5e4;
-}
-
-textarea {
-  width: 100%;
-  border: none;
-  resize: vertical;
-  background: transparent;
-  font-family: var(--font-body);
-  font-size: 0.92rem;
-  line-height: 1.35;
-  color: var(--ink);
-}
-
-textarea:focus,
-input:focus,
-select:focus {
-  outline: none;
-  background: rgba(122, 28, 28, 0.04);
-}
-
-/* COLONNA SINISTRA: CARATTERISTICHE & ABILITÀ */
-.stats-and-skills {
+.top-badges-strip {
   display: grid;
-  grid-template-columns: 86px 1fr;
-  gap: 10px;
-}
-
-.abilities-column {
-  background: var(--paper-tint);
-  border: 1.5px solid var(--border-dark);
-  border-radius: 8px;
-  padding: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.ability-card {
-  background: var(--paper-box);
-  border: 1.5px solid var(--border-dark);
-  border-radius: 8px;
-  padding: 5px 4px 10px;
-  text-align: center;
-  position: relative;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
   margin-bottom: 6px;
 }
 
-.ability-title {
-  display: block;
-  font-size: 0.56rem;
-  font-weight: 800;
-  letter-spacing: 0.3px;
-}
-
-.ability-mod {
-  font-family: var(--font-body);
-  font-size: 1.45rem;
-  font-weight: 700;
-  margin: 2px 0 4px;
-}
-
-.ability-score {
-  width: 42px;
+.prof-legend-bar {
   text-align: center;
-  border: 1.5px solid var(--border-dark);
-  border-radius: 50%;
-  background: var(--paper);
+  font-size: 0.68rem;
   font-weight: 700;
-  font-size: 0.82rem;
-  padding: 2px 0;
-  position: absolute;
-  bottom: -10px;
-  left: 50%;
-  transform: translateX(-50%);
+  color: #57534e;
+  background: rgba(122, 28, 28, 0.06);
+  border-radius: 4px;
+  padding: 3px 6px;
+  margin-bottom: 8px;
 }
 
-.prof-skills-column {
+.ability-group-card {
+  display: grid;
+  grid-template-columns: 82px 1fr;
+  gap: 8px;
+  background: #fffdf9;
+  border: 1.5px solid #a89f91;
+  border-radius: 8px;
+  padding: 6px 8px;
+  margin-bottom: 7px;
+  align-items: center;
+}
+
+.ability-score-box {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-
-.badge-row {
-  background: var(--paper-box);
-  border: 1.5px solid var(--border-dark);
-  border-radius: 6px;
-  padding: 4px 8px;
-  display: flex;
   align-items: center;
-  gap: 8px;
+  border-right: 1px solid #d6cfc2;
+  padding-right: 6px;
 }
 
-.diamond-check {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--accent);
-  cursor: pointer;
-}
-
-.circle-val {
-  min-width: 28px;
-  height: 28px;
-  border: 1.5px solid var(--border-dark);
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 0.88rem;
-  background: var(--paper);
-}
-
-.badge-label {
+.ability-score-box .ability-title {
   font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.4px;
+  color: #7a1c1c;
 }
 
-.prof-legend {
-  font-size: 0.58rem;
-  color: var(--ink-muted);
-  text-align: right;
-  margin-bottom: 3px;
-}
-
-.prof-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 2.5px;
-}
-
-.prof-list li {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 0.76rem;
-}
-
-.prof-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 1.5px solid var(--border-dark);
-  background: #fff;
-  cursor: pointer;
-  flex-shrink: 0;
-  position: relative;
-}
-
-.prof-dot[data-state="1"] {
-  background: var(--ink);
-}
-
-.prof-dot[data-state="2"] {
-  background: var(--accent);
-  box-shadow: 0 0 0 2px #fff inset;
-}
-
-.calc-val {
-  width: 22px;
-  text-align: center;
-  border-bottom: 1px solid var(--border-mid);
-  font-weight: 700;
-  font-size: 0.75rem;
-}
-
-.prof-name small {
-  color: var(--ink-muted);
-  font-size: 0.66rem;
-}
-
-.passive-row {
-  margin-top: 8px;
-}
-
-.prof-languages-box {
-  margin-top: 8px;
-}
-
-.prof-languages-box textarea {
-  min-height: 92px;
-}
-
-/* COLONNA CENTRALE: COMBATTIMENTO, ATTACCHI, EQUIPAGGIAMENTO */
-.p1-col-center {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.combat-block {
-  background: var(--paper-tint);
-  border: 1.5px solid var(--border-dark);
-  border-radius: 8px;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.vitals-top-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-
-.shield-box,
-.square-vital-box {
-  background: var(--paper-box);
-  border: 1.5px solid var(--border-dark);
-  padding: 6px 4px;
-  text-align: center;
-}
-
-.shield-box {
-  border-radius: 6px 6px 26px 26px;
-}
-
-.square-vital-box {
-  border-radius: 8px;
-}
-
-.shield-box input,
-.square-vital-box input {
-  width: 100%;
-  border: none;
-  text-align: center;
-  font-family: var(--font-body);
-  font-size: 1.35rem;
-  font-weight: 700;
-  background: transparent;
-}
-
-.shield-box label,
-.square-vital-box label {
-  display: block;
-  font-size: 0.55rem;
+.ability-score-box .ability-mod {
+  font-family: 'Cinzel', serif;
+  font-size: 1.25rem;
   font-weight: 800;
-  margin-top: 2px;
+  line-height: 1.1;
+  margin: 2px 0;
 }
 
-.hp-box {
-  background: var(--paper-box);
-  border: 1.5px solid var(--border-dark);
-  border-radius: 6px;
-  padding: 6px 8px;
-}
-
-.hp-max-line,
-.hd-total-line {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.66rem;
-  color: var(--ink-muted);
-  border-bottom: 1px solid #e7e5e4;
-  padding-bottom: 2px;
-}
-
-.hp-max-line input,
-.hd-total-line input {
-  width: 55px;
-  border: none;
-  text-align: right;
-  font-weight: 700;
-  font-size: 0.85rem;
-  background: transparent;
-}
-
-.hp-big-input {
-  width: 100%;
-  border: none;
+.ability-score-box .ability-score {
+  width: 44px;
   text-align: center;
-  font-family: var(--font-body);
-  font-size: 1.7rem;
-  font-weight: 700;
-  padding: 4px 0;
-  background: transparent;
-}
-
-.hp-med-input,
-.hd-rem-input {
-  width: 100%;
-  border: none;
-  text-align: center;
-  font-family: var(--font-body);
-  font-size: 1.2rem;
-  font-weight: 700;
-  padding: 2px 0;
-  background: transparent;
-}
-
-.hd-death-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.sub-vital-box {
-  background: var(--paper-box);
-  border: 1.5px solid var(--border-dark);
-  border-radius: 6px;
-  padding: 5px 7px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.death-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.58rem;
-  font-weight: 700;
-  margin: 3px 0;
-}
-
-.death-dots {
-  display: flex;
-  gap: 4px;
-}
-
-.death-dots input {
-  width: 13px;
-  height: 13px;
-  accent-color: var(--accent);
-}
-
-/* ATTACCHI */
-.attacks-header {
-  display: grid;
-  grid-template-columns: 1.2fr 0.65fr 1.35fr;
-  gap: 4px;
-  font-size: 0.56rem;
-  font-weight: 800;
-  color: var(--ink-muted);
-  margin-bottom: 4px;
-}
-
-.attack-row {
-  display: grid;
-  grid-template-columns: 1.2fr 0.65fr 1.35fr;
-  gap: 4px;
-  margin-bottom: 4px;
-}
-
-.attack-row input {
-  width: 100%;
-  background: var(--paper-tint);
-  border: none;
-  border-radius: 3px;
-  padding: 3px 5px;
   font-size: 0.78rem;
-  font-weight: 600;
-}
-
-.attacks-box textarea {
-  min-height: 75px;
-  margin-top: 4px;
-}
-
-/* EQUIPAGGIAMENTO & MONETE */
-.equipment-inner {
-  display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: 8px;
-}
-
-.coins-column {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.coin-tag {
-  display: flex;
-  align-items: center;
-  border: 1.5px solid var(--border-dark);
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-.coin-tag span {
-  background: var(--paper-tint);
-  font-size: 0.58rem;
-  font-weight: 800;
-  padding: 4px 4px;
-  border-right: 1px solid var(--border-dark);
-}
-
-.coin-tag input {
-  width: 100%;
-  border: none;
-  text-align: center;
-  font-size: 0.75rem;
   font-weight: 700;
-  background: transparent;
+  border: 1px solid #a89f91;
+  border-radius: 10px;
+  background: #f5f0e6;
+  padding: 1px 2px;
 }
 
-.equipment-box textarea {
-  min-height: 145px;
-}
-
-/* COLONNA DESTRA: PERSONALITÀ & PRIVILEGI */
-.p1-col-right {
+.grouped-skills-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.personality-block {
-  background: var(--paper-tint);
-  border: 1.5px solid var(--border-dark);
-  border-radius: 8px;
-  padding: 7px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.trait-mini-box {
-  background: var(--paper-box);
-  border: 1px solid var(--border-dark);
-  border-radius: 5px;
-  padding: 5px 7px 4px;
-}
-
-.trait-mini-box textarea {
-  min-height: 44px;
-  font-size: 0.84rem;
-}
-
-.features-box textarea {
-  min-height: 315px;
-}
-
-/* ================= PAGINA 2 ================= */
-.p2-grid {
-  display: grid;
-  grid-template-columns: 1fr 1.65fr;
-  gap: 14px;
-}
-
-.p2-col-left,
-.p2-col-right {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.portrait-img {
-  width: 100%;
-  max-height: 210px;
-  object-fit: cover;
-  border-radius: 4px;
-  margin-bottom: 6px;
-  border: 1px solid var(--border-mid);
-}
-
-.mini-btn {
-  display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 600;
-  background: var(--paper-tint);
-  border: 1px solid var(--border-mid);
-  padding: 3px 8px;
-  border-radius: 4px;
-  cursor: pointer;
-  margin-bottom: 6px;
-}
-
-.appearance-box textarea {
-  min-height: 170px;
-}
-
-.backstory-box textarea {
-  min-height: 360px;
-}
-
-.allies-split {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 10px;
-}
-
-.allies-split textarea {
-  min-height: 155px;
-}
-
-.symbol-box {
-  border: 1.5px solid var(--border-dark);
-  border-radius: 6px;
-  padding: 6px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: var(--paper-tint);
-}
-
-.symbol-box input {
-  width: 100%;
-  border: none;
-  border-bottom: 1px solid var(--border-mid);
-  background: transparent;
-  font-weight: 700;
-  font-size: 0.82rem;
-  text-align: center;
-}
-
-.symbol-placeholder {
-  text-align: center;
-  font-size: 0.6rem;
-  font-weight: 800;
-  color: var(--ink-muted);
-}
-
-.extra-features-box textarea {
-  min-height: 205px;
-}
-
-.treasure-box textarea {
-  min-height: 140px;
-}
-
-/* ================= PAGINA 3: INCANTESIMI ================= */
-.spell-stats-bar {
-  border: 2px solid var(--border-dark);
-  border-radius: 6px;
-  background: var(--paper-box);
-  padding: 8px 14px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  align-items: center;
-}
-
-.spell-stat-box {
-  text-align: center;
-}
-
-.spell-stat-box select,
-.spell-calc-num {
-  font-family: var(--font-body);
-  font-size: 1.35rem;
-  font-weight: 700;
-  border: 1.5px solid var(--border-dark);
-  border-radius: 6px;
-  padding: 3px 10px;
-  background: var(--paper-tint);
-  display: inline-block;
-  min-width: 68px;
-}
-
-.spell-stat-box label {
-  display: block;
-  font-size: 0.58rem;
-  font-weight: 800;
-  margin-top: 4px;
-}
-
-.p3-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-}
-
-.spell-col {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.spell-level-card {
-  background: var(--paper-box);
-  border: 1.5px solid var(--border-dark);
-  border-radius: 6px;
-  padding: 6px 8px;
-}
-
-.spell-level-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1.5px solid var(--border-dark);
-  padding-bottom: 4px;
-  margin-bottom: 5px;
-}
-
-.lvl-badge {
-  font-family: var(--font-title);
-  font-weight: 800;
-  font-size: 0.95rem;
-  background: var(--paper-tint);
-  border: 1px solid var(--border-dark);
-  padding: 1px 7px;
-  border-radius: 4px;
-}
-
-.slots-tracker {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 0.68rem;
-  font-weight: 700;
-}
-
-.slots-tracker input[type="number"] {
-  width: 32px;
-  text-align: center;
-  border: 1px solid var(--border-mid);
-  border-radius: 3px;
-  font-weight: 700;
-}
-
-.slot-pips {
-  display: flex;
   gap: 3px;
 }
 
-.slot-pips input[type="checkbox"] {
-  width: 13px;
-  height: 13px;
-  accent-color: var(--accent);
-}
-
-.spell-line {
+.grouped-skills-list li {
   display: flex;
   align-items: center;
   gap: 5px;
-  margin-bottom: 3px;
+  font-size: 0.75rem;
+  line-height: 1.2;
 }
 
-.spell-line input[type="checkbox"] {
-  width: 12px;
-  height: 12px;
-  accent-color: var(--ink);
+.grouped-skills-list li.save-item {
+  border-bottom: 1px dashed #d6cfc2;
+  padding-bottom: 2px;
+  margin-bottom: 1px;
 }
 
-.spell-line input[type="text"] {
-  width: 100%;
-  border: none;
-  border-bottom: 1px solid #d6d3d1;
-  font-family: var(--font-body);
-  font-size: 0.86rem;
-  padding: 1px 2px;
-  background: transparent;
+.grouped-skills-list .calc-val {
+  min-width: 24px;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
-/* ================= PAGINA 3 DINAMICA (PLANCIA DI CLASSE) ================= */
-.p3-mode-banner {
-  background: var(--paper-tint);
-  border: 1px dashed var(--border-mid);
-  border-radius: 6px;
-  padding: 6px 12px;
-  margin-bottom: 12px;
+/* Colonna Destra Pagina 1 */
+.dl-p1-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dl-vitals-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.vitals-mini-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ac-input-wrap {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  font-size: 0.75rem;
-  color: var(--ink-muted);
+  justify-content: center;
 }
 
-.p3-mode-switch {
-  display: flex;
+.recalc-mini-btn {
+  background: #f5f0e6;
+  border: 1px solid #a89f91;
+  border-radius: 4px;
+  padding: 2px 5px;
+  font-size: 0.72rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.recalc-mini-btn:hover {
+  background: #e7dfd1;
+}
+
+.compact-box {
+  margin-bottom: 8px;
+}
+
+.compact-box textarea {
+  min-height: 48px;
+  font-size: 0.78rem;
+}
+
+.inline-split-three {
+  display: grid;
+  grid-template-columns: 1.3fr 0.85fr 0.85fr;
   gap: 4px;
 }
 
-.mini-mode-btn {
-  background: var(--paper-box);
-  border: 1px solid var(--border-mid);
+.inline-split-three input {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Tabella Armi Strutturata */
+.dl-weapons-header {
+  display: grid;
+  grid-template-columns: 1.6fr 0.65fr 1.6fr 0.8fr 0.55fr 46px;
+  gap: 4px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: #57534e;
+  padding: 0 2px 4px;
+  border-bottom: 1px solid #d6cfc2;
+}
+
+.weapon-struct-row {
+  display: grid;
+  grid-template-columns: 1.6fr 0.65fr 1.6fr 0.8fr 0.55fr 46px;
+  gap: 4px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.weapon-struct-row input {
+  width: 100%;
+  min-width: 0;
+  background: #fffdf9;
+  border: 1px solid #c7bdb0;
+  border-radius: 3px;
+  padding: 3px 5px;
+  font-size: 0.75rem;
+}
+
+/* Sensi e Movimento */
+.senses-move-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 10px;
+  align-items: start;
+}
+
+.mini-field-lbl {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: #57534e;
+  margin-bottom: 2px;
+}
+
+.senses-move-grid input {
+  width: 100%;
+  background: #fffdf9;
+  border: 1px solid #c7bdb0;
   border-radius: 4px;
-  padding: 3px 8px;
-  font-size: 0.72rem;
-  font-weight: 600;
+  padding: 4px 6px;
+  font-size: 0.78rem;
+}
+
+.movement-triplet {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.movement-triplet input {
+  text-align: center;
+  font-weight: 700;
+}
+
+/* Liste Strutturate (Riferimento Rapido, Tratti, Privilegi, Talenti) */
+.structured-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+.struct-item-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: #fffdf9;
+  border: 1px solid #c7bdb0;
+  border-left: 3px solid #7a1c1c;
+  border-radius: 4px;
+  padding: 4px 6px;
+}
+
+.struct-item-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.struct-item-title-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: #1c1917;
+  padding: 0;
+}
+
+.struct-item-title-input:focus {
+  outline: none;
+  background: #f5f0e6;
+}
+
+.struct-item-sub {
+  font-size: 0.7rem;
+  color: #57534e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.struct-uses-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-right: 4px;
+}
+
+.struct-uses-pips input[type="checkbox"] {
+  width: 13px;
+  height: 13px;
+  accent-color: #7a1c1c;
   cursor: pointer;
 }
 
-.mini-mode-btn.active {
-  background: var(--accent);
-  color: #fff;
-  border-color: var(--accent);
+.row-actions-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
 }
 
-.p3-martial-grid {
+.info-i-btn,
+.remove-x-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid #a89f91;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.info-i-btn {
+  background: #eef2ff;
+  color: #1e40af;
+  border-color: #93c5fd;
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-style: italic;
+}
+
+.info-i-btn:hover {
+  background: #dbeafe;
+}
+
+.remove-x-btn {
+  background: #fef2f2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+.remove-x-btn:hover {
+  background: #fee2e2;
+}
+
+/* Pagina 2: Griglia Dettagli, Competenze, Tratti, Privilegi, Talenti */
+.dl-p2-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr 1.15fr;
   gap: 12px;
   align-items: start;
 }
 
-.resource-pips-row {
+.dl-p2-left,
+.dl-p2-right {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  margin: 8px 0;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.resource-pip {
-  width: 24px;
-  height: 24px;
-  border-radius: 4px;
-  border: 1.5px solid var(--border-dark);
-  background: #fff;
+.prof-checks-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.74rem;
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed #c7bdb0;
+}
+
+.prof-checks-grid label {
+  margin-left: 6px;
   cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.7rem;
-  font-weight: 800;
 }
 
-.resource-pip.spent {
-  background: var(--accent);
-  color: #fff;
-  text-decoration: line-through;
+.bio-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
 }
 
-.maneuver-list {
-  list-style: none;
+.bio-split-row {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 8px;
+}
+
+.bio-text-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.bio-text-col textarea {
+  font-size: 0.76rem;
+  min-height: 44px;
+}
+
+.bio-portrait-col {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 0.84rem;
-  font-family: var(--font-body);
 }
 
-.maneuver-list li {
-  background: var(--paper-tint);
-  padding: 5px 8px;
-  border-radius: 4px;
-  border-left: 3px solid var(--accent);
+/* Pagina 3: Inventario Strutturato & Ingombro */
+.dl-p3-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 12px;
+  align-items: start;
 }
 
-.maneuver-list li strong {
-  color: var(--accent);
+.dl-p3-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.martial-notes-area {
-  min-height: 220px;
-}
-
-.page-legal {
+.inv-table-header {
+  display: grid;
+  grid-template-columns: 1fr 44px 52px 24px 24px 24px 46px;
+  gap: 4px;
+  font-size: 0.64rem;
+  font-weight: 800;
+  color: #57534e;
   text-align: center;
-  font-size: 0.62rem;
-  color: var(--ink-muted);
-  margin-top: 10px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #c7bdb0;
 }
 
-/* ================= RESPONSIVE MOBILE (SMARTPHONE) ================= */
-@media (max-width: 900px) {
-  .sheet-header {
-    grid-template-columns: 1fr;
-  }
-  .header-meta-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .p1-grid,
-  .p2-grid,
-  .p3-grid,
-  .p3-martial-grid {
-    grid-template-columns: 1fr;
-  }
-  .stats-and-skills {
-    grid-template-columns: 1fr;
-  }
-  .abilities-column {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px 8px;
-  }
+.inv-table-header span:first-child {
+  text-align: left;
 }
 
-/* ================= STAMPA / ESPORTAZIONE PDF ================= */
-@media print {
-  body {
-    background: #fff;
-    padding: 0;
-  }
-  .no-print {
-    display: none !important;
-  }
-  .sheets-wrapper {
-    max-width: 100%;
-    margin: 0;
-    padding: 0;
-    gap: 0;
-  }
-  .sheet-page {
-    display: block !important;
-    box-shadow: none;
-    border: none;
-    padding: 8mm;
-    page-break-after: always;
-  }
-  .sheet-page:last-child {
-    page-break-after: auto;
-  }
+.inv-struct-row {
+  display: grid;
+  grid-template-columns: 1fr 44px 52px 24px 24px 24px 46px;
+  gap: 4px;
+  align-items: center;
+  background: #fffdf9;
+  border: 1px solid #d6cfc2;
+  border-radius: 4px;
+  padding: 3px 4px;
 }
-/* ================= AGGIUNTE SOTTOCLASSE & BADGE PRIVILEGI ================= */
-.meta-cell .inline-split-equal {
+
+.inv-struct-row.is-worn {
+  border-left: 3px solid #15803d;
+  background: #f0fdf4;
+}
+
+.inv-struct-row input[type="text"],
+.inv-struct-row input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #d6cfc2;
+  border-radius: 3px;
+  padding: 2px 4px;
+  font-size: 0.75rem;
+  background: #ffffff;
+}
+
+.inv-struct-row input[type="number"] {
+  text-align: center;
+}
+
+.inv-struct-row input[type="checkbox"] {
+  margin: 0 auto;
+  width: 14px;
+  height: 14px;
+  accent-color: #7a1c1c;
+  cursor: pointer;
+}
+
+.inv-totals-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.76rem;
+  background: rgba(122, 28, 28, 0.07);
+  padding: 6px 8px;
+  border-radius: 4px;
+  margin-top: 6px;
+}
+
+.coins-grid-dl {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.coin-row-dl {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+}
+
+.coin-row-dl input {
+  width: 80px;
+  text-align: right;
+  font-weight: 700;
+  border: 1px solid #c7bdb0;
+  border-radius: 4px;
+  padding: 2px 6px;
+  background: #fffdf9;
+}
+
+.coins-weight-note {
+  font-size: 0.68rem;
+  color: #57534e;
+  text-align: right;
+  margin-top: 4px;
+}
+
+.encumbrance-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
 
-.auto-features-list {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  margin-bottom: 8px;
-}
-
-.auto-feature-item {
-  background: var(--paper-tint);
-  border-left: 3px solid var(--accent);
-  padding: 4px 7px;
-  border-radius: 3px;
-  font-family: var(--font-body);
-  font-size: 0.82rem;
-}
-
-.auto-feature-item strong {
-  color: var(--accent);
-  display: block;
-  font-size: 0.78rem;
-}
-/* ================= SELETTORE LINGUA TOOLBAR ================= */
-.lang-select {
-  background: #292524;
-  color: #f5f5f4;
-  border: 1px solid #44403c;
-  padding: 5px 8px;
-  border-radius: 6px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-/* ================= SELETTORE MULTI-PERSONAGGIO ================= */
-.char-manager-bar {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  background: #292524;
-  padding: 4px 6px;
-  border-radius: 8px;
-  border: 1px solid #44403c;
-}
-
-.char-select {
-  background: #171413;
-  color: #f5f5f4;
-  border: 1px solid #57534e;
-  border-radius: 5px;
-  padding: 5px 8px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  max-width: 195px;
-  cursor: pointer;
-}
-
-.danger-btn:hover {
-  background: #8b1e1e !important;
-  border-color: #b91c1c !important;
-}
-/* =========================================================================
-   BARRE DI RICERCA RAPIDA DAL MANUALE (ARMI, ARMATURE, OGGETTI)
-   ========================================================================= */
-.quick-picker-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
-  padding: 5px 6px;
-  background: rgba(122, 28, 28, 0.06);
-  border: 1px dashed rgba(122, 28, 28, 0.35);
-  border-radius: 6px;
-}
-
-.quick-picker-bar input[type="text"] {
-  flex: 1;
-  min-width: 0;
+.enc-card {
   background: #fffdf9;
   border: 1px solid #c7bdb0;
-  border-radius: 4px;
+  border-radius: 5px;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+}
+
+.enc-card span {
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: #57534e;
+}
+
+.enc-card strong {
+  font-size: 0.92rem;
+  color: #7a1c1c;
+}
+
+.enc-card small {
+  font-size: 0.64rem;
+  color: #78716c;
+}
+
+.encumbrance-ok,
+.encumbrance-warn,
+.encumbrance-heavy {
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 800;
   padding: 4px 8px;
+  border-radius: 4px;
+  margin-bottom: 6px;
+}
+
+.encumbrance-ok {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.encumbrance-warn {
+  background: #fef9c3;
+  color: #854d0e;
+}
+
+.encumbrance-heavy {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* Popup Modale Descrizione Manuale (Icona i) */
+.info-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 25, 23, 0.65);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 9999;
+}
+
+.info-modal-backdrop[hidden] {
+  display: none !important;
+}
+
+.info-modal-card {
+  width: 100%;
+  max-width: 520px;
+  background: #fbf7ef;
+  border: 2px solid #7a1c1c;
+  border-radius: 10px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.info-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  background: #7a1c1c;
+  color: #ffffff;
+  padding: 12px 16px;
+}
+
+.modal-badge {
+  display: inline-block;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-bottom: 4px;
+}
+
+.info-modal-header h3 {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 1.05rem;
+}
+
+.modal-close-btn {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.info-modal-body {
+  padding: 14px 16px;
+}
+
+.modal-meta {
+  margin: 0 0 8px;
   font-size: 0.78rem;
+  font-weight: 700;
+  color: #7a1c1c;
+}
+
+.info-modal-body textarea {
+  width: 100%;
+  background: #fffdf9;
+  border: 1px solid #c7bdb0;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 0.95rem;
+  line-height: 1.45;
   color: #1c1917;
 }
 
-.quick-picker-bar input[type="text"]:focus {
-  outline: none;
-  border-color: #7a1c1c;
-  box-shadow: 0 0 0 2px rgba(122, 28, 28, 0.15);
+.info-modal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: #f3ece0;
+  border-top: 1px solid #d6cfc2;
 }
 
-.picker-add-btn {
-  background: #7a1c1c;
-  color: #ffffff;
-  border: none;
-  border-radius: 4px;
-  padding: 5px 10px;
-  font-size: 0.74rem;
+.info-modal-footer small {
+  font-size: 0.72rem;
+  color: #57534e;
+}
+
+.spell-mini-input {
+  width: 72px;
+  text-align: center;
   font-weight: 700;
-  letter-spacing: 0.3px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.15s ease;
+  border: 1px solid #c7bdb0;
+  border-radius: 4px;
+  padding: 2px 4px;
+  background: #fffdf9;
 }
 
-.picker-add-btn:hover {
-  background: #991b1b;
-}
-
-.picker-add-btn:active {
-  transform: translateY(1px);
+/* Responsive Tablet / Mobile */
+@media (max-width: 920px) {
+  .dl-p1-grid,
+  .dl-vitals-grid,
+  .dl-p2-grid,
+  .dl-p3-grid,
+  .senses-move-grid,
+  .bio-split-row {
+    grid-template-columns: 1fr;
+  }
 }
