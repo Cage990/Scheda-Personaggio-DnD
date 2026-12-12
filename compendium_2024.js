@@ -1,11 +1,14 @@
 // =========================================================================
-// COMPENDIO UFFICIALE D&D 5.5E (MANUALE DEL GIOCATORE 2024 - PHB 2024)
-// Testi completi di consultazione e regole di autocompilazione
+// COMPENDIO MODULARE UFFICIALE D&D 5.5E (MANUALE DEL GIOCATORE 2024 - PHB)
+// Organizzato per branche indipendenti: species, classes, backgrounds,
+// feats, equipment, spells
 // =========================================================================
 
 window.DND_COMPENDIUM_2024 = {
+  version: '2024.2.0',
+
   // -----------------------------------------------------------------------
-  // 1. TUTTE LE 10 SPECIE (PHB 2024, Cap. 4, Pag. 184-197)
+  // BRANCA 1: TUTTE LE 10 SPECIE (PHB 2024, Cap. 4, Pag. 184-197)
   // -----------------------------------------------------------------------
   species: {
     umano: {
@@ -13,6 +16,7 @@ window.DND_COMPENDIUM_2024 = {
       size: 'Media o Piccola (a scelta)',
       speed: '9 m',
       vision: 'Normale',
+      languages: 'Comune + 2 linguaggi standard a scelta',
       pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 197',
       traitsList: [
         {
@@ -300,7 +304,7 @@ window.DND_COMPENDIUM_2024 = {
   },
 
   // -----------------------------------------------------------------------
-  // 2. COMPETENZE, LINGUAGGI E PRIVILEGI COMPLETI DELLE 12 CLASSI (PHB 2024)
+  // BRANCA 2: COMPETENZE, LINGUAGGI E PRIVILEGI DELLE 12 CLASSI (PHB 2024)
   // -----------------------------------------------------------------------
   classes: {
     barbaro: {
@@ -709,7 +713,7 @@ window.DND_COMPENDIUM_2024 = {
           {
             name: 'Suppliche Occulte (Eldritch Invocations)',
             pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 149',
-            desc: 'Hai portato alla luce Suppliche Occulte, frammenti di conoscenza proibita che ti infondono un\'abilità magica permanente o altre benedizioni (1 suppllica al liv. 1, es. Patto della Lama, Patto della Catena, Patto del Tomo; 3 suppliche al liv. 2, es. Deflagrazione Agonizzante, Vista del Diavolo).'
+            desc: 'Hai portato alla luce Suppliche Occulte, frammenti di conoscenza proibita che ti infondono un\'abilità magica permanente o altre benedizioni (1 supplica al liv. 1, es. Patto della Lama, Patto della Catena, Patto del Tomo; 3 suppliche al liv. 2, es. Deflagrazione Agonizzante, Vista del Diavolo).'
           },
           {
             name: 'Magia del Patto (Pact Magic)',
@@ -730,7 +734,7 @@ window.DND_COMPENDIUM_2024 = {
   },
 
   // -----------------------------------------------------------------------
-  // 3. TUTTI I 16 BACKGROUND (PHB 2024, Cap. 4, Pag. 177-185)
+  // BRANCA 3: TUTTI I 16 BACKGROUND (PHB 2024, Cap. 4, Pag. 177-185)
   // -----------------------------------------------------------------------
   backgrounds: {
     accolito: { name: { it: 'Accolito', en: 'Acolyte' }, featKey: 'iniziato_magia', skills: ['insight', 'religion'], tool: 'Strumenti da Calligrafo', pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 178' },
@@ -749,5 +753,58 @@ window.DND_COMPENDIUM_2024 = {
     scriba: { name: { it: 'Scriba', en: 'Scribe' }, featKey: 'abile', skills: ['investigation', 'perception'], tool: 'Strumenti da Calligrafo', pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 184' },
     soldato: { name: { it: 'Soldato', en: 'Soldier' }, featKey: 'selvaggio_attaccante', skills: ['athletics', 'intimidation'], tool: 'Set da Gioco (1 tipo a scelta)', pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 185' },
     viandante: { name: { it: 'Viandante', en: 'Wayfarer' }, featKey: 'fortunato', skills: ['insight', 'stealth'], tool: 'Arnesi da Scasso', pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 185' }
+  },
+
+  // -----------------------------------------------------------------------
+  // BRANCA 4: EQUIPAGGIAMENTO, ARMI & ARMATURE (PHB 2024, Cap. 6, Pag. 213-229)
+  // -----------------------------------------------------------------------
+  equipment: {
+    weapons: {
+      spada_lunga: { name: { it: 'Spada Lunga', en: 'Longsword' }, dice: '1d8', dmgType: { it: 'taglienti', en: 'slashing' }, mastery: 'Prosciugare (Sap)', finesse: false, ranged: false, range: '1,5 m', weight: 1.5, pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 215', desc: 'Arma da guerra da mischia. Proprietà: Versatile (1d10). Maestria Prosciugare (Sap): Se colpisci una creatura con quest\'arma, quella creatura ha Svantaggio al suo prossimo tiro per colpire prima dell\'inizio del tuo prossimo turno.' },
+      spadone: { name: { it: 'Spadone', en: 'Greatsword' }, dice: '2d6', dmgType: { it: 'taglienti', en: 'slashing' }, mastery: 'Graffiare (Graze)', finesse: false, ranged: false, range: '1,5 m', weight: 3, pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 215', desc: 'Arma da guerra da mischia. Proprietà: Pesante, A Due Mani. Maestria Graffiare (Graze): Se il tuo tiro per colpire con quest\'arma manca una creatura, puoi infliggere alla creatura danni pari al modificatore di caratteristica usato per effettuare il tiro per colpire.' },
+      stocco: { name: { it: 'Spada Striscia / Stocco', en: 'Rapier' }, dice: '1d8', dmgType: { it: 'perforanti', en: 'piercing' }, mastery: 'Vessare (Vex)', finesse: true, ranged: false, range: '1,5 m', weight: 1, pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 215', desc: 'Arma da guerra da mischia. Proprietà: Accurata. Maestria Vessare (Vex): Se colpisci una creatura con quest\'arma e le infliggi danni, hai Vantaggio al tuo prossimo tiro per colpire contro quella creatura prima della fine del tuo prossimo turno.' },
+      spada_corta: { name: { it: 'Spada Corta', en: 'Shortsword' }, dice: '1d6', dmgType: { it: 'perforanti', en: 'piercing' }, mastery: 'Vessare (Vex)', finesse: true, ranged: false, range: '1,5 m', weight: 1, pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 215', desc: 'Arma da guerra da mischia. Proprietà: Accurata, Leggera. Maestria Vessare (Vex): Se colpisci una creatura con quest\'arma e le infliggi danni, hai Vantaggio al tuo prossimo tiro per colpire contro quella creatura prima della fine del tuo prossimo turno.' },
+      pugnale: { name: { it: 'Pugnale', en: 'Dagger' }, dice: '1d4', dmgType: { it: 'perforanti', en: 'piercing' }, mastery: 'Incalzare (Nick)', finesse: true, ranged: false, range: '1,5 m (6/18 m)', weight: 0.5, pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 215', desc: 'Arma semplice da mischia. Proprietà: Accurata, Leggera, Lancio (6/18 m). Maestria Incalzare (Nick): Quando effettui l\'attacco extra della proprietà Leggera, puoi effettuarlo come parte dell\'azione Attacco invece che come Azione Bonus.' },
+      ascia_bipenne: { name: { it: 'Ascia Bipenne', en: 'Greataxe' }, dice: '1d12', dmgType: { it: 'taglienti', en: 'slashing' }, mastery: 'Fendere (Cleave)', finesse: false, ranged: false, range: '1,5 m', weight: 3.5, pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 215', desc: 'Arma da guerra da mischia. Proprietà: Pesante, A Due Mani. Maestria Fendere (Cleave): Se colpisci una creatura con un tiro per colpire in mischia usando quest\'arma, puoi effettuare un tiro per colpire in mischia con l\'arma contro una seconda creatura entro 1,5 metri dalla prima che sia anche entro la tua portata.' },
+      arco_lungo: { name: { it: 'Arco Lungo', en: 'Longbow' }, dice: '1d8', dmgType: { it: 'perforanti', en: 'piercing' }, mastery: 'Rallentare (Slow)', finesse: false, ranged: true, range: '45/180 m', weight: 1, pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 215', desc: 'Arma da guerra a distanza. Proprietà: Munizioni (45/180 m), Pesante, A Due Mani. Maestria Rallentare (Slow): Se colpisci una creatura con quest\'arma e le infliggi danni, puoi ridurre la sua Velocità di 3 metri fino all\'inizio del tuo prossimo turno.' },
+      arco_corto: { name: { it: 'Arco Corto', en: 'Shortbow' }, dice: '1d6', dmgType: { it: 'perforanti', en: 'piercing' }, mastery: 'Vessare (Vex)', finesse: false, ranged: true, range: '24/96 m', weight: 1, pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 215', desc: 'Arma semplice a distanza. Proprietà: Munizioni (24/96 m), A Due Mani. Maestria Vessare (Vex): Ottieni Vantaggio al prossimo tiro per colpire contro il bersaglio colpito.' },
+      balestra_leggera: { name: { it: 'Balestra Leggera', en: 'Light Crossbow' }, dice: '1d8', dmgType: { it: 'perforanti', en: 'piercing' }, mastery: 'Rallentare (Slow)', finesse: false, ranged: true, range: '24/96 m', weight: 2.5, pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 215', desc: 'Arma semplice a distanza. Proprietà: Munizioni (24/96 m), Ricarica, A Due Mani. Maestria Rallentare (Slow): Riduce la Velocità del bersaglio di 3 metri.' }
+    },
+    items: {
+      armatura_cuoio: { name: { it: 'Armatura di Cuoio', en: 'Leather Armor' }, cat: 'armor', acBase: 11, dexCap: null, weight: 5, pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 219', note: 'Armatura Leggera. CA 11 + modificatore di Destrezza.' },
+      cuoio_borchiato: { name: { it: 'Armatura di Cuoio Borchiato', en: 'Studded Leather Armor' }, cat: 'armor', acBase: 12, dexCap: null, weight: 6.5, pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 219', note: 'Armatura Leggera. CA 12 + modificatore di Destrezza.' },
+      giaco_maglia: { name: { it: 'Giaco di Maglia', en: 'Chain Shirt' }, cat: 'armor', acBase: 13, dexCap: 2, weight: 10, pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 219', note: 'Armatura Media. CA 13 + modificatore di Destrezza (massimo +2).' },
+      corazza_scaglie: { name: { it: 'Corazza di Scaglie', en: 'Scale Mail' }, cat: 'armor', acBase: 14, dexCap: 2, weight: 22.5, pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 219', note: 'Armatura Media. CA 14 + modificatore di Destrezza (massimo +2). Svantaggio alle prove di Furtività.' },
+      mezza_armatura: { name: { it: 'Mezza Armatura', en: 'Half Plate Armor' }, cat: 'armor', acBase: 15, dexCap: 2, weight: 20, pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 219', note: 'Armatura Media. CA 15 + modificatore di Destrezza (massimo +2). Svantaggio alle prove di Furtività.' },
+      cotta_maglia: { name: { it: 'Cotta di Maglia', en: 'Chain Mail' }, cat: 'armor', acBase: 16, dexCap: 0, weight: 27.5, pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 219', note: 'Armatura Pesante. CA 16. Richiede Forza 13. Svantaggio alle prove di Furtività.' },
+      armatura_piastre: { name: { it: 'Armatura a Piastre', en: 'Plate Armor' }, cat: 'armor', acBase: 18, dexCap: 0, weight: 32.5, pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 219', note: 'Armatura Pesante. CA 18. Richiede Forza 15. Svantaggio alle prove di Furtività.' },
+      scudo: { name: { it: 'Scudo', en: 'Shield' }, cat: 'shield', acBonus: 2, weight: 3, pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 219', note: 'Conferisce +2 alla Classe Armatura finché impugnato.' },
+      zaino: { name: { it: 'Zaino', en: 'Backpack' }, cat: 'gear', weight: 2.5, pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 224', note: 'Contiene fino a 15 kg di equipaggiamento.' },
+      arnesi_scasso: { name: { it: 'Arnesi da Scasso', en: 'Thieves\' Tools' }, cat: 'gear', weight: 0.5, pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 221', note: 'Permette di scassinare serrature e disinnescare trappole (Destrezza CD 15).' },
+      pozione_guarigione: { name: { it: 'Pozione di Guarigione', en: 'Potion of Healing' }, cat: 'gear', weight: 0.25, pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 228', note: 'Come Azione Bonus, bevi questa pozione e recuperi 2d4 + 2 Punti Ferita.' }
+    }
+  },
+
+  // -----------------------------------------------------------------------
+  // BRANCA 5: INCANTESIMI BASE PHB 2024 (Cap. 7, Pag. 239-343)
+  // -----------------------------------------------------------------------
+  spells: {
+    '0': {
+      def_occulta: { name: { it: 'Deflagrazione Occulta', en: 'Eldritch Blast' }, school: 'Invocazione', castingTime: '1 Azione', range: '36 m', components: 'V, S', duration: 'Istantanea', pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 267', desc: 'Un raggio di energia crepitante sfreccia verso una creatura entro gittata. Effettui un tiro per colpire con incantesimo a distanza contro il bersaglio. Se colpisci, il bersaglio subisce 1d10 danni da forza.\n\nPotenziamento di Livello: L\'incantesimo crea più raggi quando raggiungi livelli superiori: due raggi al 5° livello, tre raggi all\'11° livello e quattro raggi al 17° livello.' },
+      dardo_fuoco: { name: { it: 'Dardo di Fuoco', en: 'Fire Bolt' }, school: 'Invocazione', castingTime: '1 Azione', range: '36 m', components: 'V, S', duration: 'Istantanea', pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 274', desc: 'Scagli un dardo di fuoco contro una creatura o un oggetto entro gittata. Effettui un tiro per colpire con incantesimo a distanza contro il bersaglio. Se colpisci, il bersaglio subisce 1d10 danni da fuoco. Un oggetto infiammabile colpito da questo incantesimo prende fuoco se non è indossato o trasportato. I danni aumentano di 1d10 al 5°, 11° e 17° livello.' },
+      prestidigitazione: { name: { it: 'Prestidigitazione', en: 'Prestidigitation' }, school: 'Trasmutazione', castingTime: '1 Azione', range: '3 m', components: 'V, S', duration: 'Fino a 1 ora', pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 307', desc: 'Questo incantesimo è un trucco magico minore che gli incantatori novizi usano per fare pratica. Crei uno dei seguenti effetti magici entro gittata: effetto sensoriale innocuo, accendere/spegnere una candela o torcia, pulire o sporcare un oggetto di 30 cm cubi, raffreddare/riscaldare/insaporire materiale non vivente, far apparire un marchio o creare un ninnolo illusorio fino alla fine del turno successivo.' },
+      guida: { name: { it: 'Guida', en: 'Guidance' }, school: 'Divinazione', castingTime: '1 Azione', range: 'Contatto', components: 'V, S', duration: 'Concentrazione, fino a 1 minuto', pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 282', desc: 'Tocchi una creatura consenziente e scegli un\'abilità. Finché l\'incantesimo non termina, la creatura può tirare 1d4 e aggiungere il numero tirato a qualsiasi prova di caratteristica che effettua usando l\'abilità scelta.' }
+    },
+    '1': {
+      dardo_incantato: { name: { it: 'Dardo Incantato', en: 'Magic Missile' }, school: 'Invocazione', castingTime: '1 Azione', range: '36 m', components: 'V, S', duration: 'Istantanea', pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 295', desc: 'Crei tre dardi luminosi di forza magica. Ogni dardo colpisce una creatura a tua scelta che puoi vedere entro gittata. Un dardo infligge 1d4 + 1 danni da forza al suo bersaglio. Tutti i dardi colpiscono simultaneamente e puoi dirigerli contro una singola creatura o contro più creature.\n\nUsando uno Slot di Livello Superiore: L\'incantesimo crea un dardo aggiuntivo per ogni livello dello slot superiore al 1°.' },
+      scudo_spell: { name: { it: 'Scudo', en: 'Shield' }, school: 'Abiurazione', castingTime: '1 Reazione', range: 'Incantatore', components: 'V, S', duration: '1 round', pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 316', desc: 'Una barriera invisibile di forza magica appare e ti protegge. Fino all\'inizio del tuo turno successivo, hai un bonus di +5 alla Classe Armatura, incluso contro l\'attacco che ha innescato l\'incantesimo, e non subisci danni da Dardo Incantato.' },
+      cura_ferite: { name: { it: 'Cura Ferite', en: 'Cure Wounds' }, school: 'Abiurazione', castingTime: '1 Azione', range: 'Contatto', components: 'V, S', duration: 'Istantanea', pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 259', desc: 'Una creatura che tocchi recupera un numero di Punti Ferita pari a 2d8 + il tuo modificatore di caratteristica da incantatore.\n\nUsando uno Slot di Livello Superiore: Le cure aumentano di 2d8 per ogni livello dello slot superiore al 1°.' }
+    },
+    '2': {
+      passo_velato: { name: { it: 'Passo Velato', en: 'Misty Step' }, school: 'Evocazione', castingTime: '1 Azione Bonus', range: 'Incantatore', components: 'V', duration: 'Istantanea', pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 299', desc: 'Avvolto per un istante da una foschia argentea, ti teletrasporti fino a 9 metri verso uno spazio non occupato che puoi vedere.' }
+    },
+    '3': {
+      palla_di_fuoco: { name: { it: 'Palla di Fuoco', en: 'Fireball' }, school: 'Invocazione', castingTime: '1 Azione', range: '45 m', components: 'V, S, M', duration: 'Istantanea', pageRef: 'Manuale del Giocatore 2024 (PHB) • Pag. 274', desc: 'Una striscia luminosa sfreccia dal tuo indice verso un punto a tua scelta entro gittata e poi esplode con un basso boato in una deflagrazione di fiamme. Ogni creatura in una Sfera con raggio di 6 metri centrata su quel punto effettua un Tiro Salvezza su Destrezza, subendo 8d6 danni da fuoco se fallisce o la metà dei danni se riesce.\n\nUsando uno Slot di Livello Superiore: I danni aumentano di 1d6 per ogni livello dello slot superiore al 3°.' }
+    }
   }
 };
