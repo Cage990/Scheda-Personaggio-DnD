@@ -1,6 +1,6 @@
 # Scheda Personaggio D&D 5.5e (Edizione 2024)
 
-Web App progressiva (PWA) offline-first per creare, gestire, sincronizzare in cloud e stampare la scheda personaggio di **Dungeons & Dragons 5.5e (Manuale del Giocatore 2024)** su **4 pagine A4**, con autocompilazione completa dal compendio integrale 2024 e sincronizzazione **Firebase Realtime Database**.
+Web App progressiva (PWA) installabile e offline-first per creare, gestire, sincronizzare in cloud e stampare la scheda personaggio di **Dungeons & Dragons 5.5e (Manuale del Giocatore 2024)** su **4 pagine A4**, con autocompilazione completa dal compendio integrale 2024 e sincronizzazione **Firebase Realtime Database**.
 
 ---
 
@@ -28,12 +28,15 @@ Web App progressiva (PWA) offline-first per creare, gestire, sincronizzare in cl
   * Archivio locale + sincronizzazione automatica con **Firebase Realtime Database** (`☁️ Cloud`) per creare, alternare ed eliminare definitivamente più personaggi su qualsiasi dispositivo.
   * Esportazione e re-importazione tramite **PDF Smart (`⬇️ PDF` / `⬆️ PDF`)** e stampa impaginata su 4 fogli A4 (`🖨️`).
 
+* **PWA Installabile su Desktop e Mobile:**
+  * Supporto completo per installazione come app standalone su macOS (Safari *Aggiungi al Dock*), iOS/iPadOS (*Aggiungi alla schermata Home*), Android e browser desktop con icona dedicata (`icon.png`) e cache offline tramite Service Worker.
+
 ---
 
 ## Struttura del Repository
 
-* `index.html` — Struttura HTML5 delle 4 pagine A4 e del popup modale di consultazione regole.
+* `index.html` — Struttura HTML5 delle 4 pagine A4, popup modale regole e metadati PWA/Apple Touch Icon.
 * `style.css` — Tema pergamena classica D&D 5.5e, layout compatto multi-colonna e regole `@media print` A4.
 * `compendium_2024.js` — Compendio completo del *Manuale del Giocatore 2024 (PHB)* con testi integrali e riferimenti di pagina per Specie, Classi e Background.
 * `app.js` — Motore di calcolo regole 5.5e, autocompilazione, gestione multi-personaggio, PDF Smart e sync Firebase.
-* `sw.js` & `manifest.json` — Service Worker e manifest PWA per utilizzo offline.
+* `sw.js`, `manifest.json` & `icon.png` — Service Worker, manifest PWA e icona ufficiale dell'applicazione.
