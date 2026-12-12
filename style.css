@@ -1,8 +1,541 @@
 /* =========================================================================
-   LAYOUT A 4 PAGINE (ISPIRATO A DRAGONS' LAIR) + LISTE STRUTTURATE & POPUP i
+   FOGLIO DI STILE COMPLETO - SCHEDA PERSONAGGIO D&D 5.5E (4 PAGINE)
    ========================================================================= */
 
-/* Pagina 1: Griglia principale (Colonna Caratteristiche Raggruppate + Combattimento) */
+:root {
+  --bg-desk: #272320;
+  --paper-bg: #fbf7ef;
+  --paper-card: #fffdf9;
+  --paper-tint: #f3ece0;
+  --crimson: #7a1c1c;
+  --crimson-dark: #5c1313;
+  --ink: #1c1917;
+  --ink-muted: #57534e;
+  --border: #a89f91;
+  --border-light: #d6cfc2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-desk);
+  color: var(--ink);
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+/* =========================================================================
+   BARRA STRUMENTI SUPERIORE (NO-PRINT)
+   ========================================================================= */
+.app-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #181513;
+  color: #f5f0e6;
+  padding: 8px 14px;
+  border-bottom: 2px solid var(--crimson);
+  font-family: 'Inter', sans-serif;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.toolbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.d20-badge {
+  background: var(--crimson);
+  color: #ffffff;
+  font-family: 'Cinzel', serif;
+  font-weight: 800;
+  font-size: 0.78rem;
+  padding: 4px 7px;
+  border-radius: 6px;
+  border: 1px solid #d4af37;
+}
+
+.toolbar-brand strong {
+  display: block;
+  font-size: 0.85rem;
+  line-height: 1.1;
+}
+
+.toolbar-brand small {
+  display: block;
+  font-size: 0.68rem;
+  color: #a8a29e;
+}
+
+.char-manager-bar,
+.page-tabs,
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.char-select {
+  background: #292524;
+  color: #f5f0e6;
+  border: 1px solid #57534e;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  max-width: 210px;
+}
+
+.tab-btn,
+.action-btn {
+  background: #292524;
+  color: #f5f0e6;
+  border: 1px solid #44403c;
+  border-radius: 6px;
+  padding: 5px 9px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.tab-btn:hover,
+.action-btn:hover {
+  background: #3f3a36;
+  border-color: #78716c;
+}
+
+.tab-btn.active,
+.action-btn.primary {
+  background: var(--crimson);
+  border-color: #b91c1c;
+  color: #ffffff;
+}
+
+.action-btn.danger-btn:hover {
+  background: #7f1d1d;
+  border-color: #ef4444;
+}
+
+/* =========================================================================
+   CONTENITORE PAGINE A4 PERGAMENATE
+   ========================================================================= */
+.sheets-wrapper {
+  max-width: 1120px;
+  margin: 16px auto 40px;
+  padding: 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sheet-page {
+  display: none;
+  background: var(--paper-bg);
+  background-image: radial-gradient(rgba(122, 28, 28, 0.03) 1px, transparent 0);
+  background-size: 16px 16px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 18px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.sheet-page.active-page,
+.sheets-wrapper.show-all .sheet-page {
+  display: block;
+}
+
+.page-legal {
+  margin-top: 12px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-light);
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+/* =========================================================================
+   INTESTAZIONE SCHEDA (LOGO + METADATI)
+   ========================================================================= */
+.sheet-header {
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  gap: 12px;
+  align-items: center;
+  background: var(--paper-card);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.dnd-title {
+  font-family: 'Cinzel', serif;
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: 0.5px;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.dnd-title span {
+  color: var(--crimson);
+  margin: 0 2px;
+}
+
+.edition-tag {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: var(--crimson);
+  margin: 2px 0 6px;
+}
+
+.main-char-name input {
+  width: 100%;
+  font-family: 'Cinzel', serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  border: none;
+  border-bottom: 1.5px solid var(--border);
+  background: transparent;
+  padding: 2px 4px;
+  color: var(--ink);
+}
+
+.main-char-name label {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.header-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.meta-cell {
+  display: flex;
+  flex-direction: column;
+}
+
+.meta-cell input,
+.meta-cell select {
+  width: 100%;
+  background: var(--paper-tint);
+  border: 1px solid var(--border-light);
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.meta-cell label {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.58rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+  margin-top: 2px;
+  letter-spacing: 0.3px;
+}
+
+.inline-split {
+  display: grid;
+  grid-template-columns: 1fr 52px;
+  gap: 4px;
+}
+
+.inline-split-three {
+  display: grid;
+  grid-template-columns: 1.3fr 0.85fr 0.85fr;
+  gap: 4px;
+}
+
+.inline-split-three input {
+  width: 100%;
+  min-width: 0;
+}
+
+/* =========================================================================
+   PANNELLI GENERICI, BARRE RICERCA & PALLINI COMPETENZA
+   ========================================================================= */
+.box-panel {
+  background: var(--paper-card);
+  border: 1.5px solid var(--border);
+  border-radius: 7px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.box-panel textarea {
+  width: 100%;
+  border: 1px solid var(--border-light);
+  border-radius: 4px;
+  background: #ffffff;
+  padding: 5px 7px;
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 0.86rem;
+  color: var(--ink);
+  resize: vertical;
+}
+
+.box-footer-title {
+  margin-top: 6px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-light);
+  text-align: center;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--crimson);
+}
+
+.quick-picker-bar {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+.quick-picker-bar input {
+  flex: 1;
+  min-width: 0;
+  background: var(--paper-tint);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 4px 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.74rem;
+  color: var(--ink);
+}
+
+.picker-add-btn {
+  background: var(--crimson);
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  padding: 4px 9px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.picker-add-btn:hover {
+  background: var(--crimson-dark);
+}
+
+/* Pallini Competenza a 3 stati (0 = Vuoto, 1 = Competenza, 2 = Maestria) */
+.prof-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1.5px solid var(--crimson);
+  background: #ffffff;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.prof-dot[data-state="1"] {
+  background: var(--crimson);
+}
+
+.prof-dot[data-state="2"] {
+  background: var(--crimson);
+  box-shadow: inset 0 0 0 2px #ffffff;
+}
+
+/* Badge Circolari & Riquadri Vitali */
+.badge-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--paper-card);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 10px 4px 5px;
+}
+
+.passive-row {
+  margin-top: 6px;
+}
+
+.circle-val {
+  min-width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--crimson);
+  background: var(--paper-tint);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cinzel', serif;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.badge-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: 0.2px;
+}
+
+.diamond-check {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--crimson);
+  cursor: pointer;
+}
+
+.square-vital-box,
+.shield-box {
+  background: var(--paper-card);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 6px;
+  text-align: center;
+}
+
+.shield-box {
+  border-color: var(--crimson);
+  border-bottom-left-radius: 22px;
+  border-bottom-right-radius: 22px;
+}
+
+.square-vital-box input,
+.shield-box input {
+  width: 62px;
+  text-align: center;
+  font-family: 'Cinzel', serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+}
+
+.square-vital-box label,
+.shield-box label {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.hp-box {
+  background: var(--paper-card);
+  border: 1.5px solid var(--border);
+  border-radius: 7px;
+  padding: 6px 8px;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.hp-max-line,
+.hd-total-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  border-bottom: 1px dashed var(--border-light);
+  padding-bottom: 3px;
+  margin-bottom: 4px;
+}
+
+.hp-max-line input,
+.hd-total-line input {
+  width: 58px;
+  text-align: right;
+  font-weight: 800;
+  border: 1px solid var(--border-light);
+  border-radius: 4px;
+  padding: 1px 4px;
+  background: var(--paper-tint);
+}
+
+.hp-big-input {
+  width: 100%;
+  text-align: center;
+  font-family: 'Cinzel', serif;
+  font-size: 1.65rem;
+  font-weight: 800;
+  border: none;
+  background: transparent;
+  color: var(--crimson);
+}
+
+.hp-med-input,
+.hd-rem-input {
+  width: 100%;
+  text-align: center;
+  font-family: 'Cinzel', serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  border: none;
+  background: transparent;
+}
+
+.hd-death-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.sub-vital-box {
+  background: var(--paper-card);
+  border: 1.5px solid var(--border);
+  border-radius: 7px;
+  padding: 6px 8px;
+}
+
+.death-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.death-dots input[type="checkbox"] {
+  width: 13px;
+  height: 13px;
+  accent-color: var(--crimson);
+}
+
+/* =========================================================================
+   PAGINA 1: CARATTERISTICHE RAGGRUPPATE, ARMI, SENSI, RIFERIMENTO RAPIDO
+   ========================================================================= */
 .dl-p1-grid {
   display: grid;
   grid-template-columns: 310px 1fr;
@@ -19,9 +552,10 @@
 
 .prof-legend-bar {
   text-align: center;
-  font-size: 0.68rem;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.66rem;
   font-weight: 700;
-  color: #57534e;
+  color: var(--ink-muted);
   background: rgba(122, 28, 28, 0.06);
   border-radius: 4px;
   padding: 3px 6px;
@@ -32,8 +566,8 @@
   display: grid;
   grid-template-columns: 82px 1fr;
   gap: 8px;
-  background: #fffdf9;
-  border: 1.5px solid #a89f91;
+  background: var(--paper-card);
+  border: 1.5px solid var(--border);
   border-radius: 8px;
   padding: 6px 8px;
   margin-bottom: 7px;
@@ -44,15 +578,16 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  border-right: 1px solid #d6cfc2;
+  border-right: 1px solid var(--border-light);
   padding-right: 6px;
 }
 
 .ability-score-box .ability-title {
-  font-size: 0.62rem;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.6rem;
   font-weight: 800;
   letter-spacing: 0.4px;
-  color: #7a1c1c;
+  color: var(--crimson);
 }
 
 .ability-score-box .ability-mod {
@@ -68,9 +603,9 @@
   text-align: center;
   font-size: 0.78rem;
   font-weight: 700;
-  border: 1px solid #a89f91;
+  border: 1px solid var(--border);
   border-radius: 10px;
-  background: #f5f0e6;
+  background: var(--paper-tint);
   padding: 1px 2px;
 }
 
@@ -87,12 +622,12 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 0.75rem;
+  font-size: 0.76rem;
   line-height: 1.2;
 }
 
 .grouped-skills-list li.save-item {
-  border-bottom: 1px dashed #d6cfc2;
+  border-bottom: 1px dashed var(--border-light);
   padding-bottom: 2px;
   margin-bottom: 1px;
 }
@@ -104,7 +639,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Colonna Destra Pagina 1 */
 .dl-p1-right {
   display: flex;
   flex-direction: column;
@@ -125,15 +659,15 @@
 }
 
 .ac-input-wrap {
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 2px;
 }
 
 .recalc-mini-btn {
-  background: #f5f0e6;
-  border: 1px solid #a89f91;
+  background: var(--paper-tint);
+  border: 1px solid var(--border);
   border-radius: 4px;
   padding: 2px 5px;
   font-size: 0.72rem;
@@ -150,19 +684,8 @@
 }
 
 .compact-box textarea {
-  min-height: 48px;
+  min-height: 46px;
   font-size: 0.78rem;
-}
-
-.inline-split-three {
-  display: grid;
-  grid-template-columns: 1.3fr 0.85fr 0.85fr;
-  gap: 4px;
-}
-
-.inline-split-three input {
-  width: 100%;
-  min-width: 0;
 }
 
 /* Tabella Armi Strutturata */
@@ -170,11 +693,12 @@
   display: grid;
   grid-template-columns: 1.6fr 0.65fr 1.6fr 0.8fr 0.55fr 46px;
   gap: 4px;
-  font-size: 0.62rem;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.6rem;
   font-weight: 800;
-  color: #57534e;
+  color: var(--ink-muted);
   padding: 0 2px 4px;
-  border-bottom: 1px solid #d6cfc2;
+  border-bottom: 1px solid var(--border-light);
 }
 
 .weapon-struct-row {
@@ -188,11 +712,11 @@
 .weapon-struct-row input {
   width: 100%;
   min-width: 0;
-  background: #fffdf9;
-  border: 1px solid #c7bdb0;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
   border-radius: 3px;
   padding: 3px 5px;
-  font-size: 0.75rem;
+  font-size: 0.76rem;
 }
 
 /* Sensi e Movimento */
@@ -205,16 +729,17 @@
 
 .mini-field-lbl {
   display: block;
-  font-size: 0.62rem;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.6rem;
   font-weight: 800;
-  color: #57534e;
+  color: var(--ink-muted);
   margin-bottom: 2px;
 }
 
 .senses-move-grid input {
   width: 100%;
-  background: #fffdf9;
-  border: 1px solid #c7bdb0;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
   border-radius: 4px;
   padding: 4px 6px;
   font-size: 0.78rem;
@@ -231,7 +756,9 @@
   font-weight: 700;
 }
 
-/* Liste Strutturate (Riferimento Rapido, Tratti, Privilegi, Talenti) */
+/* =========================================================================
+   LISTE STRUTTURATE (RIFERIMENTO RAPIDO, TRATTI, PRIVILEGI, TALENTI) + i / x
+   ========================================================================= */
 .structured-list {
   display: flex;
   flex-direction: column;
@@ -244,9 +771,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  background: #fffdf9;
-  border: 1px solid #c7bdb0;
-  border-left: 3px solid #7a1c1c;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-left: 3px solid var(--crimson);
   border-radius: 4px;
   padding: 4px 6px;
 }
@@ -256,27 +783,28 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 
 .struct-item-title-input {
   width: 100%;
   border: none;
   background: transparent;
+  font-family: 'Crimson Pro', Georgia, serif;
   font-weight: 700;
-  font-size: 0.78rem;
-  color: #1c1917;
+  font-size: 0.85rem;
+  color: var(--ink);
   padding: 0;
 }
 
 .struct-item-title-input:focus {
   outline: none;
-  background: #f5f0e6;
+  background: var(--paper-tint);
 }
 
 .struct-item-sub {
-  font-size: 0.7rem;
-  color: #57534e;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -292,7 +820,7 @@
 .struct-uses-pips input[type="checkbox"] {
   width: 13px;
   height: 13px;
-  accent-color: #7a1c1c;
+  accent-color: var(--crimson);
   cursor: pointer;
 }
 
@@ -308,7 +836,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  border: 1px solid #a89f91;
+  border: 1px solid var(--border);
   font-size: 0.72rem;
   font-weight: 800;
   line-height: 1;
@@ -341,7 +869,9 @@
   background: #fee2e2;
 }
 
-/* Pagina 2: Griglia Dettagli, Competenze, Tratti, Privilegi, Talenti */
+/* =========================================================================
+   PAGINA 2: DETTAGLI, COMPETENZE, TRATTI, PRIVILEGI, TALENTI
+   ========================================================================= */
 .dl-p2-grid {
   display: grid;
   grid-template-columns: 1fr 1.15fr;
@@ -360,10 +890,10 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   margin-bottom: 6px;
   padding-bottom: 6px;
-  border-bottom: 1px dashed #c7bdb0;
+  border-bottom: 1px dashed var(--border-light);
 }
 
 .prof-checks-grid label {
@@ -391,7 +921,7 @@
 }
 
 .bio-text-col textarea {
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   min-height: 44px;
 }
 
@@ -401,7 +931,29 @@
   gap: 6px;
 }
 
-/* Pagina 3: Inventario Strutturato & Ingombro */
+.mini-btn {
+  display: inline-block;
+  background: var(--paper-tint);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 3px 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.portrait-img {
+  width: 100%;
+  max-height: 175px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1.5px solid var(--border);
+}
+
+/* =========================================================================
+   PAGINA 3: INVENTARIO STRUTTURATO, CONTANTI & INGOMBRO
+   ========================================================================= */
 .dl-p3-grid {
   display: grid;
   grid-template-columns: 1.3fr 1fr;
@@ -419,12 +971,13 @@
   display: grid;
   grid-template-columns: 1fr 44px 52px 24px 24px 24px 46px;
   gap: 4px;
-  font-size: 0.64rem;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.62rem;
   font-weight: 800;
-  color: #57534e;
+  color: var(--ink-muted);
   text-align: center;
   padding-bottom: 4px;
-  border-bottom: 1px solid #c7bdb0;
+  border-bottom: 1px solid var(--border-light);
 }
 
 .inv-table-header span:first-child {
@@ -436,8 +989,8 @@
   grid-template-columns: 1fr 44px 52px 24px 24px 24px 46px;
   gap: 4px;
   align-items: center;
-  background: #fffdf9;
-  border: 1px solid #d6cfc2;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
   border-radius: 4px;
   padding: 3px 4px;
 }
@@ -451,10 +1004,10 @@
 .inv-struct-row input[type="number"] {
   width: 100%;
   min-width: 0;
-  border: 1px solid #d6cfc2;
+  border: 1px solid var(--border-light);
   border-radius: 3px;
   padding: 2px 4px;
-  font-size: 0.75rem;
+  font-size: 0.76rem;
   background: #ffffff;
 }
 
@@ -466,7 +1019,7 @@
   margin: 0 auto;
   width: 14px;
   height: 14px;
-  accent-color: #7a1c1c;
+  accent-color: var(--crimson);
   cursor: pointer;
 }
 
@@ -475,7 +1028,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   background: rgba(122, 28, 28, 0.07);
   padding: 6px 8px;
   border-radius: 4px;
@@ -492,22 +1045,22 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
 }
 
 .coin-row-dl input {
   width: 80px;
   text-align: right;
   font-weight: 700;
-  border: 1px solid #c7bdb0;
+  border: 1px solid var(--border-light);
   border-radius: 4px;
   padding: 2px 6px;
-  background: #fffdf9;
+  background: #ffffff;
 }
 
 .coins-weight-note {
-  font-size: 0.68rem;
-  color: #57534e;
+  font-size: 0.7rem;
+  color: var(--ink-muted);
   text-align: right;
   margin-top: 4px;
 }
@@ -519,8 +1072,8 @@
 }
 
 .enc-card {
-  background: #fffdf9;
-  border: 1px solid #c7bdb0;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
   border-radius: 5px;
   padding: 5px 7px;
   display: flex;
@@ -528,18 +1081,19 @@
 }
 
 .enc-card span {
-  font-size: 0.6rem;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.58rem;
   font-weight: 800;
-  color: #57534e;
+  color: var(--ink-muted);
 }
 
 .enc-card strong {
   font-size: 0.92rem;
-  color: #7a1c1c;
+  color: var(--crimson);
 }
 
 .enc-card small {
-  font-size: 0.64rem;
+  font-size: 0.66rem;
   color: #78716c;
 }
 
@@ -547,7 +1101,8 @@
 .encumbrance-warn,
 .encumbrance-heavy {
   text-align: center;
-  font-size: 0.74rem;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.72rem;
   font-weight: 800;
   padding: 4px 8px;
   border-radius: 4px;
@@ -569,7 +1124,235 @@
   color: #991b1b;
 }
 
-/* Popup Modale Descrizione Manuale (Icona i) */
+/* =========================================================================
+   PAGINA 4 DINAMICA: GRIMORIO INCANTESIMI & PLANCIA MARZIALE
+   ========================================================================= */
+.p3-mode-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--paper-tint);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.p3-mode-switch {
+  display: flex;
+  gap: 4px;
+}
+
+.mini-mode-btn {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mini-mode-btn.active {
+  background: var(--crimson);
+  color: #ffffff;
+  border-color: var(--crimson);
+}
+
+.spell-stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.spell-stat-box {
+  background: var(--paper-tint);
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  padding: 5px 6px;
+  text-align: center;
+}
+
+.spell-stat-box select,
+.spell-mini-input {
+  width: 72px;
+  text-align: center;
+  font-weight: 800;
+  border: 1px solid var(--border-light);
+  border-radius: 4px;
+  padding: 2px 4px;
+  background: #ffffff;
+}
+
+.spell-calc-num {
+  font-family: 'Cinzel', serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--crimson);
+}
+
+.spell-stat-box label {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.56rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.p3-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.spell-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.spell-level-card {
+  background: var(--paper-card);
+  border: 1.5px solid var(--border);
+  border-radius: 7px;
+  padding: 6px 8px;
+}
+
+.spell-level-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1.5px solid var(--crimson);
+  padding-bottom: 4px;
+  margin-bottom: 5px;
+}
+
+.lvl-badge {
+  background: var(--crimson);
+  color: #ffffff;
+  font-family: 'Cinzel', serif;
+  font-weight: 800;
+  font-size: 0.78rem;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+.slots-tracker {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.64rem;
+  font-weight: 800;
+}
+
+.slots-tracker input[type="number"] {
+  width: 34px;
+  text-align: center;
+  border: 1px solid var(--border-light);
+  border-radius: 3px;
+  font-weight: 700;
+}
+
+.slot-pips {
+  display: flex;
+  gap: 2px;
+}
+
+.slot-pips input[type="checkbox"] {
+  width: 12px;
+  height: 12px;
+  accent-color: var(--crimson);
+}
+
+.spell-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--border-light);
+  padding: 2px 0;
+}
+
+.spell-line input[type="checkbox"] {
+  width: 12px;
+  height: 12px;
+  accent-color: var(--crimson);
+  flex-shrink: 0;
+}
+
+.spell-line input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 0.82rem;
+  color: var(--ink);
+  padding: 1px 2px;
+}
+
+.spell-line input[type="text"]:focus {
+  outline: none;
+  background: var(--paper-tint);
+}
+
+.p3-martial-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+
+.resource-pips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+  margin: 6px 0 10px;
+}
+
+.resource-pip {
+  background: var(--crimson);
+  color: #ffffff;
+  border: 1px solid var(--crimson-dark);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.resource-pip.spent {
+  background: #e7e5e4;
+  color: #78716c;
+  border-color: #a8a29e;
+  text-decoration: line-through;
+}
+
+.maneuver-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.martial-notes-area {
+  min-height: 220px;
+}
+
+/* =========================================================================
+   POPUP MODALE DESCRIZIONE MANUALE (ICONA i)
+   ========================================================================= */
 .info-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -589,8 +1372,8 @@
 .info-modal-card {
   width: 100%;
   max-width: 520px;
-  background: #fbf7ef;
-  border: 2px solid #7a1c1c;
+  background: var(--paper-bg);
+  border: 2px solid var(--crimson);
   border-radius: 10px;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
   overflow: hidden;
@@ -601,13 +1384,14 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 10px;
-  background: #7a1c1c;
+  background: var(--crimson);
   color: #ffffff;
   padding: 12px 16px;
 }
 
 .modal-badge {
   display: inline-block;
+  font-family: 'Inter', sans-serif;
   font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.6px;
@@ -640,21 +1424,22 @@
 
 .modal-meta {
   margin: 0 0 8px;
-  font-size: 0.78rem;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.76rem;
   font-weight: 700;
-  color: #7a1c1c;
+  color: var(--crimson);
 }
 
 .info-modal-body textarea {
   width: 100%;
-  background: #fffdf9;
-  border: 1px solid #c7bdb0;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
   border-radius: 6px;
   padding: 8px 10px;
   font-family: 'Crimson Pro', Georgia, serif;
   font-size: 0.95rem;
   line-height: 1.45;
-  color: #1c1917;
+  color: var(--ink);
 }
 
 .info-modal-footer {
@@ -663,33 +1448,53 @@
   align-items: center;
   gap: 10px;
   padding: 10px 16px;
-  background: #f3ece0;
-  border-top: 1px solid #d6cfc2;
+  background: var(--paper-tint);
+  border-top: 1px solid var(--border-light);
 }
 
 .info-modal-footer small {
-  font-size: 0.72rem;
-  color: #57534e;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.7rem;
+  color: var(--ink-muted);
 }
 
-.spell-mini-input {
-  width: 72px;
-  text-align: center;
-  font-weight: 700;
-  border: 1px solid #c7bdb0;
-  border-radius: 4px;
-  padding: 2px 4px;
-  background: #fffdf9;
-}
-
-/* Responsive Tablet / Mobile */
+/* =========================================================================
+   RESPONSIVE & STAMPA A4
+   ========================================================================= */
 @media (max-width: 920px) {
+  .sheet-header,
+  .header-meta-grid,
   .dl-p1-grid,
   .dl-vitals-grid,
   .dl-p2-grid,
   .dl-p3-grid,
   .senses-move-grid,
-  .bio-split-row {
+  .bio-split-row,
+  .p3-grid,
+  .p3-martial-grid,
+  .spell-stats-bar {
     grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .sheets-wrapper {
+    margin: 0;
+    padding: 0;
+    max-width: 100%;
+  }
+  .sheet-page {
+    display: block !important;
+    box-shadow: none;
+    border: none;
+    page-break-after: always;
+    break-after: page;
+    padding: 8mm;
   }
 }
