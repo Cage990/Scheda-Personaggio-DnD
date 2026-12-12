@@ -1,9 +1,10 @@
-const CACHE_NAME = 'dnd55e-sheet-v10';
+const CACHE_NAME = 'dnd55e-sheet-v11';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=10',
-  './app.js?v=10',
+  './style.css?v=11',
+  './compendium_2024.js?v=1',
+  './app.js?v=11',
   './manifest.json'
 ];
 
@@ -24,8 +25,14 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.url.includes('firebasedatabase.app')) return;
+  if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((networkRes) => {
+        const clone = networkRes.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        return networkRes;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
