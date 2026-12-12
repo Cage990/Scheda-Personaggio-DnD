@@ -1,18 +1,17 @@
-const CACHE_NAME = 'dnd-55e-sheet-v6';
+const CACHE_NAME = 'dnd55e-sheet-v8';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=6',
-  './app.js?v=6',
-  './manifest.json',
-  'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js'
+  './style.css?v=8',
+  './app.js?v=8',
+  './manifest.json'
 ];
 
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
   );
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
@@ -21,9 +20,11 @@ self.addEventListener('activate', (event) => {
       Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
     )
   );
+  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
+  if (event.request.url.includes('firebasedatabase.app')) return;
   event.respondWith(
     caches.match(event.request).then((cached) => cached || fetch(event.request))
   );
