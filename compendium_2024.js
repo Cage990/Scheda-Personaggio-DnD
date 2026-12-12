@@ -808,3 +808,518 @@ window.DND_COMPENDIUM_2024 = {
     }
   }
 };
+// ============================================================================
+// SOTTOCLASSI UFFICIALI D&D 5.5E (PHB 2024) - AGGIUNTA IN CODA AL COMPENDIO
+// ============================================================================
+(function attachOfficial2024Subclasses() {
+  const comp = window.DND_COMPENDIUM_2024;
+  if (!comp || !comp.classes) return;
+
+  const subclassesByClass = {
+    barbaro: {
+      berserker: {
+        name: { it: 'Berserker', en: 'Path of the Berserker' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Frenesia', desc: 'Durante l\'Ira, se usi l\'azione Attacco puoi effettuare un attacco aggiuntivo con arma o senz\'armi come Azione Bonus infliggendo danni extra in d6 pari ai dadi Rabbia.' },
+          { level: 6, name: 'Mente Indomita', desc: 'Se fallisci un tiro salvezza su Saggezza o Carisma mentre sei in Ira, puoi ripeterlo e devi usare il nuovo risultato.' },
+          { level: 10, name: 'Rappresaglia', desc: 'Quando subisci danni da una creatura entro 1,5 m da te, puoi usare la tua Reazione per effettuare un attacco con arma o senz\'armi contro di essa.' },
+          { level: 14, name: 'Presenza Intimidatoria', desc: 'Azione Bonus: costringi le creature entro 9 m a un TS Saggezza o subiscono la condizione Spaventato.' }
+        ]
+      },
+      cuore_selvaggio: {
+        name: { it: 'Cuore Selvaggio', en: 'Path of the Wild Heart' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Istinti Animali', desc: 'Scegli un istinto (Orso, Aquila o Lupo) legato all\'Ira per ottenere resistenze, movimento/vantaggio o supporto agli alleati.' },
+          { level: 6, name: 'Aspetto della Bestia', desc: 'Ottieni un beneficio permanente legato a una bestia.' },
+          { level: 10, name: 'Parlare con gli Animali', desc: 'Puoi lanciare Parlare con gli Animali come rituale.' },
+          { level: 14, name: 'Potere della Natura', desc: 'Potenzia l\'effetto del tuo Istinto Animale durante l\'Ira.' }
+        ]
+      },
+      albero_del_mondo: {
+        name: { it: 'Albero del Mondo', en: 'Path of the World Tree' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Vitalità dell\'Albero & Rami dell\'Albero', desc: 'Conferisci Punti Ferita Temporanei in Ira e puoi usare la Reazione per avvicinare creature entro 9 m riducendone la velocità a 0.' },
+          { level: 6, name: 'Battering Roots', desc: 'Le armi da mischia con proprietà Pesante o Versatile ottengono benefici tattici extra.' },
+          { level: 10, name: 'Viaggio tra i Rami', desc: 'Azione Bonus durante l\'Ira: ti teletrasporti fino a 18 m e puoi portare con te un alleato consenziente.' },
+          { level: 14, name: 'Radici del Mondo', desc: 'Estendi la portata e i benefici del teletrasporto e dei rami dell\'Albero del Mondo.' }
+        ]
+      },
+      zelota: {
+        name: { it: 'Zelota', en: 'Path of the Zealot' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Furia Divina & Guerriero degli Dei', desc: 'Danni extra necrotici o radianti 1/turno in Ira; puoi curarti con Azione Bonus e gli incantesimi di resurrezione su di te non richiedono materiali.' },
+          { level: 6, name: 'Fanatismo', desc: 'Una volta per Ira, se fallisci un tiro salvezza, puoi ripeterlo con Vantaggio.' },
+          { level: 10, name: 'Presenza Zelante', desc: 'Azione Bonus: concedi Vantaggio ai tiri per colpire e ai TS a un numero di alleati pari al modificatore di Carisma.' },
+          { level: 14, name: 'Furia Oltre la Morte', desc: 'Mentre sei in Ira, non muori a 0 PF finché l\'Ira non termina.' }
+        ]
+      }
+    },
+    bardo: {
+      danza: {
+        name: { it: 'Collegio della Danza', en: 'College of Dance' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Agilità Danzante', desc: 'Senza armatura e senza scudo, CA 10 + DES + COS (o CAR), velocità aumentata e uso di Ispirazione Bardica per ridurre danni o muoverti.' },
+          { level: 6, name: 'Colpi Danzanti', desc: 'Colpi senz\'armi agili e spostamenti extra.' },
+          { level: 14, name: 'Danze Principali', desc: 'Potenziamenti avanzati di movimento, reazione e Ispirazione Bardica.' }
+        ]
+      },
+      incanto: {
+        name: { it: 'Collegio dell\'Incanto', en: 'College of Glamour' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Mantello dell\'Ispirazione', desc: 'Azione Bonus: spendi Ispirazione Bardica per dare PF temporanei agli alleati e permettere loro di muoversi senza provocare attacchi di opportunità.' },
+          { level: 6, name: 'Maestria Ammaliatrice', desc: 'Lanci Comando senza slot con Ispirazione Bardica e i bersagli hanno svantaggio al TS.' },
+          { level: 14, name: 'Maestria Ammaliatrice Superiore', desc: 'Mantello dell\'Ispirazione e incantesimi di ammaliamento ancora più efficaci.' }
+        ]
+      },
+      sapienza: {
+        name: { it: 'Collegio della Sapienza', en: 'College of Lore' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Parole Taglienti', desc: 'Reazione: sottrai il dado di Ispirazione Bardica al tiro per colpire, danno o prova di una creatura entro 18 m.' },
+          { level: 6, name: 'Segreti Magici', desc: 'Aggiungi incantesimi di altre liste alla tua lista di incantesimi preparati.' },
+          { level: 14, name: 'Competenza Impareggiabile', desc: 'Puoi aggiungere un dado di Ispirazione Bardica alle tue prove di caratteristica.' }
+        ]
+      },
+      valore: {
+        name: { it: 'Collegio del Valore', en: 'College of Valor' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Ispirazione da Combattimento', desc: 'Gli alleati possono usare il dado di Ispirazione Bardica per aumentare il danno di un attacco o la CA contro un colpo.' },
+          { level: 6, name: 'Attacco Extra', desc: 'Due attacchi con l\'azione Attacco; puoi sostituire uno degli attacchi con un Trucchetto.' },
+          { level: 14, name: 'Magia di Battaglia', desc: 'Quando lanci un incantesimo da 1 Azione, puoi effettuare un attacco con arma come Azione Bonus.' }
+        ]
+      }
+    },
+    chierico: {
+      vita: {
+        name: { it: 'Dominio della Vita', en: 'Life Domain' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Discepolo della Vita & Guarigione Conservativa', desc: 'Incantesimi di cura di 1°+ liv. curano 2 + livello incantesimo extra; curando un alleato recuperi anche tu PF.' },
+          { level: 6, name: 'Benedetto Guaritore', desc: 'Benefici aggiuntivi di protezione/recupero con gli incantesimi di cura.' },
+          { level: 17, name: 'Guarigione Suprema', desc: 'Massimizzi i dadi di guarigione nelle condizioni previste.' }
+        ]
+      },
+      luce: {
+        name: { it: 'Dominio della Luce', en: 'Light Domain' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Bagliore Protettivo & Radianza dell\'Alba', desc: 'Reazione per imporre Svantaggio a un attacco entro 9 m; Azione per luce radiante ad area (TS Costituzione).' },
+          { level: 6, name: 'Bagliore Migliorato', desc: 'Usa Bagliore Protettivo anche per proteggere gli alleati.' },
+          { level: 17, name: 'Corona di Luce', desc: 'Emani luce intensa con danni radianti/fuoco e svantaggio ai TS nemici contro fuoco o luce.' }
+        ]
+      },
+      inganno: {
+        name: { it: 'Dominio dell\'Inganno', en: 'Trickery Domain' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Benedizione del Trickster & Invocare il Duplicato', desc: 'Vantaggio a Furtività; crei un duplicato illusorio da cui lanciare incantesimi e ottenere Vantaggio in mischia.' },
+          { level: 6, name: 'Colpo del Duplicato', desc: 'Danni extra quando attacchi mentre il duplicato è attivo.' },
+          { level: 17, name: 'Duplicato Migliorato', desc: 'Effetti di inganno e duplicati potenziati.' }
+        ]
+      },
+      guerra: {
+        name: { it: 'Dominio della Guerra', en: 'War Domain' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Sacerdote di Guerra & Colpo Guidato', desc: 'Attacco con Azione Bonus (SAG volte/Riposo Lungo) e bonus per trasformare un mancato in colpo.' },
+          { level: 6, name: 'Benedizione del Dio della Guerra', desc: 'Concedi Colpo Guidato anche agli alleati.' },
+          { level: 17, name: 'Avatar della Battaglia', desc: 'Resistenza ai danni contundenti, perforanti e taglienti da attacchi non magici.' }
+        ]
+      }
+    },
+    druido: {
+      terra: {
+        name: { it: 'Circolo della Terra', en: 'Circle of the Land' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Incantesimi del Circolo & Recupero Naturale', desc: 'Incantesimi tematici per ambiente e recupero slot su Riposo Breve con effetti elementali/cura.' },
+          { level: 6, name: 'Passo nella Terra', desc: 'Nessun costo extra in terreno difficile/vegetazione e vantaggio ai TS contro veleni/piante.' },
+          { level: 10, name: 'Guardiano della Terra', desc: 'Resistenza al tipo di danno del tuo ambiente.' },
+          { level: 14, name: 'Santuario della Natura', desc: 'Le creature ostili devono superare un TS per attaccarti o bersagliarti.' }
+        ]
+      },
+      luna: {
+        name: { it: 'Circolo della Luna', en: 'Circle of the Moon' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Forma Selvatica Lunare', desc: 'Forma Selvatica come Azione Bonus, GS superiore e PF temporanei.' },
+          { level: 6, name: 'Attacchi Magici Migliorati', desc: 'Attacchi in forma animale con danni extra radianti.' },
+          { level: 10, name: 'Forma Selvatica Avanzata', desc: 'Trasformazioni più potenti e versatili.' },
+          { level: 14, name: 'Maestria Lunare', desc: 'Trasformazioni continue e resistenza ai danni.' }
+        ]
+      },
+      mare: {
+        name: { it: 'Circolo del Mare', en: 'Circle of the Sea' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Ira del Mare', desc: 'Aura marina con danni da freddo/fulmine o spinta (TS Costituzione).' },
+          { level: 6, name: 'Velocità Acquatica', desc: 'Velocità di nuoto e respirazione sott\'acqua.' },
+          { level: 10, name: 'Tempesta del Mare', desc: 'Danni e mobilità legati all\'acqua e alla tempesta potenziati.' },
+          { level: 14, name: 'Signore delle Onde', desc: 'Controllo avanzato degli effetti acquatici e difensivi.' }
+        ]
+      },
+      stelle: {
+        name: { it: 'Circolo delle Stelle', en: 'Circle of the Stars' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Carta Astrale & Forma Stellare', desc: 'Forma Stellare (Arciere, Calice o Drago) con Azione Bonus per attacchi radianti, cure extra o concentrazione solida.' },
+          { level: 6, name: 'Presagi Cosmici', desc: 'Dadi di Presagio con Reazione per aiutare o ostacolare tiri di d20.' },
+          { level: 10, name: 'Costellazioni Lucenti', desc: 'Potenzia Arciere, Calice e Drago con dadi aggiuntivi e volo.' },
+          { level: 14, name: 'Pieno Cielo Stellato', desc: 'Combinazione avanzata delle costellazioni e resistenza ai danni.' }
+        ]
+      }
+    },
+    guerriero: {
+      maestro_battaglia: {
+        name: { it: 'Maestro di Battaglia', en: 'Battle Master' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Manovre & Dadi di Superiorità', desc: 'Manovre tattiche e Dadi di Superiorità per aggiungere effetti e danni agli attacchi.' },
+          { level: 7, name: 'Conoscere il Nemico', desc: 'Osservando una creatura scopri informazioni sulle sue capacità marziali.' },
+          { level: 10, name: 'Superiorità Migliorata', desc: 'I Dadi di Superiorità aumentano di taglia.' },
+          { level: 15, name: 'Impareggiabile', desc: 'Recuperi 1 Dado di Superiorità se inizi l\'iniziativa senza averne.' }
+        ]
+      },
+      campione: {
+        name: { it: 'Campione', en: 'Champion' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Critico Migliorato & Atleta Straordinario', desc: 'Colpo critico su 19-20; Vantaggio a Iniziativa e Atletica.' },
+          { level: 7, name: 'Stile di Combattimento Aggiuntivo', desc: 'Ottieni un secondo Stile di Combattimento.' },
+          { level: 10, name: 'Difesa Atletica / Tenacia', desc: 'Benefici difensivi extra.' },
+          { level: 15, name: 'Critico Superiore', desc: 'Colpo critico con 18-20.' }
+        ]
+      },
+      cavaliere_mistico: {
+        name: { it: 'Cavaliere Mistico', en: 'Eldritch Knight' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Incantesimi del Cavaliere Mistico & Arma Vincolata', desc: 'Incantesimi arcani e legame con fino a due armi.' },
+          { level: 7, name: 'Magia da Guerra', desc: 'Sostituisci un attacco dell\'azione Attacco con un Trucchetto.' },
+          { level: 10, name: 'Colpo Mistico', desc: 'Colpire con un\'arma rende il bersaglio più vulnerabile al tuo prossimo incantesimo.' },
+          { level: 15, name: 'Carica Arcana', desc: 'Teletrasporto fino a 9 m quando usi Azione Impetuosa.' }
+        ]
+      },
+      guerriero_psionico: {
+        name: { it: 'Guerriero Psionico', en: 'Psi Warrior' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Energia Psionica', desc: 'Dadi di Energia Psionica per colpi psionici, protezione e movimento telecinetico.' },
+          { level: 7, name: 'Spinta Telecinetica', desc: 'Sposti creature o oggetti con la mente e puoi volare brevemente.' },
+          { level: 10, name: 'Guardia Mentale', desc: 'Protezione contro danni psionici e condizioni mentali.' },
+          { level: 15, name: 'Padronanza Psionica', desc: 'Poteri psionici avanzati.' }
+        ]
+      }
+    },
+    monaco: {
+      misericordia: {
+        name: { it: 'Guerriero della Misericordia', en: 'Warrior of Mercy' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Mano Guaritrice & Mano Nociva', desc: 'Spendi Punti Focus per curare con un tocco o infliggere danni necrotici extra.' },
+          { level: 6, name: 'Guarigione del Medico', desc: 'Potenzia le cure e rimuovi condizioni come Avvelenato, Paralizzato o Stordito.' },
+          { level: 11, name: 'Mano della Misericordia', desc: 'Uso più efficiente di Mano Guaritrice e Mano Nociva.' },
+          { level: 17, name: 'Mano della Morte Definitiva', desc: 'Effetto potente su un bersaglio ferito.' }
+        ]
+      },
+      ombra: {
+        name: { it: 'Guerriero dell\'Ombra', en: 'Warrior of the Shadow' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Arti dell\'Ombra', desc: 'Lanci Oscurità con Punti Focus e hai Scurovisione.' },
+          { level: 6, name: 'Passo nell\'Ombra', desc: 'Azione Bonus: ti teletrasporti tra ombre entro 18 m con Vantaggio al prossimo attacco in mischia.' },
+          { level: 11, name: 'Mantello d\'Ombra', desc: 'Invisibilità in luce fioca o buio.' },
+          { level: 17, name: 'Opportunità nell\'Ombra', desc: 'Attacchi di opportunità con i poteri d\'ombra.' }
+        ]
+      },
+      elementi: {
+        name: { it: 'Guerriero degli Elementi', en: 'Warrior of the Elements' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Sintonia Elementale', desc: 'Portata estesa e danni elementali (fuoco, freddo, fulmine, tuono) con gli attacchi senz\'armi.' },
+          { level: 6, name: 'Falcata Elementale', desc: 'Velocità di volo durante i poteri elementali.' },
+          { level: 11, name: 'Avanzamento Elementale', desc: 'Resistenze elementali e attacchi ad area/spinta.' },
+          { level: 17, name: 'Forma Elementale', desc: 'Trasformazione o aura elementale avanzata.' }
+        ]
+      },
+      mano_aperta: {
+        name: { it: 'Guerriero della Mano Aperta', en: 'Warrior of the Open Hand' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Tecnica della Mano Aperta', desc: 'Con Raffiche di Colpi puoi buttare Prono, spingere o impedire reazioni al bersaglio.' },
+          { level: 6, name: 'Integrità Corporea', desc: 'Azione per recuperare PF pari a un multiplo del livello da Monaco.' },
+          { level: 11, name: 'Tranquillità', desc: 'Beneficio simile a Santuario attivo su di te.' },
+          { level: 17, name: 'Palmo Vibrante', desc: 'Vibrazioni letali su un bersaglio colpito.' }
+        ]
+      }
+    },
+    paladino: {
+      devozione: {
+        name: { it: 'Giuramento di Devozione', en: 'Oath of Devotion' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Arma Sacra', desc: 'Con Incanalare Divinità infondi un\'arma di luce radiante e aggiungi il modificatore di Carisma al tiro per colpire.' },
+          { level: 7, name: 'Aura di Devozione', desc: 'Tu e gli alleati vicini siete immuni alla condizione Affascinato.' },
+          { level: 15, name: 'Pura Devozione', desc: 'Protezione dal Male e dal Bene attiva.' },
+          { level: 20, name: 'Campione Santo', desc: 'Luce solare e benefici difensivi/radianti.' }
+        ]
+      },
+      gloria: {
+        name: { it: 'Giuramento di Gloria', en: 'Oath of Glory' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Atletica Esaltante & Colpo Ispiratore', desc: 'Prove fisiche potenziate e PF temporanei agli alleati con Incanalare Divinità.' },
+          { level: 7, name: 'Aura di Alacrità', desc: 'Velocità aumentata per te e gli alleati vicini.' },
+          { level: 15, name: 'Difesa Gloriosa', desc: 'Reazione per aumentare la CA tua o di un alleato colpito.' },
+          { level: 20, name: 'Leggenda Vivente', desc: 'Trasformazione gloriosa con Vantaggio e bonus eroici.' }
+        ]
+      },
+      antichi: {
+        name: { it: 'Giuramento degli Antichi', en: 'Oath of the Ancients' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Ira della Natura', desc: 'Con Incanalare Divinità vincoli le creature con radici o effetti naturali.' },
+          { level: 7, name: 'Aura di Protezione Magica', desc: 'Resistenza ai danni da incantesimo per te e gli alleati vicini.' },
+          { level: 15, name: 'Sentinella Immortale', desc: 'Resti in piedi a 1 PF quando scendi a 0 PF (1/Riposo Lungo).' },
+          { level: 20, name: 'Signore Antico', desc: 'Aura di energia naturale e rigenerazione.' }
+        ]
+      },
+      vendetta: {
+        name: { it: 'Giuramento di Vendetta', en: 'Oath of Vengeance' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Voto di Castigo', desc: 'Azione Bonus con Incanalare Divinità: Vantaggio ai tiri per colpire contro una creatura entro 3 m per 1 minuto.' },
+          { level: 7, name: 'Vendicatore Implacabile', desc: 'Dopo un attacco di opportunità colpito puoi muoverti fino a metà velocità senza provocare attacchi.' },
+          { level: 15, name: 'Anima della Vendetta', desc: 'Reazione per attaccare chi attacca il bersaglio del tuo Voto.' },
+          { level: 20, name: 'Angelo della Vendetta', desc: 'Ali e aura che impongono Spaventato ai nemici.' }
+        ]
+      }
+    },
+    ranger: {
+      signore_bestie: {
+        name: { it: 'Signore delle Bestie', en: 'Beast Master' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Compagno Primordiale', desc: 'Bestia (Cielo, Terra o Mare) che agisce su tua indicazione.' },
+          { level: 7, name: 'Addestramento Eccezionale', desc: 'Attacchi magici del compagno e azioni bonus di Schivata/Corsa/Disimpegno.' },
+          { level: 11, name: 'Furia Bestiale', desc: 'Il compagno può attaccare più volte quando usa l\'azione Attacco.' },
+          { level: 15, name: 'Condivisione degli Incantesimi', desc: 'Estendi ai compagno gli incantesimi lanciati su di te.' }
+        ]
+      },
+      ramingo_fatato: {
+        name: { it: 'Ramingo Fatato', en: 'Fey Wanderer' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Colpi Fatati & Benedizione Fatata', desc: 'Danni psichici extra con gli attacchi e modificatore di Saggezza alle prove di Carisma.' },
+          { level: 7, name: 'Dono Fatato', desc: 'Vantaggio ai TS contro Affascinato e Spaventato.' },
+          { level: 11, name: 'Rinforzi Fatati', desc: 'Incantesimi di evocazione e potenziamento degli attacchi.' },
+          { level: 15, name: 'Camminatore Fatato', desc: 'Teletrasporto e viaggio con gli alleati.' }
+        ]
+      },
+      cacciatore_ombra: {
+        name: { it: 'Cacciatore nell\'Ombra', en: 'Gloom Stalker' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Predatore dell\'Ombra', desc: 'Saggezza all\'Iniziativa, movimento extra nel primo round e attacco extra con danni psichici.' },
+          { level: 7, name: 'Volontà d\'Acciaio', desc: 'Competenza o protezione extra nei TS su Saggezza.' },
+          { level: 11, name: 'Colpo dell\'Inseguitore', desc: 'Ripeti un attacco mancato o infliggi danni extra.' },
+          { level: 15, name: 'Schivata D\'Ombra', desc: 'Reazione per resistenza ai danni da attacchi.' }
+        ]
+      },
+      cacciatore: {
+        name: { it: 'Cacciatore', en: 'Hunter' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Preda del Cacciatore', desc: 'Scegli un tratto come Sterminatore di Colossi o Assassino di Orde per danni o attacchi extra.' },
+          { level: 7, name: 'Tattiche Difensive', desc: 'Difesa Multiattacco o Schivata Straordinaria.' },
+          { level: 11, name: 'Multiattacco', desc: 'Attacchi ad area contro gruppi di nemici vicini.' },
+          { level: 15, name: 'Difesa Superiore del Cacciatore', desc: 'Resistenza o schivata avanzata.' }
+        ]
+      }
+    },
+    ladro: {
+      furfante: {
+        name: { it: 'Furfante', en: 'Thief' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Mani Veloci & Lavoro di Seconda Storia', desc: 'Azione Bonus per Scassinare, Disarmare Trappole, Borseggiare, Utilizzare o usare oggetti magici; velocità di scalata pari alla velocità.' },
+          { level: 9, name: 'Furtività Suprema', desc: 'Nuovo effetto di Colpo Scaltro per restare nascosto dopo aver attaccato da copertura.' },
+          { level: 13, name: 'Usare Oggetti Magici', desc: 'Fino a 4 oggetti magici sintonizzati e uso potenziato di pergamene/cariche.' },
+          { level: 17, name: 'Riflessi del Ladro', desc: 'Due turni nel primo round di combattimento (a Iniziativa e a Iniziativa - 10).' }
+        ]
+      },
+      assassino: {
+        name: { it: 'Assassino', en: 'Assassin' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Assassino', desc: 'Vantaggio ai tiri per colpire contro chi non ha ancora agito e danni extra di Attacco Furtivo nel primo round.' },
+          { level: 9, name: 'Competenza nell\'Infiltrazione', desc: 'Identità, falsificazioni e infiltrazione rapida.' },
+          { level: 13, name: 'Avvelenare le Armi', desc: 'Danni da veleno extra sulle armi.' },
+          { level: 17, name: 'Colpo Mortale', desc: 'Nel primo round il bersaglio colpito può subire il raddoppio dei danni dell\'attacco.' }
+        ]
+      },
+      lama_anima: {
+        name: { it: 'Lama d\'Anima', en: 'Soulknife' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Potere Psionico & Lame Psichiche', desc: 'Lame psioniche per attacchi a distanza/mischia (danni psichici) e Dadi di Energia Psionica.' },
+          { level: 9, name: 'Teletrasporto dell\'Anima', desc: 'Ti teletrasporti lanciando una lama psichica.' },
+          { level: 13, name: 'Velare l\'Anima', desc: 'Invisibilità spendendo Energia Psionica.' },
+          { level: 17, name: 'Rabbia Psichica', desc: 'Danni psichici ed efficacia delle lame potenziati.' }
+        ]
+      },
+      mistificatore_arcano: {
+        name: { it: 'Mistificatore Arcano', en: 'Arcane Trickster' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Incantesimi & Mano Magica Ingannatrice', desc: 'Incantesimi da Mago (Intelligenza) e Mano Magica con azioni a distanza.' },
+          { level: 9, name: 'Agguato Magico', desc: 'Se sei nascosto quando lanci un incantesimo, i bersagli hanno svantaggio al TS.' },
+          { level: 13, name: 'Ingannatore Versatile', desc: 'Usa Mano Magica per distrarre i nemici e ottenere Vantaggio.' },
+          { level: 17, name: 'Ladronerie con Incantesimi', desc: 'Maggiore flessibilità nell\'uso degli incantesimi.' }
+        ]
+      }
+    },
+    stregone: {
+      aberrante: {
+        name: { it: 'Stregoneria Aberrante', en: 'Aberrant Sorcery' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Mente Telepatica & Incantesimi Psionici', desc: 'Telepatia e incantesimi psionici/aberranti lanciabili con Punti Stregoneria.' },
+          { level: 6, name: 'Difese Psioniche', desc: 'Resistenza ai danni psichici e vantaggio ai TS contro Affascinato o Spaventato.' },
+          { level: 14, name: 'Rivelazione Astrale', desc: 'Volo o sensi aberranti.' },
+          { level: 18, name: 'Deformazione della Realtà', desc: 'Effetti avanzati di alterazione dello spazio e dei bersagli.' }
+        ]
+      },
+      meccanica: {
+        name: { it: 'Stregoneria Meccanica', en: 'Clockwork Sorcery' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Incantesimi Meccanici & Ripristino dell\'Equilibrio', desc: 'Incantesimi legati all\'ordine e annullamento di Vantaggio/Svantaggio.' },
+          { level: 6, name: 'Bastione dell\'Ordine', desc: 'Barriera di dadi che assorbe danni.' },
+          { level: 14, name: 'Trance dell\'Ordine', desc: 'I tiri di d20 contano almeno come 10 per 1 minuto.' },
+          { level: 18, name: 'Cavalcata dell\'Ordine', desc: 'Evocazioni e controllo dell\'ordine.' }
+        ]
+      },
+      draconica: {
+        name: { it: 'Stregoneria Draconica', en: 'Draconic Sorcery' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Resilienza Draconica', desc: 'PF massimi aumentati e CA base draconica senza armatura (10 + DES + CAR).' },
+          { level: 6, name: 'Affinità Elementale', desc: 'Carisma ai danni di un incantesimo del tuo tipo draconico.' },
+          { level: 14, name: 'Ali di Drago', desc: 'Azione Bonus per spiegare ali di drago e volare.' },
+          { level: 18, name: 'Presenza Draconica', desc: 'Aura che impone Affascinato o Spaventato.' }
+        ]
+      },
+      selvatica: {
+        name: { it: 'Magia Selvatica', en: 'Wild Magic' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Stregoneria Selvatica & Ondata di Fortuna', desc: 'Effetti della Tabella della Magia Selvatica e +1d4 a tiri di d20.' },
+          { level: 6, name: 'Piega Fortuna', desc: 'Reazione per aggiungere o sottrarre 2d4 a un tiro di un\'altra creatura.' },
+          { level: 14, name: 'Caos Controllato', desc: 'Tiri due volte sulla tabella e scegli il risultato.' },
+          { level: 18, name: 'Sovraccarico Magico', desc: 'Effetti caotici e danni extra.' }
+        ]
+      }
+    },
+    warlock: {
+      arcifata: {
+        name: { it: 'Patrono Arcifata', en: 'Archfey Patron' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Incantesimi dell\'Arcifata & Passi Fatati', desc: 'Incantesimi incantevoli/illusori e teletrasporto con effetti extra.' },
+          { level: 6, name: 'Difesa Nebbiosa', desc: 'Reazione per teletrasportarti e diventare invisibile.' },
+          { level: 10, name: 'Fascino Fatato', desc: 'Protezione da Affascinato e capacità di ammaliare.' },
+          { level: 14, name: 'Delirio Oscuro', desc: 'Intrappoli una creatura in un\'illusione onirica.' }
+        ]
+      },
+      celestiale: {
+        name: { it: 'Patrono Celestiale', en: 'Celestial Patron' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Luce Guaritrice', desc: 'Riserva di dadi per curare creature entro 18 m come Azione Bonus.' },
+          { level: 6, name: 'Anima Radiante', desc: 'Resistenza ai danni radianti e danni extra radianti/da fuoco.' },
+          { level: 10, name: 'Resilienza Celestiale', desc: 'PF temporanei dopo un Riposo Breve o Lungo.' },
+          { level: 14, name: 'Vendetta Bruciante', desc: 'Ti rialzi a 0 PF infliggendo danni radianti.' }
+        ]
+      },
+      immondo: {
+        name: { it: 'Patrono Immondo', en: 'Fiend Patron' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Benedizione del Signore dei Demoni / Diavoli', desc: 'PF temporanei pari a CAR + livello da Warlock riducendo una creatura ostile a 0 PF.' },
+          { level: 6, name: 'Fortuna degli Inferi', desc: 'Aggiungi 1d10 a una prova di caratteristica o un tiro salvezza.' },
+          { level: 10, name: 'Resistenza Immonda', desc: 'Resistenza a un tipo di danno scelto dopo ogni Riposo.' },
+          { level: 14, name: 'Scagliare all\'Inferno', desc: 'Spedisci il bersaglio colpito attraverso i piani per danni psichici.' }
+        ]
+      },
+      grand_antico: {
+        name: { it: 'Patrono Grand\'Antico', en: 'Great Old One Patron' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Risveglio della Mente', desc: 'Telepatia avanzata e lancio discreto di incantesimi di ammaliamento/illusione.' },
+          { level: 6, name: 'Scudo Psichico', desc: 'Resistenza ai danni psichici e protezione contro la lettura del pensiero.' },
+          { level: 10, name: 'Difesa Psionica', desc: 'Rifletti o riduci i danni psichici subiti.' },
+          { level: 14, name: 'Dominio Mentale', desc: 'Assoggetti una creatura incantata.' }
+        ]
+      }
+    },
+    mago: {
+      abiuratore: {
+        name: { it: 'Abiuratore', en: 'Abjurer' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Guardia Arcana', desc: 'Scudo magico di PF che assorbe i danni subiti prima dei tuoi PF.' },
+          { level: 6, name: 'Guardia Proiettata', desc: 'Reazione per assorbire danni subiti da un alleato vicino.' },
+          { level: 10, name: 'Abiurazione Migliorata', desc: 'Bonus di Competenza alle prove per Dissolvi Magie o Controincantesimo.' },
+          { level: 14, name: 'Resistenza agli Incantesimi', desc: 'Vantaggio ai TS contro incantesimi e resistenza ai danni degli incantesimi.' }
+        ]
+      },
+      divinatore: {
+        name: { it: 'Divinatore', en: 'Diviner' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Presagio', desc: 'Dadi di Presagio dopo un Riposo Lungo per sostituire tiri di d20.' },
+          { level: 6, name: 'Divinazione Esperta', desc: 'Recuperi slot incantesimo lanciando incantesimi di Divinazione.' },
+          { level: 10, name: 'Presagio Superiore', desc: 'Dado di Presagio aggiuntivo.' },
+          { level: 14, name: 'Terza Visione', desc: 'Sensi divinatorii speciali come Visione del Vero o Scurovisione.' }
+        ]
+      },
+      invocatore: {
+        name: { it: 'Invocatore', en: 'Evoker' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Modellare Incantesimi', desc: 'Proteggi creature dagli effetti d\'area dei tuoi incantesimi di Invocazione.' },
+          { level: 6, name: 'Trucchetto Potente', desc: 'I bersagli che superano il TS contro un tuo trucchetto subiscono comunque metà danno.' },
+          { level: 10, name: 'Invocazione Potenziata', desc: 'Intelligenza ai danni di un incantesimo di Invocazione.' },
+          { level: 14, name: 'Invocazioni Dominanti', desc: 'Danni massimizzati su determinati incantesimi di Invocazione.' }
+        ]
+      },
+      illusionista: {
+        name: { it: 'Illusionista', en: 'Illusionist' },
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        features: [
+          { level: 3, name: 'Illusione Migliorata', desc: 'Trucchetti e incantesimi di illusione migliorati.' },
+          { level: 6, name: 'Illusione Malleabile', desc: 'Modifichi un incantesimo di illusione già attivo senza rilanciarlo.' },
+          { level: 10, name: 'Sé Illusorio', desc: 'Reazione per creare un duplicato illusorio che assorbe un attacco.' },
+          { level: 14, name: 'Realtà Illusoria', desc: 'Rendi parzialmente reale un\'illusione modellabile.' }
+        ]
+      }
+    }
+  };
+
+  Object.entries(subclassesByClass).forEach(([clsKey, subs]) => {
+    const targetKey = Object.keys(comp.classes).find((k) => k.toLowerCase() === clsKey.toLowerCase());
+    if (!targetKey) return;
+    comp.classes[targetKey].subclasses = {
+      ...(comp.classes[targetKey].subclasses || {}),
+      ...subs
+    };
+  });
+})();
