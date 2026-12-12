@@ -1,33 +1,26 @@
-# 🐉 Scheda Personaggio D&D 5.5e (Edizione 2024)
+# 🐉 Scheda Personaggio D&D 5.5e (Edizione 2024 — Layout a 4 Pagine)
 
-Web App progressiva (PWA) bilingue (`IT / EN`) installabile su smartphone, tablet e desktop che riproduce il layout classico a 3 pagine della scheda personaggio di **Dungeons & Dragons**, potenziata con calcoli automatici per le **regole 2024 (5.5e)**, plancia dinamica di classe/sottoclasse, compendio integrato con ricerca rapida, gestione multi-personaggio, salvataggio tramite **PDF Smart (`pdf-lib`)** e sincronizzazione in cloud con **Firebase Realtime Database**[span_1](start_span)[span_1](end_span).
+Web App progressiva (PWA) bilingue (`IT / EN`) installabile su smartphone, tablet e desktop che combina l'impaginazione tattica a **4 facciate** ispirata alla scheda di Dragons' Lair con le **regole D&D 2024 (5.5e)**, compendio integrato con popup descrittivi (`ⓘ`), plancia dinamica di classe/sottoclasse, gestione multi-personaggio, salvataggio tramite **PDF Smart (`pdf-lib`)** e sincronizzazione in cloud con **Firebase Realtime Database**.
 
-🔗 **Demo Live:** [https://cage990.github.io/Scheda-Personaggio-DnD/](https://cage990.github.io/Scheda-Personaggio-DnD/)[span_2](start_span)[span_2](end_span)
+🔗 **Demo Live:** [https://cage990.github.io/Scheda-Personaggio-DnD/](https://cage990.github.io/Scheda-Personaggio-DnD/)
 
 ---
 
-## ✨ Funzionalità Attuali
+## ✨ Funzionalità Principali
 
-* **Compendio D&D 5.5e & Ricerca Rapida (con supporto Custom):**
-  * **Attacchi & Armi (`+ Arma`):** Barra di ricerca rapida collegata al database del manuale 2024; selezionando un'arma (es. *Stocco*, *Arco Corto*, *Spadone*) vengono calcolati e compilati automaticamente **Bonus di Attacco** (Forza/Destrezza + Competenza), **Danni** e **Maestria nelle Armi** (*Vex, Nick, Topple, Graze, Push, Sap, Slow, Cleave*). Tutte le righe restano modificabili per armi custom o magiche.
-  * **Equipaggiamento, Armature & Pozioni (`+ Oggetto`):** Ricerca rapida per armature, scudi, pozioni e attrezzatura; equipaggiando un'armatura o uno scudo, l'app calcola la nuova **Classe Armatura (CA)** in base alla Destrezza e propone di aggiornarla automaticamente. L'inventario rimane testo libero per aggiungere oggetti personalizzati.
-  * **Autocompilazione Specie, Background & Incantesimi:** Selezione rapida con autocompilazione di velocità, tratti di Specie, competenze/talenti di Origine dei Background 2024 e grimorio incantesimi per livello (0–5°).
-* **Sincronizzazione Cloud con Firebase (`☁️ Cloud`):**
-  * Sincronizzazione automatica e manuale dell'intero archivio multi-personaggio con **Firebase Realtime Database**, con unione intelligente tra dispositivi diversi e download in cache locale del compendio regole (`dnd_rules_55e`) per l'uso anche offline.
-* **Gestione Multi-Personaggio:**
-  * Selettore rapido nella barra superiore per creare (`+ Nuovo`), salvare automaticamente, passare istantaneamente da un personaggio all'altro o eliminare (`🗑️`) più schede sincronizzate tra locale e cloud.
-* **PDF Smart Ricaricabile (`⬇️ PDF` / `⬆️ PDF` con `pdf-lib`):**
-  * Genera ed esporta un documento `.pdf` impaginato e stampabile con statistiche, abilità, equipaggiamento, storia e incantesimi del personaggio.
-  * Incorpora nei metadati del PDF l'intero stato completo della scheda (inclusi competenze, dadi risorsa, note e ritratto): ricaricando quel file nell'app con `⬆️ PDF`, tutti i campi vengono ripopolati automaticamente.
-  * Include anche la stampa diretta dal browser (`🖨️`) per il layout pergamenato completo su fogli A4[span_3](start_span)[span_3](end_span).
-* **Interfaccia Bilingue Istantanea (`🇮🇹 IT` / `🇬🇧 EN`):**
-  * Traduce in tempo reale etichette, caratteristiche, abilità, classi, sottoclassi, riepiloghi e voci del compendio senza alterare i dati salvati del personaggio[span_4](start_span)[span_4](end_span).
-* **Calcoli Automatici 5.5e & Supporto 48 Sottoclassi:**[span_5](start_span)[span_5](end_span)
-  * Modificatori di caratteristica, Bonus di Competenza, Tiri Salvezza, Dadi Vita e Punti Ferita Massimi aggiornati automaticamente ad ogni level-up[span_6](start_span)[span_6](end_span).
-  * Selezione delle **48 sottoclassi ufficiali 2024** con attivazione automatica della magia per sottoclassi ibride (*Mistificatore Arcano* e *Cavaliere Mistico*)[span_7](start_span)[span_7](end_span).
-  * Gestione a 3 stati per le 18 Abilità: *Nessuna* (`○`), *Competenza* (`●`), *Maestria / Expertise* (`◉`) e *Percezione Passiva*[span_8](start_span)[span_8](end_span).
-* **Pagina 3 Dinamica (Classe / Magia):**[span_9](start_span)[span_9](end_span)
-  * Si adatta automaticamente a **Classe e Sottoclasse** mostrando il **Grimorio & Slot Incantesimo** oppure la **Plancia di Classe** con dadi risorsa cliccabili e switch manuale (`Auto` / `Plancia Classe` / `Incantesimi`)[span_10](start_span)[span_10](end_span).
+* **Impaginazione Completa a 4 Pagine:**
+  1. **Pagina 1 — Combattimento & Riferimento Rapido:** Caratteristiche con abilità e Tiri Salvezza raggruppati sotto la rispettiva statistica (`○` Nessuna, `●` Competenza, `◉` Maestria), Percezione e Indagare Passivi, CA con pulsante di ricalcolo `🔄`, Armature/Protezioni, Vantaggi/Resistenze/Immunità, PF, Dadi Vita, TS contro Morte, tabella **Armi & Munizioni**, **Sensi e Movimento** e **Riferimento Rapido** con caselle usi cliccabili.
+  2. **Pagina 2 — Dati, Tratti & Talenti:** Competenze in armature e armi, Linguaggi, Dati anagrafici e ritratto del personaggio, più 3 sezioni strutturate e modificabili per **Tratti Razziali / Specie**, **Privilegi di Classe & Sottoclasse** e **Talenti (Origin & General Feats 2024)**.
+  3. **Pagina 3 — Inventario, Pesi & Ingombro:** Tabella equipaggiamento con quantità, peso unitario, ubicazione (`Z` Zaino, `T` Tasca, `I` Indossato), Contanti (`mp, mo, me, ma, mr`), Gemme, Valori, Cavalcatura e calcolo automatico del **Carico e Ingombro** basato sulla Forza (incluso il peso delle monete: `100 monete = 1 kg`).
+  4. **Pagina 4 — Plancia Dinamica di Classe & Grimorio Incantesimi:** Si adatta automaticamente a Classe e Sottoclasse mostrando la **Plancia di Classe** (con dadi risorsa interattivi e manovre 5.5e) oppure il **Grimorio & Slot Incantesimo**, con switch manuale (`Auto` / `Plancia Classe` / `Incantesimi`).
+* **Compendio D&D 5.5e, Popup `ⓘ` & Libertà Totale di Modifica:**
+  * Selezionando **Classe, Livello, Sottoclasse, Razza/Specie e Background**, le sezioni previste si autocompilano automaticamente dal database Firebase (`dnd_rules_55e`), restando sempre modificabili, sostituibili o eliminabili (`×`).
+  * Ogni voce aggiunta (armi, oggetti, tratti razziali, privilegi di classe, talenti, incantesimi) dispone di un pulsante **`ⓘ`** che apre un popup con la descrizione completa dal manuale, anch'essa modificabile e salvabile.
+* **Calcolo Dinamico della Classe Armatura (CA):**
+  * Spuntando la casella **`I` (Indossato)** su un'armatura o uno scudo nell'inventario (Pagina 3), l'app aggiorna in tempo reale la **CA** (gestendo un'armatura indossata alla volta, gli scudi cumulabili e la *Difesa Senza Armatura* per Barbaro e Monaco).
+* **Multi-Personaggio, Firebase Cloud & PDF Smart (`pdf-lib`):**
+  * Archivio locale + sincronizzazione automatica con **Firebase Realtime Database** (`☁️ Cloud`) per gestire più personaggi tra dispositivi diversi.
+  * Esportazione e re-importazione tramite **PDF Smart** (`⬇️ PDF` / `⬆️ PDF`) con stato completo incorporato nei metadati, oltre alla stampa diretta su 4 fogli A4 (`🖨️`).
 
 ---
 
@@ -35,9 +28,9 @@ Web App progressiva (PWA) bilingue (`IT / EN`) installabile su smartphone, table
 
 ```text
 Scheda-Personaggio-DnD/
-├── index.html      # Struttura delle 3 pagine, barre di ricerca rapida, multi-PG e pdf-lib
-├── style.css       # Stile pergamenato classico, layout responsive, picker UI e @media print
-├── app.js          # Motore regole D&D 5.5e, compendio Firebase, multi-PG ed export/import PDF Smart
+├── index.html      # Layout completo a 4 pagine, barre di ricerca rapida e modale popup (i)
+├── style.css       # Stile pergamenato responsive, griglie 4 pagine, modale e @media print
+├── app.js          # Motore regole 5.5e, compendio Firebase, calcoli CA/ingombro e PDF Smart
 ├── manifest.json   # Configurazione Progressive Web App (PWA)
-├── sw.js           # Service Worker per cache e funzionamento offline
-└── README.md       # Documentazione e stato avanzamento lavori
+├── sw.js           # Service Worker per cache offline (v8)
+└── README.md       # Documentazione del progetto
