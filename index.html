@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 </head>
 <body>
@@ -29,7 +29,7 @@
     <div class="char-manager-bar" title="Gestione Multi-Personaggio">
       <select id="select-character" class="char-select" aria-label="Seleziona Personaggio"></select>
       <button type="button" id="btn-new-char" class="action-btn" data-i18n="btnNewChar">+ Nuovo</button>
-      <button type="button" id="btn-delete-char" class="action-btn danger-btn" title="Elimina personaggio corrente">🗑️</button>
+      <button type="button" id="btn-delete-char" class="action-btn danger-btn" title="Elimina personaggio corrente da locale e Cloud">🗑️</button>
     </div>
 
     <nav class="page-tabs" aria-label="Pagine della scheda">
@@ -45,7 +45,7 @@
         <option value="it">🇮🇹 IT</option>
         <option value="en">🇬🇧 EN</option>
       </select>
-      <button type="button" id="btn-firebase-sync" class="action-btn" title="Sincronizza con Firebase Cloud">☁️ Cloud</button>
+      <button type="button" id="btn-firebase-sync" class="action-btn" title="Sincronizza Personaggi & Database 2024 su Firebase">☁️ Cloud</button>
       <button type="button" id="btn-export-pdf" class="action-btn primary" title="Esporta PDF Smart">⬇️ PDF</button>
       <label for="input-import-pdf" class="action-btn" title="Importa PDF Smart" data-i18n="btnImportPdf">⬆️ PDF</label>
       <input type="file" id="input-import-pdf" accept="application/pdf" hidden>
@@ -116,7 +116,7 @@
       </div>
 
       <div class="dl-p1-grid">
-        <!-- COLONNA SINISTRA: ISPIRAZIONE, COMPETENZA, 6 CARATTERISTICHE RAGGRUPPATE, PASSIVE -->
+        <!-- COLONNA SINISTRA -->
         <div class="dl-p1-left">
           <div class="top-badges-strip">
             <div class="badge-row">
@@ -328,10 +328,9 @@
           </div>
         </div>
 
-        <!-- COLONNA DESTRA: CA, INIZIATIVA, PF, ARMI, SENSI, RIFERIMENTO RAPIDO -->
+        <!-- COLONNA DESTRA -->
         <div class="dl-p1-right">
           <div class="dl-vitals-grid">
-            <!-- CA, Iniziativa, Armatura/Scudo e Resistenze -->
             <div class="dl-ac-armor-col">
               <div class="vitals-mini-pair">
                 <div class="shield-box">
@@ -358,7 +357,6 @@
               </div>
             </div>
 
-            <!-- PF Massimi, Attuali, Temporanei, Dadi Vita & Tiri Morte -->
             <div class="dl-hp-death-col">
               <div class="hp-box">
                 <div class="hp-max-line">
@@ -407,10 +405,10 @@
             </div>
           </div>
 
-          <!-- ARMI & MUNIZIONI (PICKER + LISTA STRUTTURATA CON INFO & RIMUOVI) -->
+          <!-- ARMI & MUNIZIONI -->
           <div class="box-panel">
             <div class="quick-picker-bar no-print">
-              <input type="text" id="search-weapon" list="list-weapons" data-i18n-ph="phSearchWeapon" placeholder="🔍 Cerca arma dal manuale (o scrivi arma custom)...">
+              <input type="text" id="search-weapon" list="list-weapons" data-i18n-ph="phSearchWeapon" placeholder="🔍 Cerca arma dal manuale 2024 (o scrivi arma custom)...">
               <datalist id="list-weapons"></datalist>
               <button type="button" id="btn-add-weapon" class="picker-add-btn" data-i18n="btnAddWeapon">+ Arma</button>
               <button type="button" id="btn-recalc-weapons" class="picker-add-btn" title="Ricalcola bonus attacco e danni" style="background:#57534e;">🔄</button>
@@ -457,7 +455,7 @@
             <div class="box-footer-title" data-i18n="boxSensesMove">SENSI E MOVIMENTO</div>
           </div>
 
-          <!-- RIFERIMENTO RAPIDO PER TALENTI, PRIVILEGI DI CLASSE E ALTRE ABILITÀ -->
+          <!-- RIFERIMENTO RAPIDO -->
           <div class="box-panel" style="flex:1;">
             <div class="quick-picker-bar no-print">
               <input type="text" id="search-quickref" list="list-all-abilities" placeholder="🔍 Aggiungi potere/abilità rapida o risorsa da tracciare...">
@@ -480,7 +478,6 @@
     ==================================================================== -->
     <section id="page-2" class="sheet-page">
       <div class="dl-p2-grid">
-        <!-- COLONNA SINISTRA PAGINA 2 -->
         <div class="dl-p2-left">
           <div class="box-panel">
             <div class="prof-checks-grid">
@@ -506,7 +503,6 @@
             <div class="box-footer-title">LINGUAGGI</div>
           </div>
 
-          <!-- TRATTI RAZZIALI / SPECIE 2024 (SCOMPOSTI VOCE PER VOCE) -->
           <div class="box-panel structured-section-box">
             <div class="quick-picker-bar no-print">
               <input type="text" id="search-racial-trait" list="list-species" placeholder="🔍 Aggiungi Specie o tratto razziale...">
@@ -516,10 +512,9 @@
             <div class="box-footer-title">TRATTI RAZZIALI &amp; SPECIE (2024)</div>
           </div>
 
-          <!-- PRIVILEGI DI CLASSE E SOTTOCLASSE (COMPLETI DAL MANUALE) -->
           <div class="box-panel structured-section-box" style="flex:1;">
             <div class="quick-picker-bar no-print">
-              <input type="text" id="search-class-feature" list="list-class-features" placeholder="🔍 Cerca privilegio dal manuale o aggiungi custom...">
+              <input type="text" id="search-class-feature" list="list-class-features" placeholder="🔍 Cerca privilegio dal manuale 2024 o aggiungi custom...">
               <datalist id="list-class-features"></datalist>
               <button type="button" id="btn-add-class-feature" class="picker-add-btn">+ Privilegio</button>
             </div>
@@ -528,7 +523,6 @@
           </div>
         </div>
 
-        <!-- COLONNA DESTRA PAGINA 2 -->
         <div class="dl-p2-right">
           <div class="box-panel">
             <div class="bio-meta-grid">
@@ -562,7 +556,6 @@
             <div class="box-footer-title">DATI DEL PERSONAGGIO, TRATTI CARATTERIALI E ASPETTO</div>
           </div>
 
-          <!-- TALENTI (ORIGINE, GENERALI, STILE DI COMBATTIMENTO, DONI EPICI) -->
           <div class="box-panel structured-section-box">
             <div class="quick-picker-bar no-print">
               <input type="text" id="search-feat" list="list-feats" placeholder="🔍 Cerca talento 2024 (es. Allerta, Robusto, Sentinella)...">
@@ -592,7 +585,7 @@
       <div class="dl-p3-grid">
         <div class="box-panel" style="min-height: 1080px;">
           <div class="quick-picker-bar no-print">
-            <input type="text" id="search-item" list="list-items" placeholder="🔍 Cerca oggetto, armatura o equipaggiamento dal manuale...">
+            <input type="text" id="search-item" list="list-items" placeholder="🔍 Cerca oggetto, armatura o equipaggiamento dal manuale 2024...">
             <datalist id="list-items"></datalist>
             <button type="button" id="btn-add-item" class="picker-add-btn">+ Oggetto</button>
           </div>
@@ -667,7 +660,6 @@
         </div>
       </div>
 
-      <!-- MODALITÀ A: PLANCIA CLASSE MARZIALE -->
       <div id="p3-martial-view" hidden>
         <div class="sheet-header">
           <div class="logo-box">
@@ -682,7 +674,6 @@
         <div class="p3-martial-grid" id="martial-panels-grid"></div>
       </div>
 
-      <!-- MODALITÀ B: GRIMORIO INCANTESIMI -->
       <div id="p3-spells-view">
         <div class="sheet-header">
           <div class="logo-box">
@@ -754,7 +745,7 @@
     </div>
   </div>
 
-  <script src="compendium_2024.js?v=1"></script>
-  <script src="app.js?v=11"></script>
+  <script src="compendium_2024.js?v=2"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
