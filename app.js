@@ -14,7 +14,6 @@ const XP_NEXT_LEVEL = {
   16: 225000, 17: 265000, 18: 305000, 19: 355000, 20: 'MAX'
 };
 
-// Punteggi caratteristica base consigliati (Array Standard 15, 14, 13, 12, 10, 8) per classe
 const CLASS_BASE_SCORES_2024 = {
   barbaro:   { str: 15, dex: 13, con: 14, int: 8,  wis: 12, cha: 10 },
   bardo:     { str: 8,  dex: 14, con: 12, int: 10, wis: 13, cha: 15 },
@@ -30,7 +29,6 @@ const CLASS_BASE_SCORES_2024 = {
   mago:      { str: 8,  dex: 13, con: 14, int: 15, wis: 12, cha: 10 }
 };
 
-// Competenze (1) e Maestrie (2) consigliate per classe (PHB 2024)
 const CLASS_RECOMMENDED_SKILLS_2024 = {
   barbaro: {
     prof: ['athletics', 'perception', 'intimidation', 'survival'],
@@ -84,6 +82,117 @@ const CLASS_RECOMMENDED_SKILLS_2024 = {
     exp: []
   }
 };
+
+// Configurazione incantesimi, caratteristica e slot per classe incantatrice
+const CLASS_SPELLCASTING_CONFIG_2024 = {
+  mago: {
+    ability: 'int',
+    role: 'full',
+    cantrips: ['Dardo di Fuoco', 'Mano Magica', 'Prestidigitazione'],
+    spellsByLevel: {
+      1: ['Dardo Incantato', 'Scudo'],
+      2: ['Passo Velato'],
+      3: ['Palla di Fuoco', 'Dissolvi Magie']
+    }
+  },
+  stregone: {
+    ability: 'cha',
+    role: 'full',
+    cantrips: ['Dardo di Fuoco', 'Prestidigitazione', 'Mano Magica'],
+    spellsByLevel: {
+      1: ['Dardo Incantato', 'Scudo'],
+      2: ['Passo Velato'],
+      3: ['Palla di Fuoco']
+    }
+  },
+  bardo: {
+    ability: 'cha',
+    role: 'full',
+    cantrips: ['Prestidigitazione', 'Mano Magica'],
+    spellsByLevel: {
+      1: ['Parola Guaritrice', 'Dardo Incantato'],
+      2: ['Passo Velato'],
+      3: ['Dissolvi Magie']
+    }
+  },
+  chierico: {
+    ability: 'wis',
+    role: 'full',
+    cantrips: ['Fiamma Sacra', 'Prestidigitazione'],
+    spellsByLevel: {
+      1: ['Cura Ferite', 'Parola Guaritrice'],
+      2: ['Passo Velato'],
+      3: ['Dissolvi Magie']
+    }
+  },
+  druido: {
+    ability: 'wis',
+    role: 'full',
+    cantrips: ['Fiamma Sacra', 'Mano Magica'],
+    spellsByLevel: {
+      1: ['Cura Ferite', 'Parola Guaritrice'],
+      2: ['Passo Velato'],
+      3: ['Dissolvi Magie']
+    }
+  },
+  warlock: {
+    ability: 'cha',
+    role: 'pact',
+    cantrips: ['Dardo di Fuoco', 'Prestidigitazione'],
+    spellsByLevel: {
+      1: ['Dardo Incantato', 'Scudo'],
+      2: ['Passo Velato'],
+      3: ['Dissolvi Magie']
+    }
+  },
+  paladino: {
+    ability: 'cha',
+    role: 'half',
+    cantrips: [],
+    spellsByLevel: {
+      1: ['Cura Ferite', 'Scudo'],
+      2: ['Passo Velato'],
+      3: ['Dissolvi Magie']
+    }
+  },
+  ranger: {
+    ability: 'wis',
+    role: 'half',
+    cantrips: [],
+    spellsByLevel: {
+      1: ['Cura Ferite'],
+      2: ['Passo Velato'],
+      3: ['Dissolvi Magie']
+    }
+  }
+};
+
+function computeSlotsForClassLevel(role, lvl) {
+  const slots = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+  if (role === 'full') {
+    if (lvl >= 1) slots[1] = lvl >= 2 ? (lvl >= 3 ? 4 : 3) : 2;
+    if (lvl >= 3) slots[2] = lvl >= 4 ? 3 : 2;
+    if (lvl >= 5) slots[3] = lvl >= 6 ? 3 : 2;
+    if (lvl >= 7) slots[4] = lvl >= 9 ? 3 : (lvl >= 8 ? 2 : 1);
+    if (lvl >= 9) slots[5] = lvl >= 18 ? 3 : (lvl >= 10 ? 2 : 1);
+    if (lvl >= 11) slots[6] = lvl >= 19 ? 2 : 1;
+    if (lvl >= 13) slots[7] = lvl >= 20 ? 2 : 1;
+    if (lvl >= 15) slots[8] = 1;
+    if (lvl >= 17) slots[9] = 1;
+  } else if (role === 'half') {
+    const effLvl = Math.floor((lvl + 1) / 2);
+    if (lvl >= 1) slots[1] = effLvl >= 2 ? (effLvl >= 3 ? 4 : 3) : 2;
+    if (effLvl >= 3) slots[2] = effLvl >= 4 ? 3 : 2;
+    if (effLvl >= 5) slots[3] = effLvl >= 6 ? 3 : 2;
+    if (effLvl >= 7) slots[4] = effLvl >= 9 ? 3 : (effLvl >= 8 ? 2 : 1);
+    if (effLvl >= 9) slots[5] = effLvl >= 18 ? 3 : (effLvl >= 10 ? 2 : 1);
+  } else if (role === 'pact') {
+    const pactSlots = lvl >= 17 ? 4 : (lvl >= 11 ? 3 : (lvl >= 2 ? 2 : 1));
+    const pactSlotLevel = lvl >= 9 ? 5 : (lvl >= 7 ? 4 : (lvl >= 5 ? 3 : (lvl >= 3 ? 2 : 1)));
+    slots[pactSlotLevel] = pactSlots;
+  }
+  return slots;
+}
 
 function toNameString(val, lang = 'it') {
   if (typeof val === 'string') return val.trim();
@@ -349,6 +458,7 @@ function createDefaultCharacterData(name = 'Personaggio Senza Nome') {
     inspiration: false,
     scoresAutoAppliedFor: '',
     skillsAutoAppliedFor: '',
+    spellsAutoAppliedFor: '',
     score_str: 10, score_dex: 10, score_con: 10,
     score_int: 10, score_wis: 10, score_cha: 10,
     prof_save_str: 0, prof_save_dex: 0, prof_save_con: 0,
@@ -907,7 +1017,108 @@ function buildCombatQuickRef(clsKey, subKey, lvl, classFeats, subFeats) {
 }
 
 // ============================================================================
-// AUTOCOMPILAZIONE DA COMPENDIO 2024 (STATS, COMPETENZE, MAESTRIE, PF, TRATTI)
+// AUTOCOMPILAZIONE INCANTESIMI, TRUcchetti E SLOT PER CLASSE & LIVELLO
+// ============================================================================
+function applyClassSpellcastingPreset(clsKey, lvl, clsObj) {
+  const cLow = (clsKey || '').toLowerCase();
+  const cfg = CLASS_SPELLCASTING_CONFIG_2024[cLow];
+  const spellCatalog = getAllSpellsCatalog();
+
+  if (!cfg) {
+    state.spellcastingClass = '';
+    state.spellAbility = '';
+    return;
+  }
+
+  const clsLabel = toNameString(clsObj?.name, currentLang) || cLow;
+  state.spellcastingClass = clsLabel;
+  state.spellAbility = cfg.ability;
+
+  const scClassEl = document.querySelector('[data-field="spellcastingClass"]');
+  const scAbEl = document.querySelector('[data-field="spellAbility"]');
+  if (scClassEl) scClassEl.value = state.spellcastingClass;
+  if (scAbEl) scAbEl.value = state.spellAbility;
+
+  const computedSlots = computeSlotsForClassLevel(cfg.role, lvl);
+  for (let sLvl = 1; sLvl <= 9; sLvl++) {
+    if (!state.spells[sLvl]) {
+      state.spells[sLvl] = {
+        slotsTotal: 0,
+        slotsUsed: 0,
+        list: Array.from({ length: 6 }, () => ({ prepared: false, name: '', desc: '', pageRef: '' }))
+      };
+    }
+    state.spells[sLvl].slotsTotal = computedSlots[sLvl] || 0;
+  }
+
+  const maxSpellLevel = cfg.role === 'pact'
+    ? (lvl >= 9 ? 5 : (lvl >= 7 ? 4 : (lvl >= 5 ? 3 : (lvl >= 3 ? 2 : 1))))
+    : (cfg.role === 'half' ? Math.min(5, Math.ceil(lvl / 4) + 1) : Math.min(9, Math.ceil(lvl / 2)));
+
+  // Popola Trucchetti (livello 0) se la lista è vuota o auto-popolata in precedenza
+  if (cfg.cantrips && cfg.cantrips.length > 0 && lvl >= 1) {
+    if (!state.spells[0]) {
+      state.spells[0] = {
+        slotsTotal: 0,
+        slotsUsed: 0,
+        list: Array.from({ length: 6 }, () => ({ prepared: false, name: '', desc: '', pageRef: '' }))
+      };
+    }
+    const cantripCount = lvl >= 10 ? 4 : (lvl >= 4 ? 3 : cfg.cantrips.length);
+    const chosenCantrips = cfg.cantrips.slice(0, cantripCount);
+    chosenCantrips.forEach((cName, idx) => {
+      if (!state.spells[0].list[idx]) {
+        state.spells[0].list[idx] = { prepared: false, name: '', desc: '', pageRef: '' };
+      }
+      if (!state.spells[0].list[idx].name || state.spells[0].list[idx].isAutoSpell) {
+        const found = spellCatalog.find((x) => x.level === 0 && x.name.toLowerCase() === cName.toLowerCase());
+        state.spells[0].list[idx] = {
+          prepared: true,
+          name: cName,
+          desc: found?.desc || '',
+          pageRef: found?.pageRef || 'PHB 2024',
+          isOfficial: true,
+          isAutoSpell: true
+        };
+      }
+    });
+  }
+
+  // Popola Incantesimi fino al livello d'incantesimo disponibile per il livello del PG
+  for (let spLvl = 1; spLvl <= Math.max(1, maxSpellLevel); spLvl++) {
+    const recList = cfg.spellsByLevel?.[spLvl];
+    if (!recList || !recList.length) continue;
+    if (!state.spells[spLvl]) {
+      state.spells[spLvl] = {
+        slotsTotal: computedSlots[spLvl] || 0,
+        slotsUsed: 0,
+        list: Array.from({ length: 6 }, () => ({ prepared: false, name: '', desc: '', pageRef: '' }))
+      };
+    }
+    recList.forEach((spName, idx) => {
+      if (!state.spells[spLvl].list[idx]) {
+        state.spells[spLvl].list[idx] = { prepared: false, name: '', desc: '', pageRef: '' };
+      }
+      if (!state.spells[spLvl].list[idx].name || state.spells[spLvl].list[idx].isAutoSpell) {
+        const found = spellCatalog.find((x) => x.level === spLvl && x.name.toLowerCase() === spName.toLowerCase());
+        state.spells[spLvl].list[idx] = {
+          prepared: true,
+          name: spName,
+          desc: found?.desc || '',
+          pageRef: found?.pageRef || 'PHB 2024',
+          isOfficial: true,
+          isAutoSpell: true
+        };
+      }
+    });
+  }
+
+  state.spellsAutoAppliedFor = `${cLow}_${lvl}`;
+  renderSpellsGrid();
+}
+
+// ============================================================================
+// AUTOCOMPILAZIONE DA COMPENDIO 2024 (STATS, COMPETENZE, MAESTRIE, PF, MAGIA)
 // ============================================================================
 function applyClassPresetStatsAndSkills(clsKey, lvl, clsObj) {
   const cLow = (clsKey || '').toLowerCase();
@@ -927,7 +1138,6 @@ function applyClassPresetStatsAndSkills(clsKey, lvl, clsObj) {
     state.scoresAutoAppliedFor = cLow;
   }
 
-  // Applica Competenze (1) e Maestrie (2) consigliate dalla classe e dal livello
   const skillCfg = CLASS_RECOMMENDED_SKILLS_2024[cLow];
   if (skillCfg) {
     const allSkillsZero = ALL_SKILLS.every((sk) => (parseInt(state[`skill_${sk}`], 10) || 0) === 0);
@@ -955,7 +1165,6 @@ function applyClassPresetStatsAndSkills(clsKey, lvl, clsObj) {
     }
   }
 
-  // Calcolo PF base consigliato in base al dado vita della classe e al livello
   const dieMatch = String(clsObj?.hitDie || 'd8').match(/d(\d+)/i);
   const dieMax = dieMatch ? parseInt(dieMatch[1], 10) : 8;
   const dieAvg = Math.floor(dieMax / 2) + 1;
@@ -968,6 +1177,8 @@ function applyClassPresetStatsAndSkills(clsKey, lvl, clsObj) {
   const hpCurEl = document.getElementById('input-hp-current');
   if (hpMaxEl) hpMaxEl.value = calcHpMax;
   if (hpCurEl) hpCurEl.value = calcHpMax;
+
+  applyClassSpellcastingPreset(clsKey, lvl, clsObj);
 }
 
 function syncClassFeaturesFromCompendium() {
@@ -2046,6 +2257,7 @@ function renderSpellsGrid() {
       inp.addEventListener('change', () => {
         const val = inp.value.trim();
         sp.name = val;
+        sp.isAutoSpell = false;
         const found = spellCatalog.find((x) => x.level === lvl && x.name.toLowerCase() === val.toLowerCase());
         if (found) {
           sp.desc = found.desc;
