@@ -14,6 +14,22 @@ const XP_NEXT_LEVEL = {
   16: 225000, 17: 265000, 18: 305000, 19: 355000, 20: 'MAX'
 };
 
+// Punteggi caratteristica base consigliati (Array Standard 15, 14, 13, 12, 10, 8) per classe
+const CLASS_BASE_SCORES_2024 = {
+  barbaro:   { str: 15, dex: 13, con: 14, int: 8,  wis: 12, cha: 10 },
+  bardo:     { str: 8,  dex: 14, con: 12, int: 10, wis: 13, cha: 15 },
+  chierico:  { str: 14, dex: 10, con: 13, int: 8,  wis: 15, cha: 12 },
+  druido:    { str: 8,  dex: 13, con: 14, int: 12, wis: 15, cha: 10 },
+  guerriero: { str: 15, dex: 13, con: 14, int: 10, wis: 12, cha: 8  },
+  monaco:    { str: 10, dex: 15, con: 13, int: 8,  wis: 14, cha: 12 },
+  paladino:  { str: 15, dex: 10, con: 13, int: 8,  wis: 12, cha: 14 },
+  ranger:    { str: 12, dex: 15, con: 13, int: 8,  wis: 14, cha: 10 },
+  ladro:     { str: 10, dex: 15, con: 13, int: 12, wis: 14, cha: 8  },
+  stregone:  { str: 8,  dex: 13, con: 14, int: 10, wis: 12, cha: 15 },
+  warlock:   { str: 8,  dex: 13, con: 14, int: 12, wis: 10, cha: 15 },
+  mago:      { str: 8,  dex: 13, con: 14, int: 15, wis: 12, cha: 10 }
+};
+
 function toNameString(val, lang = 'it') {
   if (typeof val === 'string') return val.trim();
   if (val && typeof val === 'object') {
@@ -31,7 +47,6 @@ function toArraySafe(val) {
   return [];
 }
 
-// CATALOGO TALENTI AGGIUNTIVI (COMPLEMENTA compendium_2024.js)
 const EXTRA_FEATS_2024 = {
   robusto: {
     name: { it: 'Robusto', en: 'Tough' },
@@ -71,7 +86,6 @@ const EXTRA_FEATS_2024 = {
   }
 };
 
-// CATALOGO ARMI 2024 CON PROPRIETÀ & MAESTRIA
 const WEAPONS_2024 = [
   { name: 'Pugnale', stat: 'finesse', damage: '1d4 perforanti', range: '1,5 m (6/18 m)', weight: 0.5, desc: 'Arma Semplice da Mischia (1d4 perforanti). Proprietà: Accurata, Leggera, Lancio (6/18 m). Maestria: Nick (Tacca).' },
   { name: 'Spada Corta', stat: 'finesse', damage: '1d6 perforanti', range: '1,5 m', weight: 1, desc: 'Arma da Guerra da Mischia (1d6 perforanti). Proprietà: Accurata, Leggera. Maestria: Vex (Vessare).' },
@@ -91,7 +105,6 @@ const WEAPONS_2024 = [
   { name: 'Balestra a Mano', stat: 'dex', damage: '1d6 perforanti', range: '9/36 m', weight: 1.5, desc: 'Arma da Guerra a Distanza (1d6 perforanti). Proprietà: Munizioni, Leggera, Ricarica. Maestria: Vex (Vessare).' }
 ];
 
-// CATALOGO ARMATURE, SCUDI & EQUIPAGGIAMENTO 2024
 const ITEMS_2024 = [
   { name: 'Scudo', weight: 3, qty: 1, kind: 'shield', acBonus: 2, backpack: false, pocket: false, equipped: false, desc: 'Scudo (PHB 2024): +2 alla Classe Armatura. Richiede una mano per essere impugnato.' },
   { name: 'Armatura di Cuoio', weight: 5, qty: 1, kind: 'light', acBase: 11, backpack: false, pocket: false, equipped: false, desc: 'Armatura Leggera: CA 11 + modificatore di Destrezza.' },
@@ -109,7 +122,6 @@ const ITEMS_2024 = [
   { name: 'Pozione di Guarigione', weight: 0.25, qty: 1, kind: 'gear', backpack: false, pocket: true, equipped: false, desc: 'Azione Bonus: recupera 2d4 + 2 Punti Ferita (PHB 2024).' }
 ];
 
-// INCANTESIMI PRINCIPALI 2024
 const SPELLS_2024 = [
   { level: 0, name: 'Dardo di Fuoco', school: 'Invocazione', pageRef: 'PHB 2024', desc: 'Trucchetto • Attacco a distanza con incantesimo (36 m): 1d10 danni da fuoco (scala a 5°/11°/17° liv.).' },
   { level: 0, name: 'Fiamma Sacra', school: 'Invocazione', pageRef: 'PHB 2024', desc: 'Trucchetto • TS Destrezza su bersaglio entro 18 m: 1d8 danni radianti (ignora copertura).' },
@@ -176,7 +188,7 @@ const CLASS_PANELS_CONFIG = {
   ladro: {
     title: 'Plancia del Ladro (2024)',
     kpis: [
-      { label: 'FURTO / ATTACCO FURTIVO', fn: (lvl) => `${Math.ceil(lvl / 2)}d6` },
+      { label: 'ATTACCO FURTIVO', fn: (lvl) => `${Math.ceil(lvl / 2)}d6` },
       { label: 'MAESTRIE ABILITÀ', fn: (lvl) => lvl >= 6 ? '4' : '2' },
       { label: 'SCHIVATA PRODIGIOSA', fn: (lvl) => lvl >= 5 ? 'Reazione' : '—' }
     ],
@@ -280,6 +292,7 @@ function createDefaultCharacterData(name = 'Personaggio Senza Nome') {
     playerName: '',
     xp: 0,
     inspiration: false,
+    scoresAutoAppliedFor: '',
     score_str: 10, score_dex: 10, score_con: 10,
     score_int: 10, score_wis: 10, score_cha: 10,
     prof_save_str: 0, prof_save_dex: 0, prof_save_con: 0,
@@ -408,7 +421,7 @@ function updateSyncStatus(text, isError = false) {
 }
 
 // ============================================================================
-// SINCRONIZZAZIONE FIREBASE REALTIME DATABASE (BRANCHE dnd_2024 + characters)
+// SINCRONIZZAZIONE FIREBASE REALTIME DATABASE
 // ============================================================================
 let firebasePushTimer = null;
 function scheduleFirebasePush() {
@@ -515,7 +528,7 @@ async function syncWithFirebaseCloud(forceFull = false) {
 }
 
 // ============================================================================
-// GESTIONE MULTI-PERSONAGGIO (CREAZIONE, CAMBIO, CANCELLAZIONE DEFINITIVA)
+// GESTIONE MULTI-PERSONAGGIO
 // ============================================================================
 function renderCharacterSelect() {
   const sel = document.getElementById('select-character');
@@ -783,8 +796,98 @@ function populateSubclassesDropdown() {
 }
 
 // ============================================================================
-// AUTOCOMPILAZIONE DA COMPENDIO 2024 (CLASSE, LIVELLO, SOTTOCLASSE, SPECIE, BG)
+// POPOLAMENTO AUTOMATICO RIFERIMENTO RAPIDO IN BATTAGLIA
 // ============================================================================
+function buildCombatQuickRef(clsKey, subKey, lvl, classFeats, subFeats) {
+  const items = [];
+  const cLow = (clsKey || '').toLowerCase();
+
+  // Aggiunge i privilegi di classe/sottoclasse più rilevanti in combattimento fino al livello attuale
+  const combatKeywords = [
+    'attacco furtivo', 'azione scaltra', 'mira stabile', 'schivata prodigiosa', 'colpo scaltro',
+    'ira', 'frenesia', 'attacco irruento', 'attacco extra',
+    'secondo fiato', 'azione impetuosa', 'manovre', 'critico migliorato', 'arma vincolata',
+    'raffiche di colpi', 'passo del vento', 'difesa paziente', 'deviare attacchi',
+    'imposizione delle mani', 'incanalare divinità', 'voto di castigo', 'arma sacra',
+    'predatore dell\'ombra', 'compagno primordiale', 'colpi fatati',
+    'ispirazione bardica', 'parole taglienti', 'mantello dell\'ispirazione',
+    'fonte di stregoneria', 'guardia arcana', 'presagio', 'modellare incantesimi'
+  ];
+
+  const allFeats = [...(classFeats || []), ...(subFeats || [])];
+  allFeats.forEach((f) => {
+    const nLow = (f.name || '').toLowerCase();
+    if (combatKeywords.some((kw) => nLow.includes(kw))) {
+      items.push({
+        name: f.name,
+        source: f.source || cLow,
+        desc: f.desc || '',
+        pageRef: f.pageRef || 'PHB 2024',
+        isOfficial: true,
+        isAutoCombat: true,
+        uses: [false, false, false],
+        mods: emptyCustomMods()
+      });
+    }
+  });
+
+  // Se la lista è ancora corta per quel livello, integra con i tratti di classe sbloccati
+  if (items.length < 3 && Array.isArray(classFeats)) {
+    classFeats.slice(0, 4).forEach((f) => {
+      if (!items.some((x) => x.name.toLowerCase() === f.name.toLowerCase())) {
+        items.push({
+          name: f.name,
+          source: f.source || cLow,
+          desc: f.desc || '',
+          pageRef: f.pageRef || 'PHB 2024',
+          isOfficial: true,
+          isAutoCombat: true,
+          uses: [false, false, false],
+          mods: emptyCustomMods()
+        });
+      }
+    });
+  }
+
+  return items.slice(0, 6);
+}
+
+// ============================================================================
+// AUTOCOMPILAZIONE DA COMPENDIO 2024 (CLASSE, SOTTOCLASSE, LIVELLO, SPECIE, BG)
+// ============================================================================
+function applyClassPresetStatsIfNeeded(clsKey, lvl, clsObj) {
+  const cLow = (clsKey || '').toLowerCase();
+  const baseScores = CLASS_BASE_SCORES_2024[cLow];
+  const allAreDefault10 = ['str', 'dex', 'con', 'int', 'wis', 'cha'].every(
+    (s) => (parseInt(state[`score_${s}`], 10) || 10) === 10
+  );
+
+  if (baseScores && (allAreDefault10 || state.scoresAutoAppliedFor !== cLow)) {
+    ['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach((s) => {
+      if (typeof baseScores[s] === 'number') {
+        state[`score_${s}`] = baseScores[s];
+        const inp = document.querySelector(`[data-field="score_${s}"]`);
+        if (inp) inp.value = baseScores[s];
+      }
+    });
+    state.scoresAutoAppliedFor = cLow;
+  }
+
+  // Calcolo PF base consigliato in base al dado vita della classe e al livello
+  const dieMatch = String(clsObj?.hitDie || 'd8').match(/d(\d+)/i);
+  const dieMax = dieMatch ? parseInt(dieMatch[1], 10) : 8;
+  const dieAvg = Math.floor(dieMax / 2) + 1;
+  const conMod = abilityModFromScore(parseInt(state.score_con, 10) || 10);
+  const calcHpMax = Math.max(1, (dieMax + conMod) + Math.max(0, lvl - 1) * (dieAvg + conMod));
+
+  state.hpMax = calcHpMax;
+  state.hpCurrent = calcHpMax;
+  const hpMaxEl = document.getElementById('input-hp-max');
+  const hpCurEl = document.getElementById('input-hp-current');
+  if (hpMaxEl) hpMaxEl.value = calcHpMax;
+  if (hpCurEl) hpCurEl.value = calcHpMax;
+}
+
 function syncClassFeaturesFromCompendium() {
   const lvl = Math.max(1, Math.min(20, parseInt(state.charLevel, 10) || 1));
   const subKey = state.charSubclass;
@@ -796,6 +899,8 @@ function syncClassFeaturesFromCompendium() {
   }
 
   const clsObj = resolved.data;
+  applyClassPresetStatsIfNeeded(resolved.key, lvl, clsObj);
+
   if (clsObj.hitDie) {
     state.hitDiceTotal = `${lvl}${clsObj.hitDie}`;
     state.hitDiceCurrent = String(lvl);
@@ -870,7 +975,13 @@ function syncClassFeaturesFromCompendium() {
     return true;
   });
 
+  // Aggiorna automaticamente il Riferimento Rapido in battaglia preservando le voci manuali
+  const manualQuickRef = toArraySafe(state.quickRefList).filter((q) => !q.isAutoCombat);
+  const autoQuickRef = buildCombatQuickRef(resolved.key, subKey, lvl, manualFeatures, subFeatures);
+  state.quickRefList = [...autoQuickRef, ...manualQuickRef];
+
   renderClassFeaturesList();
+  renderQuickRefList();
 }
 
 function applySpeciesFromCompendium(spKeyOrCustom) {
@@ -962,7 +1073,7 @@ function applyBackgroundFromCompendium(bgKeyOrCustom) {
 }
 
 // ============================================================================
-// CALCOLO MODIFICATORI CUSTOM & STATISTICHE (CA, INIZIATIVA, PF, VELOCITÀ)
+// CALCOLO MODIFICATORI CUSTOM & STATISTICHE
 // ============================================================================
 function collectActiveCustomModifiers() {
   const total = emptyCustomMods();
@@ -1203,6 +1314,13 @@ function recalculateWeaponsBonusAndDamage(effMods, profBonus) {
     const magicBonus = Number(wp.magicBonus) || 0;
     const atkTotal = statBonus + (isProficient ? profBonus : 0) + magicBonus;
     wp.bonus = formatMod(atkTotal);
+
+    const baseDmg = wp.baseDamage || wp.damage || '';
+    if (baseDmg && !wp.isOfficialCustomDamage) {
+      const dmgTotal = statBonus + magicBonus;
+      const cleanBase = String(baseDmg).replace(/\s*[+-]\s*\d+\s*$/, '');
+      wp.damage = dmgTotal !== 0 ? `${cleanBase} ${formatMod(dmgTotal)}` : cleanBase;
+    }
   });
   renderWeaponsList();
 }
@@ -1288,12 +1406,15 @@ function recalculateSpellcasting(effMods, profBonus) {
 }
 
 // ============================================================================
-// RENDER LISTE STRUTTURATE (ARMI, TRATTI, PRIVILEGI, TALENTI, INVENTARIO, QR)
+// RENDER LISTE STRUTTURATE
 // ============================================================================
 function renderWeaponsList() {
   const cont = document.getElementById('weapons-rows-container');
   if (!cont) return;
+  cont.style.justifyContent = 'flex-start';
+  cont.style.alignItems = 'stretch';
   cont.innerHTML = '';
+
   toArraySafe(state.weaponsList).forEach((wp, idx) => {
     const row = document.createElement('div');
     row.className = 'weapon-struct-row';
@@ -1322,6 +1443,7 @@ function renderWeaponsList() {
     dmgInp.placeholder = 'Danno';
     dmgInp.addEventListener('change', () => {
       wp.damage = dmgInp.value;
+      wp.baseDamage = dmgInp.value;
       saveArchive(false);
     });
 
@@ -1400,6 +1522,7 @@ function renderWeaponsList() {
 function renderStructuredTextList(containerId, listKey, defaultBadgeOfficial, defaultBadgeCustom, editorTarget) {
   const cont = document.getElementById(containerId);
   if (!cont) return;
+  cont.style.justifyContent = 'flex-start';
   cont.innerHTML = '';
   const arr = toArraySafe(state[listKey]);
   arr.forEach((item, idx) => {
@@ -1476,6 +1599,7 @@ function renderFeatsList() {
 function renderQuickRefList() {
   const cont = document.getElementById('quickref-list-container');
   if (!cont) return;
+  cont.style.justifyContent = 'flex-start';
   cont.innerHTML = '';
   toArraySafe(state.quickRefList).forEach((qr, idx) => {
     const row = document.createElement('div');
@@ -1547,6 +1671,8 @@ function renderQuickRefList() {
 function renderInventoryList() {
   const cont = document.getElementById('inventory-rows-container');
   if (!cont) return;
+  cont.style.justifyContent = 'flex-start';
+  cont.style.alignItems = 'stretch';
   cont.innerHTML = '';
 
   toArraySafe(state.inventoryList).forEach((it, idx) => {
@@ -2053,11 +2179,13 @@ function saveCustomEditor() {
     state.alignment = nameVal;
     populateDropdownsAndDatalists();
   } else if (ctx.target === 'weapon') {
+    const dmgRaw = (document.getElementById('ce-wp-damage').value || '1d8 contundenti').trim();
     const wpObj = {
       name: nameVal,
       stat: document.getElementById('ce-wp-stat').value || 'str',
       bonus: '+0',
-      damage: (document.getElementById('ce-wp-damage').value || '1d8 contundenti').trim(),
+      baseDamage: dmgRaw,
+      damage: dmgRaw,
       range: (document.getElementById('ce-wp-range').value || '1,5 m').trim(),
       magicBonus: parseInt(document.getElementById('ce-wp-magic').value, 10) || 0,
       weight: 1,
@@ -2115,7 +2243,7 @@ function saveCustomEditor() {
     if (typeof ctx.editIndex === 'number' && state.featsList[ctx.editIndex]) state.featsList[ctx.editIndex] = entry;
     else state.featsList.push(entry);
   } else if (ctx.target === 'quickref') {
-    const entry = { name: nameVal, source: subVal || 'Custom', desc: descVal, pageRef: 'Riferimento Personalizzato', isOfficial: false, uses: [false, false, false], mods };
+    const entry = { name: nameVal, source: subVal || 'Custom', desc: descVal, pageRef: 'Riferimento Personalizzato', isOfficial: false, isAutoCombat: false, uses: [false, false, false], mods };
     if (typeof ctx.editIndex === 'number' && state.quickRefList[ctx.editIndex]) {
       entry.uses = state.quickRefList[ctx.editIndex].uses || [false, false, false];
       state.quickRefList[ctx.editIndex] = entry;
@@ -2335,9 +2463,18 @@ function bindUIEvents() {
     const found = getAllWeaponsCatalog().find((w) => w.name.toLowerCase() === q.toLowerCase());
     if (found) {
       state.weaponsList.push({
-        name: found.name, stat: found.stat || 'str', bonus: '+0', damage: found.damage, range: found.range,
-        weight: found.weight || 0, magicBonus: 0, desc: found.desc, pageRef: 'Manuale del Giocatore 2024 (PHB)',
-        isOfficial: true, mods: emptyCustomMods()
+        name: found.name,
+        stat: found.stat || 'str',
+        bonus: '+0',
+        baseDamage: found.damage,
+        damage: found.damage,
+        range: found.range,
+        weight: found.weight || 0,
+        magicBonus: 0,
+        desc: found.desc,
+        pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        isOfficial: true,
+        mods: emptyCustomMods()
       });
       document.getElementById('search-weapon').value = '';
       recalculateAllStats();
@@ -2459,7 +2596,7 @@ function bindUIEvents() {
     if (matchFeat) {
       state.quickRefList.push({
         name: toNameString(matchFeat.name, currentLang) || q, source: matchFeat.cat || 'Talento', desc: matchFeat.desc || '',
-        pageRef: matchFeat.pageRef || 'PHB 2024', isOfficial: true, uses: [false, false, false], mods: emptyCustomMods()
+        pageRef: matchFeat.pageRef || 'PHB 2024', isOfficial: true, isAutoCombat: false, uses: [false, false, false], mods: emptyCustomMods()
       });
       document.getElementById('search-quickref').value = '';
       renderQuickRefList();
