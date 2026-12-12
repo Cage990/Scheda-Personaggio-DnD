@@ -1,22 +1,24 @@
 {
   "name": "Scheda Personaggio D&D 5.5e",
-  "short_name": "D&D 5.5e",
-  "description": "Scheda personaggio interattiva e autoaggiornante per Dungeons & Dragons Edizione 2024 (5.5e)",
+  "short_name": "Scheda D&D",
+  "description": "Scheda Personaggio dinamica D&D 5.5e (Edizione 2024) su 4 pagine",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#242120",
-  "theme_color": "#7a1c1c",
-  "orientation": "any",
+  "background_color": "#c51b24",
+  "theme_color": "#c51b24",
   "icons": [
     {
-      "src": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f3b2.png",
-      "sizes": "72x72",
-      "type": "image/png"
+      "src": "./icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f3b2.svg",
+      "src": "./icon.png",
       "sizes": "512x512",
-      "type": "image/svg+xml"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
