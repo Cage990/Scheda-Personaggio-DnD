@@ -1,9 +1,9 @@
 // =========================================================================
-// MOTORE SCHEDA PERSONAGGIO D&D 5.5E (4 PAGINE) - COMPENDIO, POPUP & CLOUD
+// MOTORE SCHEDA PERSONAGGIO D&D 5.5E (4 PAGINE) - COMPENDIO INTEGRALE 2024
 // =========================================================================
 
 const ARCHIVE_STORAGE_KEY = 'dnd55e_characters_archive_v1';
-const RULES_CACHE_KEY = 'dnd55e_rules_cache_v2';
+const RULES_CACHE_KEY = 'dnd55e_rules_cache_v3';
 const DEFAULT_FIREBASE_URL = 'https://scheda-dnd-5-5e-default-rtdb.europe-west1.firebasedatabase.app';
 
 const XP_NEXT_LEVEL = {
@@ -107,27 +107,6 @@ const BUILTIN_FEATS_2024 = {
   }
 };
 
-// CATALOGO INTEGRATO BACKGROUND 2024 (CON AUTOCOMPILAZIONE TALENTO + ABILITÀ)
-const BUILTIN_BACKGROUNDS_2024 = {
-  accolito: { name: { it: 'Accolito', en: 'Acolyte' }, featKey: 'iniziato_magia', skills: ['insight', 'religion'], pageRef: 'PHB 2024 • Pag. 178' },
-  artigiano: { name: { it: 'Artigiano', en: 'Artisan' }, featKey: 'artigiano', skills: ['investigation', 'persuasion'], pageRef: 'PHB 2024 • Pag. 178' },
-  ciarlatano: { name: { it: 'Ciarlatano', en: 'Charlatan' }, featKey: 'abile', skills: ['deception', 'sleight_of_hand'], pageRef: 'PHB 2024 • Pag. 179' },
-  criminale: { name: { it: 'Criminale', en: 'Criminal' }, featKey: 'allerta', skills: ['sleight_of_hand', 'stealth'], pageRef: 'PHB 2024 • Pag. 179' },
-  intrattenitore: { name: { it: 'Intrattenitore', en: 'Entertainer' }, featKey: 'musicista', skills: ['acrobatics', 'performance'], pageRef: 'PHB 2024 • Pag. 180' },
-  contadino: { name: { it: 'Contadino', en: 'Farmer' }, featKey: 'robusto', skills: ['animal_handling', 'nature'], pageRef: 'PHB 2024 • Pag. 180' },
-  guardia: { name: { it: 'Guardia', en: 'Guard' }, featKey: 'allerta', skills: ['athletics', 'perception'], pageRef: 'PHB 2024 • Pag. 181' },
-  guida: { name: { it: 'Guida', en: 'Guide' }, featKey: 'iniziato_magia', skills: ['stealth', 'survival'], pageRef: 'PHB 2024 • Pag. 181' },
-  eremita: { name: { it: 'Eremita', en: 'Hermit' }, featKey: 'guaritore', skills: ['medicine', 'religion'], pageRef: 'PHB 2024 • Pag. 182' },
-  mercante: { name: { it: 'Mercante', en: 'Merchant' }, featKey: 'fortunato', skills: ['animal_handling', 'persuasion'], pageRef: 'PHB 2024 • Pag. 182' },
-  nobile: { name: { it: 'Nobile', en: 'Noble' }, featKey: 'abile', skills: ['history', 'persuasion'], pageRef: 'PHB 2024 • Pag. 183' },
-  sapiente: { name: { it: 'Sapiente', en: 'Sage' }, featKey: 'iniziato_magia', skills: ['arcana', 'history'], pageRef: 'PHB 2024 • Pag. 183' },
-  marinaio: { name: { it: 'Marinaio', en: 'Sailor' }, featKey: 'lottatore_taverna', skills: ['acrobatics', 'perception'], pageRef: 'PHB 2024 • Pag. 184' },
-  scriba: { name: { it: 'Scriba', en: 'Scribe' }, featKey: 'abile', skills: ['investigation', 'perception'], pageRef: 'PHB 2024 • Pag. 184' },
-  soldato: { name: { it: 'Soldato', en: 'Soldier' }, featKey: 'selvaggio_attaccante', skills: ['athletics', 'intimidation'], pageRef: 'PHB 2024 • Pag. 185' },
-  viandante: { name: { it: 'Viandante', en: 'Wayfarer' }, featKey: 'fortunato', skills: ['insight', 'stealth'], pageRef: 'PHB 2024 • Pag. 185' }
-};
-
-// DIZIONARIO INTERFACCIA IT / EN
 const I18N = {
   it: {
     appTitle: 'Scheda D&D 5.5e',
@@ -403,6 +382,7 @@ const BASE_CLASSES_55E = {
 function createEmptyCharData(lang = 'it', firebaseUrl = DEFAULT_FIREBASE_URL) {
   return {
     id: 'char_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    isPlaceholder: true,
     lang,
     firebaseUrl,
     updatedAt: new Date().toISOString(),
@@ -420,6 +400,8 @@ function createEmptyCharData(lang = 'it', firebaseUrl = DEFAULT_FIREBASE_URL) {
     inspiration: false,
     ac: 10,
     initiative: '+0',
+    vision: 'Normale',
+    size: 'Media',
     speed: '9 m',
     speedHour: '4,5 km',
     speedDay: '36 km',
@@ -428,6 +410,14 @@ function createEmptyCharData(lang = 'it', firebaseUrl = DEFAULT_FIREBASE_URL) {
     hpTemp: 0,
     hitDiceTotal: '1d8',
     hitDiceCurrent: '1',
+    languages: 'Comune + 2 linguaggi standard a scelta',
+    otherProficiencies: '',
+    prof_armor_light: false,
+    prof_armor_medium: false,
+    prof_armor_heavy: false,
+    prof_armor_shield: false,
+    prof_wp_simple: false,
+    prof_wp_martial: false,
     coin_cp: 0, coin_sp: 0, coin_ep: 0, coin_gp: 0, coin_pp: 0,
     proficiencies: {},
     spentPips: {},
@@ -446,6 +436,10 @@ let archiveState = { activeId: null, characters: {} };
 let charData = createEmptyCharData();
 let rulesDatabase = null;
 let activeModalContext = null;
+
+function getCompendium() {
+  return window.DND_COMPENDIUM_2024 || { species: {}, classes: {}, backgrounds: {} };
+}
 
 function getLang() {
   return charData.lang === 'en' ? 'en' : 'it';
@@ -469,8 +463,8 @@ function makeItemId(prefix = 'it') {
 
 function getMergedFeatsCatalog() {
   return {
-    ...BUILTIN_FEATS_2024,
-    ...(rulesDatabase && rulesDatabase.feats ? rulesDatabase.feats : {})
+    ...(rulesDatabase && rulesDatabase.feats ? rulesDatabase.feats : {}),
+    ...BUILTIN_FEATS_2024
   };
 }
 
@@ -500,7 +494,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // =========================================================================
-// COMPENDIO FIREBASE + CATALOGO INTEGRATO
+// COMPENDIO INTEGRALE + FIREBASE
 // =========================================================================
 function loadCachedRulesDatabase() {
   try {
@@ -526,55 +520,40 @@ async function fetchRulesDatabaseSilently() {
 }
 
 function populateDatalistsFromFirebase() {
-  // 1. Talenti (sempre popolati da BUILTIN_FEATS_2024 + Firebase)
+  const comp = getCompendium();
+
+  // 1. Talenti
   const featList = document.getElementById('list-feats');
   const mergedFeats = getMergedFeatsCatalog();
   if (featList) {
     featList.innerHTML = Object.values(mergedFeats)
-      .map(f => {
-        const fName = getLocalizedLabel(f.name);
-        return `<option value="${fName}">`;
-      }).join('');
+      .map(f => `<option value="${getLocalizedLabel(f.name)}">`).join('');
   }
 
-  // 2. Background (BUILTIN_BACKGROUNDS_2024 + Firebase)
+  // 2. Background (Compendio completo 16 background 2024)
   const bgList = document.getElementById('list-backgrounds');
-  const mergedBgs = { ...BUILTIN_BACKGROUNDS_2024, ...(rulesDatabase?.backgrounds || {}) };
+  const mergedBgs = { ...(rulesDatabase?.backgrounds || {}), ...(comp.backgrounds || {}) };
   if (bgList) {
     bgList.innerHTML = Object.values(mergedBgs)
       .map(b => `<option value="${getLocalizedLabel(b.name)}">`).join('');
   }
 
-  if (!rulesDatabase) return;
-
-  // 3. Specie
+  // 3. Specie (Compendio completo 10 specie 2024)
   const spList = document.getElementById('list-species');
-  if (spList && rulesDatabase.species) {
-    spList.innerHTML = Object.values(rulesDatabase.species)
+  const mergedSpecies = { ...(rulesDatabase?.species || {}), ...(comp.species || {}) };
+  if (spList) {
+    spList.innerHTML = Object.values(mergedSpecies)
       .map(s => `<option value="${getLocalizedLabel(s.name)}">`).join('');
   }
 
-  // 4. Armi
-  const wpList = document.getElementById('list-weapons');
-  if (wpList && rulesDatabase.weapons) {
-    wpList.innerHTML = Object.values(rulesDatabase.weapons)
-      .map(w => `<option value="${getLocalizedLabel(w.name)}">`).join('');
-  }
-
-  // 5. Oggetti & Armature
-  const itList = document.getElementById('list-items');
-  if (itList && rulesDatabase.items) {
-    itList.innerHTML = Object.values(rulesDatabase.items)
-      .map(it => `<option value="${getLocalizedLabel(it.name)}">`).join('');
-  }
-
-  // 6. Privilegi di Classe & Sottoclasse
+  // 4. Privilegi di Classe & Sottoclasse (Compendio completo + Firebase)
   const cfList = document.getElementById('list-class-features');
   const allAbilList = document.getElementById('list-all-abilities');
   const collectedNames = new Set();
 
-  if (rulesDatabase.classes) {
-    Object.values(rulesDatabase.classes).forEach(cls => {
+  [rulesDatabase?.classes, comp.classes].forEach(sourceCls => {
+    if (!sourceCls) return;
+    Object.values(sourceCls).forEach(cls => {
       Object.values(cls.features || {}).forEach(arr => {
         if (Array.isArray(arr)) arr.forEach(f => collectedNames.add(getLocalizedLabel(f.name)));
       });
@@ -584,13 +563,29 @@ function populateDatalistsFromFirebase() {
         });
       });
     });
-  }
+  });
 
   if (cfList) cfList.innerHTML = Array.from(collectedNames).map(n => `<option value="${n}">`).join('');
   if (allAbilList) {
     const featNames = Object.values(mergedFeats).map(f => getLocalizedLabel(f.name));
     const combined = Array.from(new Set([...collectedNames, ...featNames]));
     allAbilList.innerHTML = combined.map(n => `<option value="${n}">`).join('');
+  }
+
+  if (!rulesDatabase) return;
+
+  // 5. Armi
+  const wpList = document.getElementById('list-weapons');
+  if (wpList && rulesDatabase.weapons) {
+    wpList.innerHTML = Object.values(rulesDatabase.weapons)
+      .map(w => `<option value="${getLocalizedLabel(w.name)}">`).join('');
+  }
+
+  // 6. Oggetti & Armature
+  const itList = document.getElementById('list-items');
+  if (itList && rulesDatabase.items) {
+    itList.innerHTML = Object.values(rulesDatabase.items)
+      .map(it => `<option value="${getLocalizedLabel(it.name)}">`).join('');
   }
 
   // 7. Incantesimi
@@ -648,7 +643,7 @@ function openManualInfoModal({
     }
     if (customTextarea) customTextarea.hidden = true;
     if (saveBtn) saveBtn.hidden = true;
-    if (footerNote) footerNote.textContent = 'Testo ufficiale di consultazione • Sola lettura';
+    if (footerNote) footerNote.textContent = 'Testo ufficiale del Manuale 2024 • Sola lettura';
     activeModalContext = null;
   } else {
     if (readOnlyBox) readOnlyBox.hidden = true;
@@ -684,8 +679,8 @@ function saveManualInfoModal() {
 function renderAllStructuredSections() {
   renderWeaponsList();
   renderInventoryList();
-  renderGenericStructuredList('racialTraitsList', 'racial-traits-container', 'RAZZA / SPECIE');
-  renderGenericStructuredList('classFeaturesList', 'class-features-container', 'PRIVILEGIO DI CLASSE');
+  renderGenericStructuredList('racialTraitsList', 'racial-traits-container', 'TRATTO DI SPECIE 2024');
+  renderGenericStructuredList('classFeaturesList', 'class-features-container', 'PRIVILEGIO DI CLASSE 2024');
   renderGenericStructuredList('featsList', 'feats-container', 'TALENTO 2024');
   renderQuickRefList();
 }
@@ -1091,6 +1086,32 @@ function findFeatInCatalog(query) {
   ) || null;
 }
 
+function findOfficialRuleTextByTitle(title) {
+  const q = (title || '').trim().toLowerCase();
+  if (!q) return null;
+  const comp = getCompendium();
+
+  // Cerca nei talenti
+  const feat = findFeatInCatalog(q);
+  if (feat) return { desc: getLocalizedLabel(feat.desc), pageRef: feat.pageRef };
+
+  // Cerca nei tratti di specie
+  for (const sp of Object.values(comp.species || {})) {
+    const tr = (sp.traitsList || []).find(item => item.name.toLowerCase() === q || item.name.toLowerCase().startsWith(q));
+    if (tr) return { desc: tr.desc, pageRef: tr.pageRef };
+  }
+
+  // Cerca nei privilegi di classe
+  for (const cls of Object.values(comp.classes || {})) {
+    for (const arr of Object.values(cls.features || {})) {
+      const f = (arr || []).find(item => item.name.toLowerCase() === q || item.name.toLowerCase().startsWith(q));
+      if (f) return { desc: f.desc, pageRef: f.pageRef };
+    }
+  }
+
+  return null;
+}
+
 function renderGenericStructuredList(listKey, containerId, badgeLabel) {
   const container = document.getElementById(containerId);
   if (!container) return;
@@ -1107,7 +1128,7 @@ function renderGenericStructuredList(listKey, containerId, badgeLabel) {
         ${shortTag ? `<span class="struct-item-tag">${escapeHtml(shortTag)}</span>` : ''}
       </div>
       <div class="row-actions-pair">
-        <button type="button" class="info-i-btn" title="Consulta regola completa dal manuale">i</button>
+        <button type="button" class="info-i-btn" title="Consulta regola integrale dal manuale">i</button>
         <button type="button" class="remove-x-btn" title="Rimuovi voce">×</button>
       </div>
     `;
@@ -1118,14 +1139,15 @@ function renderGenericStructuredList(listKey, containerId, badgeLabel) {
     });
 
     card.querySelector('.info-i-btn').addEventListener('click', () => {
-      const liveFeat = listKey === 'featsList' ? findFeatInCatalog(entry.name) : null;
-      const isOfficial = Boolean(liveFeat || entry.isOfficial || entry.autoGenerated);
+      // Cerca sempre prima il testo integrale ufficiale dal Compendio 2024
+      const liveRule = findOfficialRuleTextByTitle(entry.name);
+      const isOfficial = Boolean(liveRule || entry.isOfficial || entry.autoGenerated);
       openManualInfoModal({
         badge: badgeLabel,
         title: entry.name,
-        pageRef: liveFeat ? liveFeat.pageRef : (entry.pageRef || (isOfficial ? 'Manuale del Giocatore 2024 (PHB)' : 'Voce Personalizzata')),
+        pageRef: liveRule ? liveRule.pageRef : (entry.pageRef || (isOfficial ? 'Manuale del Giocatore 2024 (PHB)' : 'Voce Personalizzata')),
         meta: entry.source || '',
-        desc: liveFeat ? getLocalizedLabel(liveFeat.desc) : (entry.desc || ''),
+        desc: liveRule ? liveRule.desc : (entry.desc || ''),
         isOfficial,
         onSaveCustom: (newDesc) => {
           entry.desc = newDesc;
@@ -1187,14 +1209,14 @@ function renderQuickRefList() {
     });
 
     card.querySelector('.info-i-btn').addEventListener('click', () => {
-      const liveFeat = findFeatInCatalog(entry.name);
-      const isOfficial = Boolean(liveFeat || entry.isOfficial || entry.autoGenerated);
+      const liveRule = findOfficialRuleTextByTitle(entry.name);
+      const isOfficial = Boolean(liveRule || entry.isOfficial || entry.autoGenerated);
       openManualInfoModal({
         badge: 'RIFERIMENTO RAPIDO',
         title: entry.name,
-        pageRef: liveFeat ? liveFeat.pageRef : (entry.pageRef || (isOfficial ? 'Manuale del Giocatore 2024 (PHB)' : 'Voce Personalizzata')),
+        pageRef: liveRule ? liveRule.pageRef : (entry.pageRef || (isOfficial ? 'Manuale del Giocatore 2024 (PHB)' : 'Voce Personalizzata')),
         meta: entry.usesLabel || '',
-        desc: liveFeat ? getLocalizedLabel(liveFeat.desc) : (entry.desc || ''),
+        desc: liveRule ? liveRule.desc : (entry.desc || ''),
         isOfficial,
         onSaveCustom: (newDesc) => {
           entry.desc = newDesc;
@@ -1219,21 +1241,35 @@ function addManualRacialTrait() {
   if (!q) return;
 
   if (!Array.isArray(charData.racialTraitsList)) charData.racialTraitsList = [];
-  const foundSp = rulesDatabase?.species
-    ? Object.values(rulesDatabase.species).find(s => getLocalizedLabel(s.name).toLowerCase() === q.toLowerCase())
-    : null;
+  const comp = getCompendium();
+  const foundSp = Object.values(comp.species || {}).find(s => getLocalizedLabel(s.name).toLowerCase() === q.toLowerCase());
 
-  charData.racialTraitsList.push({
-    id: makeItemId('rt'),
-    isOfficial: Boolean(foundSp),
-    pageRef: foundSp ? (foundSp.pageRef || 'Manuale del Giocatore 2024 (PHB) • Pag. 184–197') : 'Tratto Personalizzato',
-    name: foundSp ? getLocalizedLabel(foundSp.name) : q,
-    shortTag: foundSp ? 'Specie 2024' : 'Custom',
-    source: 'Razza / Specie',
-    desc: foundSp ? getLocalizedLabel(foundSp.traits) : 'Tratto razziale personalizzato.'
-  });
+  if (foundSp && Array.isArray(foundSp.traitsList)) {
+    foundSp.traitsList.forEach(tr => {
+      charData.racialTraitsList.push({
+        id: makeItemId('rt'),
+        isOfficial: true,
+        pageRef: tr.pageRef,
+        name: tr.name,
+        shortTag: getLocalizedLabel(foundSp.name),
+        source: `Specie: ${getLocalizedLabel(foundSp.name)}`,
+        desc: tr.desc
+      });
+    });
+  } else {
+    charData.racialTraitsList.push({
+      id: makeItemId('rt'),
+      isOfficial: false,
+      pageRef: 'Tratto Personalizzato',
+      name: q,
+      shortTag: 'Custom',
+      source: 'Razza / Specie',
+      desc: 'Tratto razziale personalizzato.'
+    });
+  }
+
   if (input) input.value = '';
-  renderGenericStructuredList('racialTraitsList', 'racial-traits-container', 'RAZZA / SPECIE');
+  renderGenericStructuredList('racialTraitsList', 'racial-traits-container', 'TRATTO DI SPECIE 2024');
   saveToLocalStorage();
 }
 
@@ -1243,29 +1279,19 @@ function addManualClassFeature() {
   if (!q) return;
 
   if (!Array.isArray(charData.classFeaturesList)) charData.classFeaturesList = [];
-  let matchedFeat = null;
-  if (rulesDatabase?.classes) {
-    Object.values(rulesDatabase.classes).forEach(cls => {
-      Object.values(cls.features || {}).forEach(arr => {
-        if (Array.isArray(arr)) {
-          const f = arr.find(item => getLocalizedLabel(item.name).toLowerCase() === q.toLowerCase());
-          if (f) matchedFeat = f;
-        }
-      });
-    });
-  }
+  const liveRule = findOfficialRuleTextByTitle(q);
 
   charData.classFeaturesList.push({
     id: makeItemId('cf'),
-    isOfficial: Boolean(matchedFeat),
-    pageRef: matchedFeat ? (matchedFeat.pageRef || 'Manuale del Giocatore 2024 (PHB) • Cap. 3') : 'Privilegio Personalizzato',
-    name: matchedFeat ? getLocalizedLabel(matchedFeat.name) : q,
-    shortTag: matchedFeat ? 'Classe 2024' : 'Custom',
+    isOfficial: Boolean(liveRule),
+    pageRef: liveRule ? liveRule.pageRef : 'Privilegio Personalizzato',
+    name: q,
+    shortTag: liveRule ? 'Manuale 2024' : 'Custom',
     source: 'Privilegio di Classe',
-    desc: matchedFeat ? getLocalizedLabel(matchedFeat.desc) : 'Privilegio di classe personalizzato.'
+    desc: liveRule ? liveRule.desc : 'Privilegio di classe personalizzato.'
   });
   if (input) input.value = '';
-  renderGenericStructuredList('classFeaturesList', 'class-features-container', 'PRIVILEGIO DI CLASSE');
+  renderGenericStructuredList('classFeaturesList', 'class-features-container', 'PRIVILEGIO DI CLASSE 2024');
   saveToLocalStorage();
 }
 
@@ -1297,17 +1323,17 @@ function addManualQuickRef() {
   if (!q) return;
 
   if (!Array.isArray(charData.quickRefList)) charData.quickRefList = [];
-  const foundFeat = findFeatInCatalog(q);
+  const liveRule = findOfficialRuleTextByTitle(q);
 
   charData.quickRefList.push({
     id: makeItemId('qr'),
-    isOfficial: Boolean(foundFeat),
-    pageRef: foundFeat ? foundFeat.pageRef : 'Risorsa Personalizzata',
-    name: foundFeat ? getLocalizedLabel(foundFeat.name) : q,
+    isOfficial: Boolean(liveRule),
+    pageRef: liveRule ? liveRule.pageRef : 'Risorsa Personalizzata',
+    name: q,
     usesLabel: 'Riposo',
     maxUses: 2,
     usedFlags: [false, false],
-    desc: foundFeat ? getLocalizedLabel(foundFeat.desc) : 'Abilità o risorsa in riferimento rapido.'
+    desc: liveRule ? liveRule.desc : 'Abilità o risorsa in riferimento rapido.'
   });
   if (input) input.value = '';
   renderQuickRefList();
@@ -1315,18 +1341,51 @@ function addManualQuickRef() {
 }
 
 // =========================================================================
-// AUTOCOMPILAZIONE DA CLASSE, SOTTOCLASSE, RAZZA E BACKGROUND (IMMEDIATA)
+// AUTOCOMPILAZIONE COMPLETA: CLASSE, SOTTOCLASSE, SPECIE, BACKGROUND, LINGUAGGI
 // =========================================================================
 function syncClassFeaturesFromRules(classKey, subKey, lvl) {
-  if (!rulesDatabase?.classes?.[classKey]) return;
-  const clsData = rulesDatabase.classes[classKey];
+  const comp = getCompendium();
+  const compCls = comp.classes?.[classKey];
+  const fbCls = rulesDatabase?.classes?.[classKey];
+  if (!compCls && !fbCls) return;
 
+  // 1. Autocompila Competenze in Armature, Armi e Strumenti della Classe
+  if (compCls?.armorProfs) {
+    charData.prof_armor_light = Boolean(compCls.armorProfs.light);
+    charData.prof_armor_medium = Boolean(compCls.armorProfs.medium);
+    charData.prof_armor_heavy = Boolean(compCls.armorProfs.heavy);
+    charData.prof_armor_shield = Boolean(compCls.armorProfs.shield);
+  }
+  if (compCls?.weaponProfs) {
+    charData.prof_wp_simple = Boolean(compCls.weaponProfs.simple);
+    charData.prof_wp_martial = Boolean(compCls.weaponProfs.martial);
+  }
+
+  // Aggiorna strumenti/linguaggi speciali di classe
+  if (compCls?.extraTools) {
+    const existing = charData.otherProficiencies || '';
+    if (!existing.includes(compCls.extraTools)) {
+      charData.otherProficiencies = existing ? `${compCls.extraTools}\n${existing}` : compCls.extraTools;
+    }
+  }
+  if (compCls?.extraLanguages) {
+    const existingLang = charData.languages || '';
+    if (!existingLang.includes(compCls.extraLanguages)) {
+      charData.languages = existingLang ? `${existingLang}, ${compCls.extraLanguages}` : compCls.extraLanguages;
+    }
+  }
+
+  populateFormFromData();
+
+  // 2. Autocompila Privilegi di Classe e Sottoclasse (dando priorità ai testi integrali del Compendio 2024)
   charData.classFeaturesList = (charData.classFeaturesList || []).filter(item => !item.autoGenerated);
   charData.quickRefList = (charData.quickRefList || []).filter(item => !item.autoGenerated);
 
-  const pushFeature = (f, shortTag, sourceTag, pageRef) => {
+  const pushFeature = (f, shortTag, sourceTag, defaultPage) => {
     const fName = getLocalizedLabel(f.name);
     const fDesc = getLocalizedLabel(f.desc);
+    const pageRef = f.pageRef || defaultPage;
+
     charData.classFeaturesList.push({
       id: makeItemId('cf'),
       autoGenerated: true,
@@ -1354,75 +1413,101 @@ function syncClassFeaturesFromRules(classKey, subKey, lvl) {
     }
   };
 
-  if (clsData.features) {
-    Object.entries(clsData.features).forEach(([fLvl, feats]) => {
+  // Unisce i livelli dal Compendio integrale 2024 e da Firebase
+  const allLevels = new Set([
+    ...Object.keys(compCls?.features || {}),
+    ...Object.keys(fbCls?.features || {})
+  ].map(Number).sort((a, b) => a - b));
+
+  allLevels.forEach(fLvl => {
+    if (fLvl > lvl) return;
+    const compFeats = compCls?.features?.[fLvl] || [];
+    const fbFeats = fbCls?.features?.[String(fLvl)] || [];
+    const seen = new Set();
+
+    compFeats.forEach(f => {
+      seen.add(getLocalizedLabel(f.name).toLowerCase());
+      pushFeature(f, `Liv. ${fLvl}`, `Classe Liv. ${fLvl}`, compCls.pageRef);
+    });
+    fbFeats.forEach(f => {
+      const n = getLocalizedLabel(f.name).toLowerCase();
+      if (!seen.has(n)) {
+        pushFeature(f, `Liv. ${fLvl}`, `Classe Liv. ${fLvl}`, 'Manuale del Giocatore 2024 (PHB) • Cap. 3');
+      }
+    });
+  });
+
+  if (subKey && fbCls?.subclasses?.[subKey]?.features) {
+    Object.entries(fbCls.subclasses[subKey].features).forEach(([fLvl, feats]) => {
       if (parseInt(fLvl, 10) <= lvl && Array.isArray(feats)) {
-        feats.forEach(f => pushFeature(f, `Liv. ${fLvl}`, `Classe Liv. ${fLvl}`, f.pageRef || 'Manuale del Giocatore 2024 (PHB) • Cap. 3'));
+        feats.forEach(f => pushFeature(f, `Sottocl. ${fLvl}`, `Sottoclasse Liv. ${fLvl}`, 'Manuale del Giocatore 2024 (PHB) • Cap. 3'));
       }
     });
   }
 
-  if (subKey && clsData.subclasses?.[subKey]?.features) {
-    Object.entries(clsData.subclasses[subKey].features).forEach(([fLvl, feats]) => {
-      if (parseInt(fLvl, 10) <= lvl && Array.isArray(feats)) {
-        feats.forEach(f => pushFeature(f, `Sottocl. ${fLvl}`, `Sottoclasse Liv. ${fLvl}`, f.pageRef || 'Manuale del Giocatore 2024 (PHB) • Cap. 3'));
-      }
-    });
-  }
-
-  renderGenericStructuredList('classFeaturesList', 'class-features-container', 'PRIVILEGIO DI CLASSE');
+  renderGenericStructuredList('classFeaturesList', 'class-features-container', 'PRIVILEGIO DI CLASSE 2024');
   renderQuickRefList();
 }
 
 function handleSpeciesAutoFill(speciesText) {
   if (!speciesText) return;
   const q = speciesText.trim().toLowerCase();
-  const found = rulesDatabase?.species
-    ? Object.values(rulesDatabase.species).find(s =>
-        (s.name?.it || '').toLowerCase() === q || (s.name?.en || '').toLowerCase() === q
-      )
-    : null;
+  const comp = getCompendium();
 
-  if (found) {
-    if (found.speed) {
-      charData.speed = found.speed;
-      const speedEl = document.getElementById('input-speed');
-      if (speedEl) speedEl.value = found.speed;
-    }
+  const found = Object.values(comp.species || {}).find(s =>
+    (s.name?.it || '').toLowerCase() === q || (s.name?.en || '').toLowerCase() === q
+  );
+  if (!found) return;
 
-    charData.racialTraitsList = (charData.racialTraitsList || []).filter(item => !item.autoGenerated);
+  // Aggiorna Velocità, Visione, Taglia e Linguaggi su Pagina 1 e Pagina 2
+  if (found.speed) {
+    charData.speed = found.speed;
+    const speedEl = document.getElementById('input-speed');
+    if (speedEl) speedEl.value = found.speed;
+  }
+  if (found.vision) {
+    charData.vision = found.vision;
+    const visEl = document.getElementById('input-vision');
+    if (visEl) visEl.value = found.vision;
+  }
+  if (found.size) {
+    charData.size = found.size;
+  }
+  if (found.languages) {
+    charData.languages = found.languages;
+  }
+
+  populateFormFromData();
+
+  // Scompone e aggiunge ogni singolo tratto razziale della Specie (con descrizione integrale e pagina!)
+  charData.racialTraitsList = (charData.racialTraitsList || []).filter(item => !item.autoGenerated);
+  (found.traitsList || []).forEach(tr => {
     charData.racialTraitsList.push({
       id: makeItemId('rt'),
       autoGenerated: true,
       isOfficial: true,
-      pageRef: found.pageRef || 'Manuale del Giocatore 2024 (PHB) • Pag. 184–197',
-      name: getLocalizedLabel(found.name),
-      shortTag: `Vel. ${found.speed || '9 m'}`,
-      source: `Specie • Velocità: ${found.speed || '9 m'}`,
-      desc: getLocalizedLabel(found.traits)
+      pageRef: tr.pageRef || found.pageRef,
+      name: tr.name,
+      shortTag: getLocalizedLabel(found.name),
+      source: `Specie: ${getLocalizedLabel(found.name)} • Vel. ${found.speed}`,
+      desc: tr.desc
     });
+  });
 
-    renderGenericStructuredList('racialTraitsList', 'racial-traits-container', 'RAZZA / SPECIE');
-  }
+  renderGenericStructuredList('racialTraitsList', 'racial-traits-container', 'TRATTO DI SPECIE 2024');
 }
 
 function handleBackgroundAutoFill(bgText) {
   if (!bgText) return;
   const q = bgText.trim().toLowerCase();
+  const comp = getCompendium();
 
-  // Cerca prima nel catalogo integrato, poi in Firebase
-  const builtinBg = Object.values(BUILTIN_BACKGROUNDS_2024).find(b =>
+  const found = Object.values(comp.backgrounds || {}).find(b =>
     (b.name?.it || '').toLowerCase() === q || (b.name?.en || '').toLowerCase() === q
   );
-  const fbBg = rulesDatabase?.backgrounds
-    ? Object.values(rulesDatabase.backgrounds).find(b =>
-        (b.name?.it || '').toLowerCase() === q || (b.name?.en || '').toLowerCase() === q
-      )
-    : null;
-
-  const found = builtinBg || fbBg;
   if (!found) return;
 
+  // 1. Abilità del Background
   if (Array.isArray(found.skills)) {
     found.skills.forEach(sk => {
       const key = `skill_${sk}`;
@@ -1434,10 +1519,18 @@ function handleBackgroundAutoFill(bgText) {
     });
   }
 
-  const featLookup = found.featKey ? BUILTIN_FEATS_2024[found.featKey] : (found.feat ? findFeatInCatalog(found.feat) : null);
-  const featTitle = featLookup ? getLocalizedLabel(featLookup.name) : (found.feat || '');
+  // 2. Strumento del Background
+  if (found.tool) {
+    const existing = charData.otherProficiencies || '';
+    if (!existing.includes(found.tool)) {
+      charData.otherProficiencies = existing ? `${existing}\n${found.tool} (${getLocalizedLabel(found.name)})` : `${found.tool} (${getLocalizedLabel(found.name)})`;
+      populateFormFromData();
+    }
+  }
 
-  if (featTitle) {
+  // 3. Talento di Origine del Background
+  const featLookup = found.featKey ? BUILTIN_FEATS_2024[found.featKey] : null;
+  if (featLookup) {
     if (!Array.isArray(charData.featsList)) charData.featsList = [];
     charData.featsList = charData.featsList.filter(item => !item.autoGenerated);
 
@@ -1445,11 +1538,11 @@ function handleBackgroundAutoFill(bgText) {
       id: makeItemId('ft'),
       autoGenerated: true,
       isOfficial: true,
-      pageRef: featLookup ? featLookup.pageRef : (found.pageRef || 'Manuale del Giocatore 2024 (PHB) • Cap. 4'),
-      name: featTitle,
+      pageRef: featLookup.pageRef,
+      name: getLocalizedLabel(featLookup.name),
       shortTag: `Origine • ${getLocalizedLabel(found.name)}`,
-      source: `Talento di Origine conferito da ${getLocalizedLabel(found.name)}`,
-      desc: featLookup ? getLocalizedLabel(featLookup.desc) : `Talento conferito dal background ${getLocalizedLabel(found.name)}.`
+      source: `Talento di Origine (${getLocalizedLabel(found.name)})`,
+      desc: getLocalizedLabel(featLookup.desc)
     });
     renderGenericStructuredList('featsList', 'feats-container', 'TALENTO 2024');
   }
@@ -2013,10 +2106,10 @@ function bindEvents() {
     if (e.target.id === 'manual-info-modal') closeManualInfoModal();
   });
 
-  // Autocompilazione Specie & Background (sia su input che su change!)
+  // Autocompilazione Specie & Background (sia su input che su change)
   const speciesInput = document.getElementById('input-species');
   if (speciesInput) {
-    speciesInput.addEventListener('input', (e) => handleSpeciesAutoFill(e.target.value));
+    speciesInput.addEventListener('input', (e) => { handleSpeciesAutoFill(e.target.value); recalculateAll(); });
     speciesInput.addEventListener('change', (e) => { handleSpeciesAutoFill(e.target.value); saveAndRecalc(); });
   }
 
@@ -2047,6 +2140,7 @@ function bindEvents() {
     const newClass = e.target.value;
     charData.charClass = newClass;
     charData.charSubclass = '';
+    charData.isPlaceholder = false;
     populateSubclassDropdown(newClass, '');
     applyClassDefaults(newClass, '');
     saveAndRecalc();
@@ -2055,6 +2149,7 @@ function bindEvents() {
   document.getElementById('select-subclass')?.addEventListener('change', (e) => {
     const newSub = e.target.value;
     charData.charSubclass = newSub;
+    charData.isPlaceholder = false;
     applyClassDefaults(charData.charClass || '', newSub);
     saveAndRecalc();
   });
@@ -2083,6 +2178,7 @@ function bindEvents() {
       const field = e.target.dataset.field;
       const val = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
       charData[field] = val;
+      if (val) charData.isPlaceholder = false;
 
       if (field === 'charName' || field === 'charLevel') refreshCharacterSelector();
       if (field === 'score_dex' || field === 'score_con' || field === 'score_wis') {
@@ -2164,14 +2260,19 @@ function refreshCharacterSelector() {
   const lang = getLang();
   selector.innerHTML = '';
 
-  Object.values(archiveState.characters).forEach(c => {
+  const allChars = Object.values(archiveState.characters);
+  allChars.forEach(c => {
     const opt = document.createElement('option');
     opt.value = c.id;
-    const name = (c.charName && c.charName.trim()) ? c.charName.trim() : (lang === 'en' ? 'Unnamed Hero' : 'Personaggio Senza Nome');
-    const clsObj = BASE_CLASSES_55E[c.charClass];
-    const clsLabel = clsObj ? ` • ${clsObj.label[lang]}` : '';
-    const lvl = c.charLevel || 1;
-    opt.textContent = `${name} (Lv.${lvl}${clsLabel})`;
+    if (c.isPlaceholder && allChars.length === 1 && !c.charName && !c.charClass) {
+      opt.textContent = lang === 'en' ? '— Empty Sheet (No Saved Hero) —' : '— Scheda Vuota (Nessun PG salvato) —';
+    } else {
+      const name = (c.charName && c.charName.trim()) ? c.charName.trim() : (lang === 'en' ? 'Unnamed Hero' : 'Personaggio Senza Nome');
+      const clsObj = BASE_CLASSES_55E[c.charClass];
+      const clsLabel = clsObj ? ` • ${clsObj.label[lang]}` : '';
+      const lvl = c.charLevel || 1;
+      opt.textContent = `${name} (Lv.${lvl}${clsLabel})`;
+    }
     if (c.id === charData.id) opt.selected = true;
     selector.appendChild(opt);
   });
@@ -2213,6 +2314,7 @@ function switchCharacter(targetId) {
 function createNewCharacter() {
   saveArchiveToStorage();
   const newChar = createEmptyCharData(getLang(), charData.firebaseUrl || DEFAULT_FIREBASE_URL);
+  newChar.isPlaceholder = false;
   charData = newChar;
   archiveState.activeId = newChar.id;
   archiveState.characters[newChar.id] = newChar;
@@ -2229,28 +2331,29 @@ function createNewCharacter() {
   scheduleCloudAutoSync();
 }
 
-function deleteCurrentCharacter() {
+async function deleteCurrentCharacter() {
   const lang = getLang();
   const totalCount = Object.keys(archiveState.characters).length;
   const name = (charData.charName && charData.charName.trim())
     ? charData.charName.trim()
-    : (lang === 'en' ? 'Unnamed Hero' : 'Personaggio Senza Nome');
+    : (lang === 'en' ? 'this sheet' : 'questa scheda');
 
   const msg = totalCount > 1
-    ? (lang === 'en' ? `Delete "${name}" permanently?` : `Eliminare definitivamente "${name}"?`)
-    : (lang === 'en' ? `Reset "${name}" and clear all fields?` : `Azzerare e svuotare la scheda di "${name}"?`);
+    ? (lang === 'en' ? `Delete "${name}" permanently from local & cloud?` : `Eliminare definitivamente "${name}" da locale e Cloud?`)
+    : (lang === 'en' ? `Clear "${name}" and remove it from Cloud?` : `Eliminare "${name}" e azzerare completamente la scheda?`);
 
   if (!window.confirm(msg)) return;
 
   const deletedId = charData.id;
   delete archiveState.characters[deletedId];
-  deleteCharacterFromCloud(deletedId);
+  await deleteCharacterFromCloud(deletedId);
 
   const remainingIds = Object.keys(archiveState.characters);
   if (remainingIds.length > 0) {
     switchCharacter(remainingIds[0]);
   } else {
     const freshChar = createEmptyCharData(lang, charData.firebaseUrl || DEFAULT_FIREBASE_URL);
+    freshChar.isPlaceholder = true;
     charData = freshChar;
     archiveState.activeId = freshChar.id;
     archiveState.characters = { [freshChar.id]: freshChar };
@@ -2264,12 +2367,11 @@ function deleteCurrentCharacter() {
     applyLanguage();
     recalculateAll();
     refreshCharacterSelector();
-    scheduleCloudAutoSync();
   }
 
   const status = document.getElementById('sync-status');
   if (status) {
-    status.textContent = lang === 'en' ? '🗑️ Character deleted' : '🗑️ Personaggio eliminato';
+    status.textContent = lang === 'en' ? '🗑️ Character permanently deleted' : '🗑️ Personaggio eliminato definitivamente';
   }
 }
 
@@ -2344,7 +2446,9 @@ function saveToLocalStorage() {
     const prefix = getLang() === 'en' ? 'Saved locally • ' : 'Salvato in locale • ';
     status.textContent = prefix + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   }
-  scheduleCloudAutoSync();
+  if (!charData.isPlaceholder) {
+    scheduleCloudAutoSync();
+  }
 }
 
 function populateFormFromData() {
@@ -2516,6 +2620,7 @@ async function importSmartPdf(e) {
       ...createEmptyCharData(imported.lang || getLang(), charData.firebaseUrl || DEFAULT_FIREBASE_URL),
       ...imported,
       id: newId,
+      isPlaceholder: false,
       updatedAt: new Date().toISOString()
     };
     archiveState.activeId = charData.id;
@@ -2544,14 +2649,14 @@ async function importSmartPdf(e) {
 let cloudSyncTimer = null;
 
 function scheduleCloudAutoSync() {
-  if (!charData.firebaseUrl) return;
+  if (!charData.firebaseUrl || charData.isPlaceholder) return;
   clearTimeout(cloudSyncTimer);
   cloudSyncTimer = setTimeout(() => pushActiveCharacterToCloud(true), 1500);
 }
 
 async function pushActiveCharacterToCloud(silent = false) {
   const baseUrl = charData.firebaseUrl;
-  if (!baseUrl || !charData.id) return;
+  if (!baseUrl || !charData.id || charData.isPlaceholder) return;
   const status = document.getElementById('sync-status');
   try {
     const res = await fetch(`${baseUrl}/characters/${encodeURIComponent(charData.id)}.json`, {
@@ -2590,7 +2695,7 @@ async function configureOrSyncFirebase() {
     const cloudChars = (await charsRes.json()) || {};
 
     Object.entries(cloudChars).forEach(([id, remoteChar]) => {
-      if (!remoteChar || typeof remoteChar !== 'object') return;
+      if (!remoteChar || typeof remoteChar !== 'object' || remoteChar.isPlaceholder) return;
       const localChar = archiveState.characters[id];
       if (!localChar || new Date(remoteChar.updatedAt || 0) > new Date(localChar.updatedAt || 0)) {
         archiveState.characters[id] = { ...createEmptyCharData('it', cleanUrl), ...remoteChar, id, firebaseUrl: cleanUrl };
@@ -2601,10 +2706,15 @@ async function configureOrSyncFirebase() {
       charData = { ...createEmptyCharData('it', cleanUrl), ...archiveState.characters[charData.id], firebaseUrl: cleanUrl };
     }
 
+    const payloadToPush = {};
+    Object.entries(archiveState.characters).forEach(([id, c]) => {
+      if (!c.isPlaceholder) payloadToPush[id] = c;
+    });
+
     await fetch(`${cleanUrl}/characters.json`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(archiveState.characters)
+      body: JSON.stringify(payloadToPush)
     });
 
     saveArchiveToStorage();
