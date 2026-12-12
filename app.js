@@ -30,6 +30,61 @@ const CLASS_BASE_SCORES_2024 = {
   mago:      { str: 8,  dex: 13, con: 14, int: 15, wis: 12, cha: 10 }
 };
 
+// Competenze (1) e Maestrie (2) consigliate per classe (PHB 2024)
+const CLASS_RECOMMENDED_SKILLS_2024 = {
+  barbaro: {
+    prof: ['athletics', 'perception', 'intimidation', 'survival'],
+    expLevel6: ['athletics', 'intimidation']
+  },
+  bardo: {
+    prof: ['performance', 'persuasion', 'deception', 'insight', 'acrobatics', 'perception'],
+    exp: ['persuasion', 'deception'],
+    expLevel6: ['insight', 'perception']
+  },
+  chierico: {
+    prof: ['insight', 'religion', 'medicine', 'perception'],
+    exp: []
+  },
+  druido: {
+    prof: ['nature', 'perception', 'survival', 'medicine'],
+    exp: []
+  },
+  guerriero: {
+    prof: ['athletics', 'perception', 'intimidation'],
+    exp: []
+  },
+  monaco: {
+    prof: ['acrobatics', 'stealth', 'insight', 'perception'],
+    exp: []
+  },
+  paladino: {
+    prof: ['athletics', 'persuasion', 'insight', 'religion'],
+    exp: []
+  },
+  ranger: {
+    prof: ['perception', 'stealth', 'survival', 'nature', 'athletics'],
+    exp: ['survival', 'stealth'],
+    expLevel6: ['perception', 'nature']
+  },
+  ladro: {
+    prof: ['stealth', 'sleight_of_hand', 'acrobatics', 'perception', 'investigation', 'deception'],
+    exp: ['stealth', 'sleight_of_hand'],
+    expLevel6: ['acrobatics', 'perception']
+  },
+  stregone: {
+    prof: ['arcana', 'persuasion', 'deception', 'insight'],
+    exp: []
+  },
+  warlock: {
+    prof: ['arcana', 'deception', 'intimidation', 'investigation'],
+    exp: []
+  },
+  mago: {
+    prof: ['arcana', 'investigation', 'history', 'insight'],
+    exp: []
+  }
+};
+
 function toNameString(val, lang = 'it') {
   if (typeof val === 'string') return val.trim();
   if (val && typeof val === 'object') {
@@ -293,6 +348,7 @@ function createDefaultCharacterData(name = 'Personaggio Senza Nome') {
     xp: 0,
     inspiration: false,
     scoresAutoAppliedFor: '',
+    skillsAutoAppliedFor: '',
     score_str: 10, score_dex: 10, score_con: 10,
     score_int: 10, score_wis: 10, score_cha: 10,
     prof_save_str: 0, prof_save_dex: 0, prof_save_con: 0,
@@ -802,7 +858,6 @@ function buildCombatQuickRef(clsKey, subKey, lvl, classFeats, subFeats) {
   const items = [];
   const cLow = (clsKey || '').toLowerCase();
 
-  // Aggiunge i privilegi di classe/sottoclasse più rilevanti in combattimento fino al livello attuale
   const combatKeywords = [
     'attacco furtivo', 'azione scaltra', 'mira stabile', 'schivata prodigiosa', 'colpo scaltro',
     'ira', 'frenesia', 'attacco irruento', 'attacco extra',
@@ -831,7 +886,6 @@ function buildCombatQuickRef(clsKey, subKey, lvl, classFeats, subFeats) {
     }
   });
 
-  // Se la lista è ancora corta per quel livello, integra con i tratti di classe sbloccati
   if (items.length < 3 && Array.isArray(classFeats)) {
     classFeats.slice(0, 4).forEach((f) => {
       if (!items.some((x) => x.name.toLowerCase() === f.name.toLowerCase())) {
@@ -853,9 +907,9 @@ function buildCombatQuickRef(clsKey, subKey, lvl, classFeats, subFeats) {
 }
 
 // ============================================================================
-// AUTOCOMPILAZIONE DA COMPENDIO 2024 (CLASSE, SOTTOCLASSE, LIVELLO, SPECIE, BG)
+// AUTOCOMPILAZIONE DA COMPENDIO 2024 (STATS, COMPETENZE, MAESTRIE, PF, TRATTI)
 // ============================================================================
-function applyClassPresetStatsIfNeeded(clsKey, lvl, clsObj) {
+function applyClassPresetStatsAndSkills(clsKey, lvl, clsObj) {
   const cLow = (clsKey || '').toLowerCase();
   const baseScores = CLASS_BASE_SCORES_2024[cLow];
   const allAreDefault10 = ['str', 'dex', 'con', 'int', 'wis', 'cha'].every(
@@ -871,6 +925,34 @@ function applyClassPresetStatsIfNeeded(clsKey, lvl, clsObj) {
       }
     });
     state.scoresAutoAppliedFor = cLow;
+  }
+
+  // Applica Competenze (1) e Maestrie (2) consigliate dalla classe e dal livello
+  const skillCfg = CLASS_RECOMMENDED_SKILLS_2024[cLow];
+  if (skillCfg) {
+    const allSkillsZero = ALL_SKILLS.every((sk) => (parseInt(state[`skill_${sk}`], 10) || 0) === 0);
+    if (allSkillsZero || state.skillsAutoAppliedFor !== `${cLow}_${lvl}`) {
+      ALL_SKILLS.forEach((sk) => {
+        state[`skill_${sk}`] = 0;
+      });
+      (skillCfg.prof || []).forEach((sk) => {
+        state[`skill_${sk}`] = 1;
+      });
+      (skillCfg.exp || []).forEach((sk) => {
+        state[`skill_${sk}`] = 2;
+      });
+      if (lvl >= 6 && Array.isArray(skillCfg.expLevel6)) {
+        skillCfg.expLevel6.forEach((sk) => {
+          state[`skill_${sk}`] = 2;
+        });
+      }
+      state.skillsAutoAppliedFor = `${cLow}_${lvl}`;
+
+      document.querySelectorAll('.prof-dot[data-prof-field^="skill_"]').forEach((btn) => {
+        const pf = btn.dataset.profField;
+        btn.dataset.state = String(parseInt(state[pf], 10) || 0);
+      });
+    }
   }
 
   // Calcolo PF base consigliato in base al dado vita della classe e al livello
@@ -899,7 +981,7 @@ function syncClassFeaturesFromCompendium() {
   }
 
   const clsObj = resolved.data;
-  applyClassPresetStatsIfNeeded(resolved.key, lvl, clsObj);
+  applyClassPresetStatsAndSkills(resolved.key, lvl, clsObj);
 
   if (clsObj.hitDie) {
     state.hitDiceTotal = `${lvl}${clsObj.hitDie}`;
@@ -975,7 +1057,6 @@ function syncClassFeaturesFromCompendium() {
     return true;
   });
 
-  // Aggiorna automaticamente il Riferimento Rapido in battaglia preservando le voci manuali
   const manualQuickRef = toArraySafe(state.quickRefList).filter((q) => !q.isAutoCombat);
   const autoQuickRef = buildCombatQuickRef(resolved.key, subKey, lvl, manualFeatures, subFeatures);
   state.quickRefList = [...autoQuickRef, ...manualQuickRef];
@@ -1411,8 +1492,13 @@ function recalculateSpellcasting(effMods, profBonus) {
 function renderWeaponsList() {
   const cont = document.getElementById('weapons-rows-container');
   if (!cont) return;
+  cont.style.display = 'flex';
+  cont.style.flexDirection = 'column';
   cont.style.justifyContent = 'flex-start';
   cont.style.alignItems = 'stretch';
+  cont.style.marginTop = '0';
+  cont.style.marginBottom = 'auto';
+  cont.style.flex = '0 0 auto';
   cont.innerHTML = '';
 
   toArraySafe(state.weaponsList).forEach((wp, idx) => {
@@ -1671,8 +1757,13 @@ function renderQuickRefList() {
 function renderInventoryList() {
   const cont = document.getElementById('inventory-rows-container');
   if (!cont) return;
+  cont.style.display = 'flex';
+  cont.style.flexDirection = 'column';
   cont.style.justifyContent = 'flex-start';
   cont.style.alignItems = 'stretch';
+  cont.style.marginTop = '0';
+  cont.style.marginBottom = 'auto';
+  cont.style.flex = '0 0 auto';
   cont.innerHTML = '';
 
   toArraySafe(state.inventoryList).forEach((it, idx) => {
