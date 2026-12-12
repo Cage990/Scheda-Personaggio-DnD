@@ -199,10 +199,6 @@
     return COMBAT_KEYWORDS.some((kw) => text.includes(kw));
   }
 
-  /**
-   * Estrae un appunto sintetico stile "appunti a mano" (dadi, gittata, azioni, effetti chiave)
-   * senza duplicare la descrizione estesa presente nel popup "i".
-   */
   function buildCompactNotes(item) {
     if (item?.compactNote && String(item.compactNote).trim()) {
       return String(item.compactNote).trim();
@@ -241,7 +237,6 @@
       return notes.join(" | ");
     }
 
-    // Fallback breve (max ~85 caratteri)
     const firstSentence = raw.split(".")[0].trim();
     return firstSentence.length > 88 ? firstSentence.slice(0, 85).trim() + "…" : firstSentence;
   }
@@ -517,7 +512,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. AUTOCOMPILAZIONE DAL COMPENDIO 2024 & RIFERIMENTO RAPIDO COMBATTIMENTO
+     4. AUTOCOMPILAZIONE DAL COMPENDIO 2024, LIVELLO DA PE & RIFERIMENTO RAPIDO
      ------------------------------------------------------------------------ */
   function rebuildCombatQuickRef(ch) {
     const customOnly = toArraySafe(ch.quickRef).filter((x) => x.isCustom);
@@ -549,6 +544,49 @@
     }
 
     ch.quickRef = [...combatAuto, ...customOnly];
+  }
+
+  function syncLevelFromXP(ch) {
+    const f = ch.fields;
+    const xp = Math.max(0, Number(f.xp) || 0);
+    if (xp <= 0) return false;
+
+    const prevLvl = Math.max(1, Math.min(20, Number(f.charLevel) || 1));
+    let targetLvl = prevLvl;
+
+    while (targetLvl < 20) {
+      const threshold = Number(XP_TABLE[targetLvl]);
+      if (!Number.isFinite(threshold) || xp < threshold) break;
+      targetLvl += 1;
+    }
+
+    while (targetLvl > 1) {
+      const prevThreshold = Number(XP_TABLE[targetLvl - 1]);
+      if (!Number.isFinite(prevThreshold) || xp >= prevThreshold) break;
+      targetLvl -= 1;
+    }
+
+    if (targetLvl !== prevLvl) {
+      f.charLevel = targetLvl;
+      const lvlInput = document.getElementById("input-level");
+      if (lvlInput && document.activeElement !== lvlInput) {
+        lvlInput.value = String(targetLvl);
+      }
+      AppLogger.log("INFO", "AUTOFILL", "Livello aggiornato automaticamente da Punti Esperienza", {
+        xp,
+        fromLevel: prevLvl,
+        toLevel: targetLvl
+      });
+      applyCompendiumAutofill({
+        applySpecies: false,
+        applyClass: true,
+        applyBackground: false,
+        reason: "xp_level_change"
+      });
+      return true;
+    }
+
+    return false;
   }
 
   function applyCompendiumAutofill(opts = {}) {
@@ -1193,10 +1231,6 @@
     }
   }
 
-  /**
-   * Card compatta in stile appunti: solo titolo + appunto sintetico (dadi/gittata/effetti),
-   * mentre la descrizione estesa rimane nel popup del tasto "i".
-   */
   function renderCompactCardItem(item, colName) {
     const note = buildCompactNotes(item);
     return `
@@ -1968,6 +2002,16 @@
 
       if (el.dataset?.field) {
         const key = el.dataset.field;
+        if (key === "xp") {
+          ch.fields.xp = Math.max(0, Number(el.value) || 0);
+          const leveled = syncLevelFromXP(ch);
+          if (!leveled) {
+            recomputeAll(false);
+            saveArchive(false);
+          }
+          return;
+        }
+
         if (el.type === "checkbox") {
           ch.fields[key] = Boolean(el.checked);
         } else if (el.type === "number") {
@@ -1992,6 +2036,16 @@
     document.addEventListener("change", (e) => {
       const el = e.target;
       const ch = getActiveChar();
+
+      if (el.dataset?.field === "xp") {
+        ch.fields.xp = Math.max(0, Number(el.value) || 0);
+        const leveled = syncLevelFromXP(ch);
+        if (!leveled) {
+          recomputeAll(false);
+          saveArchive(false);
+        }
+        return;
+      }
 
       if (el.dataset?.spellPrep) {
         const sp = ch.spells.find((x) => x.id === el.dataset.spellPrep);
