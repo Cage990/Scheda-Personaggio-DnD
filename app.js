@@ -1,14 +1,6 @@
 /* ==========================================================================
    APP.JS - Scheda Personaggio D&D 5.5e (Edizione 2024)
    Allineato a index.html + COMPENDIUM_2024 + Firebase Realtime Database
-   Include:
-   - AppLogger (registro completo + esportazione file .txt per debug)
-   - Navigazione pagine (1, 2, 3, 4, Tutte) e modalità Pagina 4 (Auto/Plancia/Incantesimi)
-   - Autocompilazione da COMPENDIUM_2024 (Specie, Classe, Sottoclasse, Background, Talenti)
-   - Calcolo automatico Punti Ferita (Liv. 1 + livelli successivi + COS + Robusto/Nano)
-   - Calcolo automatico Modificatori, TS, Abilità (0/1/2), CA, Iniziativa, Peso e Ingombro
-   - Archivio multi-personaggio locale + sincronizzazione Firebase
-   - Esportazione / Stampa PDF della scheda compilata
    ========================================================================== */
 
 (function () {
@@ -193,6 +185,18 @@
     11: 100000, 12: 120000, 13: 140000, 14: 165000, 15: 195000,
     16: 225000, 17: 265000, 18: 305000, 19: 355000, 20: "MAX"
   };
+
+  const COMBAT_KEYWORDS = [
+    "attacco", "furtivo", "astuta", "astuti", "schivata", "lame", "psichich",
+    "colpo", "colpi", "impetuosa", "extra", "furia", "difesa", "parata",
+    "reazione", "azione bonus", "danni", "iniziativa", "scudo", "armatura",
+    "selvaggio", "robusto", "allerta", "incantatore", "concentrazione", "ritirata"
+  ];
+
+  function isCombatRelevant(entry) {
+    const text = `${entry?.name || ""} ${entry?.desc || ""} ${entry?.subtitle || ""}`.toLowerCase();
+    return COMBAT_KEYWORDS.some((kw) => text.includes(kw));
+  }
 
   function getCompendium() {
     if (window.COMPENDIUM_2024 && typeof window.COMPENDIUM_2024 === "object") {
@@ -465,8 +469,39 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. AUTOCOMPILAZIONE DAL COMPENDIO 2024 & CALCOLI DERIVATI (INCLUSI PF)
+     4. AUTOCOMPILAZIONE DAL COMPENDIO 2024 & RIFERIMENTO RAPIDO COMBATTIMENTO
      ------------------------------------------------------------------------ */
+  function rebuildCombatQuickRef(ch) {
+    const customOnly = toArraySafe(ch.quickRef).filter((x) => x.isCustom);
+    const candidates = [
+      ...toArraySafe(ch.classFeatures),
+      ...toArraySafe(ch.feats),
+      ...toArraySafe(ch.racialTraits)
+    ];
+
+    const seen = new Set(customOnly.map((x) => String(x.name || "").toLowerCase()));
+    const combatAuto = [];
+
+    for (const item of candidates) {
+      const key = String(item.name || "").toLowerCase();
+      if (!key || seen.has(key)) continue;
+      if (isCombatRelevant(item)) {
+        seen.add(key);
+        combatAuto.push({
+          id: uid("qr"),
+          name: item.name,
+          subtitle: item.subtitle || "Combattimento",
+          desc: item.desc || "",
+          pageRef: item.pageRef || "Manuale del Giocatore 2024",
+          isCustom: false,
+          mods: emptyMods()
+        });
+      }
+    }
+
+    ch.quickRef = [...combatAuto, ...customOnly];
+  }
+
   function applyCompendiumAutofill(opts = {}) {
     const {
       applySpecies = true,
@@ -509,12 +544,6 @@
           mods: emptyMods()
         }));
         ch.hpManual = false;
-        AppLogger.log("INFO", "AUTOFILL", "Specie applicata", {
-          species: sp.name,
-          speed: f.speed,
-          vision: f.vision,
-          traits: ch.racialTraits.length
-        });
       }
     }
 
@@ -573,17 +602,6 @@
 
         ch.classFeatures = features;
         ch.hpManual = false;
-
-        if (Array.isArray(cls.extraTools) && cls.extraTools.length > 0 && !f.otherProficiencies) {
-          f.otherProficiencies = cls.extraTools.join(", ");
-        }
-
-        AppLogger.log("INFO", "AUTOFILL", "Classe applicata", {
-          className: cls.name,
-          subclassName: sub ? sub.name : "nessuna",
-          hitDiceTotal: f.hitDiceTotal,
-          featuresCount: ch.classFeatures.length
-        });
       }
     }
 
@@ -622,15 +640,10 @@
             });
           }
         }
-
-        AppLogger.log("INFO", "AUTOFILL", "Background applicato", {
-          backgroundName: bg.name,
-          skills: bg.skills,
-          featKey: bg.featKey
-        });
       }
     }
 
+    rebuildCombatQuickRef(ch);
     recomputeAll(true);
     saveArchive(false);
     renderAll();
@@ -661,30 +674,21 @@
     const hitDieSides = parseHitDieSides(cls?.hitDie || f.hitDiceTotal || "d8");
     const avgGainPerLevel = Math.floor(hitDieSides / 2) + 1;
 
-    // Livello 1: dado vita pieno + mod COS (minimo 1)
     const lvl1Hp = Math.max(1, hitDieSides + conMod);
-    // Livelli 2..N: media fissa 2024 + mod COS per ogni livello (minimo 1 per livello)
     const higherLevelsHp = lvl > 1 ? (lvl - 1) * Math.max(1, avgGainPerLevel + conMod) : 0;
 
     let totalHp = lvl1Hp + higherLevelsHp;
 
-    // Bonus talento "Robusto" (+2 PF per livello)
     const hasTough = toArraySafe(ch.feats).some((ft) =>
       String(ft.name || "").toLowerCase().includes("robusto")
     );
-    if (hasTough) {
-      totalHp += 2 * lvl;
-    }
+    if (hasTough) totalHp += 2 * lvl;
 
-    // Bonus tratto specie "Robustezza Nanica" (+1 PF per livello)
     const hasDwarvenToughness = toArraySafe(ch.racialTraits).some((tr) =>
       String(tr.name || "").toLowerCase().includes("robustezza nanica")
     );
-    if (hasDwarvenToughness) {
-      totalHp += 1 * lvl;
-    }
+    if (hasDwarvenToughness) totalHp += 1 * lvl;
 
-    // Bonus PF da elementi custom / oggetti equipaggiati
     totalHp += Number(activeMods.hp) || 0;
 
     return Math.max(1, totalHp);
@@ -698,16 +702,16 @@
     const pb = profBonusFromLevel(lvl);
     const activeMods = collectActiveMods(ch);
 
-    // Bonus competenza
+    if (typeof ch.hpManual !== "boolean") ch.hpManual = false;
+    if (typeof ch.acManual !== "boolean") ch.acManual = false;
+
     setText("prof-bonus", `+${pb}`);
 
-    // PE prossimo livello
     const nextXpEl = document.getElementById("input-next-xp");
     if (nextXpEl) {
       nextXpEl.value = XP_TABLE[lvl] !== undefined ? String(XP_TABLE[lvl]) : "300";
     }
 
-    // Caratteristiche, TS e Abilità
     for (const s of STATS) {
       const base = Math.max(1, Math.min(30, Number(f[`score_${s}`]) || 10));
       const eff = Math.max(1, Math.min(30, base + (activeMods[s] || 0)));
@@ -733,15 +737,13 @@
       setProfDot(skField, rank);
     }
 
-    // Calcolo Punti Ferita Massimi (automatico se non sovrascritto manualmente)
     const conMod = modFromScore((Number(f.score_con) || 10) + (activeMods.con || 0));
     if (!ch.hpManual) {
       const prevMax = Number(f.hpMax) || 0;
       const newMax = computeMaxHP(ch, comp, lvl, conMod, activeMods);
       f.hpMax = newMax;
 
-      // Se i PF attuali erano allineati al vecchio massimo (o vuoti), li aggiorna al nuovo massimo
-      if (Number(f.hpCurrent) === prevMax || Number(f.hpCurrent) <= 0 || Number(f.hpCurrent) > newMax) {
+      if (Number(f.hpCurrent) === prevMax || Number(f.hpCurrent) <= 0 || Number(f.hpCurrent) > newMax || !Number.isFinite(Number(f.hpCurrent))) {
         f.hpCurrent = newMax;
       }
 
@@ -755,7 +757,6 @@
       }
     }
 
-    // Percezione Passiva & Indagare Passivo
     const percRank = Number(ch.profs.skill_perception) || 0;
     const percMod = modFromScore((Number(f.score_wis) || 10) + (activeMods.wis || 0)) + (percRank === 2 ? pb * 2 : percRank === 1 ? pb : 0);
     setText("passive-perception", 10 + percMod);
@@ -764,7 +765,6 @@
     const invMod = modFromScore((Number(f.score_int) || 10) + (activeMods.int || 0)) + (invRank === 2 ? pb * 2 : invRank === 1 ? pb : 0);
     setText("passive-investigation", 10 + invMod);
 
-    // Velocità & Movimento
     const baseSpeedNum = parseFloat(String(f.speed || "9").replace(",", ".")) || 9;
     const effSpeed = Math.max(0, baseSpeedNum + (activeMods.speed || 0));
     const speedStr = `${effSpeed.toString().replace(".", ",")} m`;
@@ -781,7 +781,6 @@
       dayEl.value = `${(effSpeed * 4).toFixed(0)} km`;
     }
 
-    // Iniziativa
     const dexMod = modFromScore((Number(f.score_dex) || 10) + (activeMods.dex || 0));
     const initVal = dexMod + (activeMods.init || 0);
     f.initiative = fmtMod(initVal);
@@ -790,7 +789,6 @@
       initEl.value = f.initiative;
     }
 
-    // Classe Armatura (CA) automatica da inventario indossato
     if (!ch.acManual) {
       const equippedItems = toArraySafe(ch.inventory).filter((it) => it.equipped);
       const armor = equippedItems.find((it) => it.kind && it.kind !== "shield" && it.kind !== "gear");
@@ -801,14 +799,9 @@
 
       if (armor) {
         const baseAc = Number(armor.baseAC) || 10;
-        if (armor.kind === "light") {
-          calcAc = baseAc + dexMod;
-        } else if (armor.kind === "medium") {
-          const cap = armor.dexCap !== undefined ? Number(armor.dexCap) : 2;
-          calcAc = baseAc + Math.min(dexMod, cap);
-        } else if (armor.kind === "heavy") {
-          calcAc = baseAc;
-        }
+        if (armor.kind === "light") calcAc = baseAc + dexMod;
+        else if (armor.kind === "medium") calcAc = baseAc + Math.min(dexMod, armor.dexCap !== undefined ? Number(armor.dexCap) : 2);
+        else if (armor.kind === "heavy") calcAc = baseAc;
         protNotes.push(`${armor.name} (CA ${baseAc})`);
       } else if (f.charClass === "barbaro") {
         calcAc = 10 + dexMod + conMod;
@@ -840,7 +833,6 @@
       }
     }
 
-    // Armi: ricalcolo bonus attacco
     for (const wp of toArraySafe(ch.weapons)) {
       const wDef = wp.weaponKey ? comp.equipment?.weapons?.[wp.weaponKey] : null;
       let statKey = wp.stat || wDef?.ability || "str";
@@ -855,7 +847,6 @@
       wp.bonus = fmtMod(stMod + (isProf ? pb : 0) + magic);
     }
 
-    // Peso & Ingombro (Pagina 3)
     let coinsCount = 0;
     for (const cKey of ["coin_pp", "coin_gp", "coin_ep", "coin_sp", "coin_cp"]) {
       coinsCount += Math.max(0, Number(f[cKey]) || 0);
@@ -913,7 +904,6 @@
       }
     }
 
-    // Incantesimi CD & Bonus Attacco (Pagina 4)
     const spellAb = STATS.includes(f.spellAbility) ? f.spellAbility : "int";
     const spellMod = modFromScore((Number(f[`score_${spellAb}`]) || 10) + (activeMods[spellAb] || 0));
     setText("spell-save-dc", String(8 + pb + spellMod));
@@ -932,12 +922,16 @@
   }
 
   /* ------------------------------------------------------------------------
-     5. RENDERING INTERFACCIA (TUTTE LE 4 PAGINE + LISTE + MODALI)
+     5. RENDERING INTERFACCIA
      ------------------------------------------------------------------------ */
   function renderAll() {
     const ch = getActiveChar();
     const comp = getCompendium();
     const f = ch.fields;
+
+    if (!Array.isArray(ch.quickRef) || ch.quickRef.length === 0) {
+      rebuildCombatQuickRef(ch);
+    }
 
     renderCharacterSelect();
     populateDatalists(comp);
@@ -1232,6 +1226,21 @@
     if (martialView) martialView.hidden = !showMartial;
     if (spellsView) spellsView.hidden = showMartial;
 
+    // Aggiorna eventuali etichette/titoli di Pagina 4 quando non è un incantatore
+    const p4Section = document.getElementById("page-4");
+    if (p4Section) {
+      const p4Sub = p4Section.querySelector(".page-subtitle, .sheet-page-subtitle, .page-footer-label");
+      if (p4Sub && showMartial) {
+        p4Sub.textContent = p4Sub.textContent.replace("Grimorio Incantesimi", "Plancia di Classe");
+      }
+      const p4HeaderTitle = p4Section.querySelector(".page4-header-title");
+      if (p4HeaderTitle) {
+        p4HeaderTitle.textContent = showMartial
+          ? `PLANCIA DI CLASSE — ${cls?.name || ch.fields.charClass || "CLASSE"}`
+          : `GRIMORIO INCANTESIMI — ${cls?.name || ch.fields.charClass || "CLASSE"}`;
+      }
+    }
+
     const subDisp = document.getElementById("p3-subclass-display");
     if (subDisp) {
       const subName = ch.fields.charSubclass && cls?.subclasses?.[ch.fields.charSubclass]?.name;
@@ -1403,11 +1412,8 @@
         isCustom: true,
         mods
       };
-      if (editId) {
-        ch.weapons = ch.weapons.map((x) => (x.id === editId ? entry : x));
-      } else {
-        ch.weapons.push(entry);
-      }
+      if (editId) ch.weapons = ch.weapons.map((x) => (x.id === editId ? entry : x));
+      else ch.weapons.push(entry);
     } else if (targetCollection === "inventory") {
       const kind = document.getElementById("ce-item-kind")?.value || "gear";
       const acVal = Number(document.getElementById("ce-item-ac")?.value) || 0;
@@ -1430,11 +1436,8 @@
         isCustom: true,
         mods
       };
-      if (editId) {
-        ch.inventory = ch.inventory.map((x) => (x.id === editId ? entry : x));
-      } else {
-        ch.inventory.push(entry);
-      }
+      if (editId) ch.inventory = ch.inventory.map((x) => (x.id === editId ? entry : x));
+      else ch.inventory.push(entry);
     } else {
       const arr = ch[targetCollection] || (ch[targetCollection] = []);
       const entry = {
@@ -1446,11 +1449,12 @@
         isCustom: true,
         mods
       };
-      if (editId) {
-        ch[targetCollection] = arr.map((x) => (x.id === editId ? entry : x));
-      } else {
-        arr.push(entry);
-      }
+      if (editId) ch[targetCollection] = arr.map((x) => (x.id === editId ? entry : x));
+      else arr.push(entry);
+    }
+
+    if (["classFeatures", "feats", "racialTraits"].includes(targetCollection)) {
+      rebuildCombatQuickRef(ch);
     }
 
     closeCustomEditor();
@@ -1461,11 +1465,53 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. ESPORTAZIONE / STAMPA PDF DELLA SCHEDA COMPILATA
+     7. ESPORTAZIONE / STAMPA PDF PULITA SU 4 PAGINE
      ------------------------------------------------------------------------ */
+  function injectPrintFixStyle() {
+    if (document.getElementById("dnd55-print-fix-style")) return;
+    const style = document.createElement("style");
+    style.id = "dnd55-print-fix-style";
+    style.textContent = `
+      @media print {
+        @page { size: A4 portrait; margin: 7mm; }
+        body { zoom: 0.84; overflow: visible !important; }
+        .no-print, .toolbar, .tabs-bar, #btn-download-log, #btn-recalc-hp { display: none !important; }
+        .sheet-page {
+          display: block !important;
+          break-after: page;
+          page-break-after: always;
+          max-width: 100% !important;
+          width: 100% !important;
+          box-sizing: border-box !important;
+        }
+        .sheet-page:last-of-type {
+          break-after: auto;
+          page-break-after: auto;
+        }
+        #martial-panels-grid {
+          display: grid !important;
+          grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+          gap: 6px !important;
+        }
+        #martial-panels-grid .box-panel {
+          padding: 6px 8px !important;
+          break-inside: avoid;
+        }
+        #martial-panels-grid .row-desc {
+          font-size: 9px !important;
+          line-height: 1.25 !important;
+          margin: 3px 0 !important;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
   function exportCompiledSheetPDF() {
     const ch = getActiveChar();
+    injectPrintFixStyle();
     recomputeAll(false);
+    renderAll();
     saveArchive(false);
 
     AppLogger.log("INFO", "PDF/STAMPA", "Avvio stampa / esportazione PDF scheda compilata", {
@@ -1488,7 +1534,7 @@
           prevStates.forEach((st) => st.el.classList.toggle("active-page", st.wasActive));
         }, 400);
       }
-    }, 100);
+    }, 120);
   }
 
   window.exportCompiledSheetPDF = exportCompiledSheetPDF;
@@ -1531,23 +1577,18 @@
   }
 
   function bindEvents() {
-    // Tab pagine 1..4 / Tutte
     document.querySelectorAll(".tab-btn[data-target]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const target = btn.dataset.target;
         document.querySelectorAll(".tab-btn[data-target]").forEach((b) => b.classList.toggle("active", b === btn));
         document.querySelectorAll(".sheet-page").forEach((sec) => {
-          if (target === "all") {
-            sec.classList.add("active-page");
-          } else {
-            sec.classList.toggle("active-page", sec.id === target);
-          }
+          if (target === "all") sec.classList.add("active-page");
+          else sec.classList.toggle("active-page", sec.id === target);
         });
         AppLogger.log("INFO", "UI", "Cambio pagina scheda", { target });
       });
     });
 
-    // Modalità Pagina 4
     document.querySelectorAll(".mini-mode-btn[data-p3-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
         getActiveChar().p4Mode = btn.getAttribute("data-p3-mode") || btn.dataset.p3Mode || "auto";
@@ -1556,7 +1597,6 @@
       });
     });
 
-    // Gestione personaggi
     onChange("select-character", (e) => {
       activeCharId = e.target.value;
       saveArchive(false);
@@ -1581,20 +1621,14 @@
       renderAll();
     });
 
-    // Cloud Firebase (click = push, shift+click = pull)
     onClick("btn-firebase-sync", (e) => {
-      if (e.shiftKey) {
-        pullFromFirebase();
-      } else {
-        syncToFirebase();
-      }
+      if (e.shiftKey) pullFromFirebase();
+      else syncToFirebase();
     });
 
-    // PDF / Stampa
     onClick("btn-export-pdf", () => exportCompiledSheetPDF());
     onClick("btn-print", () => exportCompiledSheetPDF());
 
-    // Ritratto
     onChange("input-portrait", (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -1607,7 +1641,6 @@
       reader.readAsDataURL(file);
     });
 
-    // Autocompilazione su cambio Classe / Livello / Sottoclasse / Specie / Background
     onChange("select-class", (e) => {
       const f = getActiveChar().fields;
       f.charClass = e.target.value;
@@ -1635,7 +1668,6 @@
       applyCompendiumAutofill({ applySpecies: false, applyClass: false, applyBackground: true, reason: "background_change" });
     });
 
-    // Ricalcolo CA manuale
     onClick("btn-recalc-ac", () => {
       getActiveChar().acManual = false;
       recomputeAll(true);
@@ -1648,13 +1680,9 @@
       renderWeaponsList(getActiveChar());
     });
 
-    // Aggiunta Arma
     onClick("btn-add-weapon", () => {
       const q = (document.getElementById("search-weapon")?.value || "").trim();
-      if (!q) {
-        openCustomEditor("weapons");
-        return;
-      }
+      if (!q) { openCustomEditor("weapons"); return; }
       const found = findInCompendium("weapon", q);
       const ch = getActiveChar();
       const pb = profBonusFromLevel(ch.fields.charLevel);
@@ -1685,13 +1713,9 @@
       }
     });
 
-    // Aggiunta Riferimento Rapido
     onClick("btn-add-quickref", () => {
       const q = (document.getElementById("search-quickref")?.value || "").trim();
-      if (!q) {
-        openCustomEditor("quickRef");
-        return;
-      }
+      if (!q) { openCustomEditor("quickRef"); return; }
       const found = findInCompendium("feat", q) || findInCompendium("feature", q);
       const ch = getActiveChar();
       if (found) {
@@ -1712,13 +1736,9 @@
       }
     });
 
-    // Aggiunta Tratto Razziale
     onClick("btn-add-racial-trait", () => {
       const q = (document.getElementById("search-racial-trait")?.value || "").trim();
-      if (!q) {
-        openCustomEditor("racialTraits");
-        return;
-      }
+      if (!q) { openCustomEditor("racialTraits"); return; }
       const found = findInCompendium("species", q);
       const ch = getActiveChar();
       if (found) {
@@ -1734,21 +1754,18 @@
           });
         }
         document.getElementById("search-racial-trait").value = "";
+        rebuildCombatQuickRef(ch);
         recomputeAll(false);
         saveArchive(false);
-        renderEntryCollection("racial-traits-container", ch.racialTraits, "racialTraits");
+        renderAll();
       } else {
         openCustomEditor("racialTraits", { name: q });
       }
     });
 
-    // Aggiunta Privilegio Classe
     onClick("btn-add-class-feature", () => {
       const q = (document.getElementById("search-class-feature")?.value || "").trim();
-      if (!q) {
-        openCustomEditor("classFeatures");
-        return;
-      }
+      if (!q) { openCustomEditor("classFeatures"); return; }
       const found = findInCompendium("feature", q);
       const ch = getActiveChar();
       if (found) {
@@ -1762,20 +1779,17 @@
           mods: emptyMods()
         });
         document.getElementById("search-class-feature").value = "";
+        rebuildCombatQuickRef(ch);
         saveArchive(false);
-        renderEntryCollection("class-features-container", ch.classFeatures, "classFeatures");
+        renderAll();
       } else {
         openCustomEditor("classFeatures", { name: q });
       }
     });
 
-    // Aggiunta Talento
     onClick("btn-add-feat", () => {
       const q = (document.getElementById("search-feat")?.value || "").trim();
-      if (!q) {
-        openCustomEditor("feats");
-        return;
-      }
+      if (!q) { openCustomEditor("feats"); return; }
       const found = findInCompendium("feat", q);
       const ch = getActiveChar();
       if (found) {
@@ -1789,21 +1803,18 @@
           mods: emptyMods()
         });
         document.getElementById("search-feat").value = "";
+        rebuildCombatQuickRef(ch);
         recomputeAll(false);
         saveArchive(false);
-        renderEntryCollection("feats-container", ch.feats, "feats");
+        renderAll();
       } else {
         openCustomEditor("feats", { name: q });
       }
     });
 
-    // Aggiunta Oggetto / Armatura
     onClick("btn-add-item", () => {
       const q = (document.getElementById("search-item")?.value || "").trim();
-      if (!q) {
-        openCustomEditor("inventory");
-        return;
-      }
+      if (!q) { openCustomEditor("inventory"); return; }
       const found = findInCompendium("item", q);
       const ch = getActiveChar();
       if (found) {
@@ -1833,7 +1844,6 @@
       }
     });
 
-    // Modali Info & Custom Editor
     onClick("btn-close-info-modal", () => closeInfoModal());
     onClick("btn-ok-info-modal", () => closeInfoModal());
     onClick("btn-close-custom-editor", () => closeCustomEditor());
@@ -1849,7 +1859,6 @@
       if (item) openCustomEditor(col, item);
     });
 
-    // Delegazione input / change / click
     document.addEventListener("input", (e) => {
       const el = e.target;
       const ch = getActiveChar();
@@ -1913,7 +1922,6 @@
       const el = e.target;
       const ch = getActiveChar();
 
-      // Pallini competenza TS e Abilità (0 -> 1 -> 2 -> 0)
       if (el.classList?.contains("prof-dot") && el.dataset.profField) {
         const field = el.dataset.profField;
         const nextRank = ((Number(ch.profs[field]) || 0) + 1) % 3;
@@ -1923,20 +1931,21 @@
         return;
       }
 
-      // Apri modale Info
       const infoBtn = el.closest("[data-info-item]");
       if (infoBtn) {
         openInfoModalByItem(infoBtn.dataset.infoItem, infoBtn.dataset.itemId);
         return;
       }
 
-      // Elimina riga
       const delBtn = el.closest("[data-del-item]");
       if (delBtn) {
         const col = delBtn.dataset.delItem;
         const id = delBtn.dataset.itemId;
         if (Array.isArray(ch[col])) {
           ch[col] = ch[col].filter((x) => x.id !== id);
+          if (["classFeatures", "feats", "racialTraits"].includes(col)) {
+            rebuildCombatQuickRef(ch);
+          }
           recomputeAll(false);
           saveArchive(false);
           renderAll();
@@ -1944,7 +1953,6 @@
         return;
       }
 
-      // Aggiungi incantesimo per livello
       const addSpBtn = el.closest("[data-add-spell-level]");
       if (addSpBtn) {
         const lv = Number(addSpBtn.dataset.addSpellLevel) || 0;
@@ -2006,6 +2014,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     AppLogger.log("INFO", "SYSTEM", "DOM caricato, avvio scheda");
+    injectPrintFixStyle();
     injectLogButton();
     injectRecalcHpButton();
     loadArchiveFromLocal();
