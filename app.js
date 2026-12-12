@@ -114,13 +114,6 @@ const ALL_SKILLS = [
   'deception', 'intimidation', 'performance', 'persuasion'
 ];
 
-const SKILL_NAMES_IT = {
-  athletics: 'Atletica', acrobatics: 'Acrobazia', stealth: 'Furtività', sleight_of_hand: 'Rapidità di mano',
-  arcana: 'Arcano', investigation: 'Indagare', nature: 'Natura', religion: 'Religione', history: 'Storia',
-  animal_handling: 'Addestrare animali', insight: 'Intuizione', medicine: 'Medicina', perception: 'Percepire',
-  survival: 'Sopravvivenza', deception: 'Inganno', intimidation: 'Intimidire', performance: 'Intrattenere', persuasion: 'Persuasione'
-};
-
 const MARTIAL_CLASSES = ['barbaro', 'monaco', 'guerriero', 'ladro'];
 
 const CLASS_PANELS_CONFIG = {
@@ -187,6 +180,14 @@ function getCompendium() {
     equipment: { weapons: [], items: [] },
     spells: []
   };
+}
+
+function resolveClassEntry(clsKey) {
+  const classes = getCompendium().classes || {};
+  if (!clsKey) return null;
+  if (classes[clsKey]) return { key: clsKey, data: classes[clsKey] };
+  const foundKey = Object.keys(classes).find((k) => k.toLowerCase() === String(clsKey).toLowerCase());
+  return foundKey ? { key: foundKey, data: classes[foundKey] } : null;
 }
 
 function getAllFeatsCatalog() {
@@ -356,7 +357,7 @@ let currentLang = localStorage.getItem('dnd55e_lang') || 'it';
 let activeInfoTarget = null;
 let customEditorContext = null;
 
-function saveArchive(syncCloud = true) {
+function saveArchive(syncCloud = false) {
   archive.characters[archive.activeId] = state;
   localStorage.setItem(ARCHIVE_STORAGE_KEY, JSON.stringify(archive));
   if (syncCloud) {
@@ -383,7 +384,7 @@ function scheduleFirebasePush() {
   clearTimeout(firebasePushTimer);
   firebasePushTimer = setTimeout(() => {
     pushCharacterToFirebase(archive.activeId, state).catch(() => {});
-  }, 600);
+  }, 800);
 }
 
 async function pushCharacterToFirebase(charId, charData) {
@@ -416,7 +417,7 @@ async function seedModularCompendiumToFirebase() {
 
   for (const branch of branches) {
     if (!comp[branch]) continue;
-    await fetch(`${base}/dnd_2024/${branch}.json`, {
+    const res = await fetch(`${base}/dnd_2024/${branch}.json`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -425,6 +426,7 @@ async function seedModularCompendiumToFirebase() {
         data: comp[branch]
       })
     });
+    if (!res.ok) throw new Error(`Errore ramo dnd_2024/${branch} (HTTP ${res.status})`);
   }
   localStorage.setItem(RULES_CACHE_KEY, JSON.stringify({
     version: comp.version || '2024.2.0',
@@ -438,7 +440,7 @@ async function syncWithFirebaseCloud(forceFull = false) {
   try {
     const deletedSet = getDeletedIdsSet();
     const res = await fetch(`${base}/characters.json`);
-    if (!res.ok) throw new Error('Errore lettura personaggi (' + res.status + ')');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     const remoteChars = await res.json();
 
     if (remoteChars && typeof remoteChars === 'object') {
@@ -477,7 +479,10 @@ async function syncWithFirebaseCloud(forceFull = false) {
     updateSyncStatus(`Cloud sincronizzato • ${now}`);
   } catch (err) {
     console.warn('Sync Firebase:', err);
-    updateSyncStatus('Offline • Locale attivo', true);
+    updateSyncStatus('Cloud non raggiungibile (Locale attivo)', true);
+    if (forceFull) {
+      alert(`Sincronizzazione Cloud non riuscita (${err.message || 'rete/regole Firebase'}). I dati restano salvati in locale.`);
+    }
   }
 }
 
@@ -492,7 +497,9 @@ function renderCharacterSelect() {
     const opt = document.createElement('option');
     opt.value = id;
     const nm = (ch.charName || 'Personaggio Senza Nome').trim();
-    const cl = ch.charClass ? `${ch.charClass.charAt(0).toUpperCase() + ch.charClass.slice(1)} Lv.${ch.charLevel || 1}` : `Lv.${ch.charLevel || 1}`;
+    const resolved = resolveClassEntry(ch.charClass);
+    const clLabel = resolved ? (resolved.data.name?.it || resolved.key) : (ch.charClass || '');
+    const cl = clLabel ? `${clLabel} Lv.${ch.charLevel || 1}` : `Lv.${ch.charLevel || 1}`;
     opt.textContent = `${nm} (${cl})`;
     if (id === archive.activeId) opt.selected = true;
     sel.appendChild(opt);
@@ -500,7 +507,7 @@ function renderCharacterSelect() {
 }
 
 function createNewCharacter() {
-  saveArchive(true);
+  saveArchive(false);
   const newId = 'char_' + Date.now();
   unmarkCharacterIdDeleted(newId);
   const idx = Object.keys(archive.characters).length + 1;
@@ -508,7 +515,7 @@ function createNewCharacter() {
   archive.characters[newId] = fresh;
   archive.activeId = newId;
   state = fresh;
-  saveArchive(true);
+  saveArchive(false);
   renderCharacterSelect();
   applyStateToUI();
 }
@@ -705,21 +712,20 @@ function populateDropdownsAndDatalists() {
 }
 
 function populateSubclassesDropdown() {
-  const comp = getCompendium();
   const subSel = document.getElementById('select-subclass');
   if (!subSel) return;
   const prev = state.charSubclass || '';
-  subSel.innerHTML = '<option value="">— Sottoclasse (Liv. 3+) —</option>';
+  const lvl = Math.max(1, Math.min(20, parseInt(state.charLevel, 10) || 1));
+  subSel.innerHTML = `<option value="">${lvl < 3 ? '— Sottoclasse (Liv. 3+, anteprima) —' : '— Scegli Sottoclasse —'}</option>`;
 
-  const clsObj = comp.classes?.[state.charClass];
-  if (clsObj && clsObj.subclasses) {
-    Object.entries(clsObj.subclasses).forEach(([key, sub]) => {
-      const opt = document.createElement('option');
-      opt.value = key;
-      opt.textContent = sub.name?.[currentLang] || sub.name?.it || key;
-      subSel.appendChild(opt);
-    });
-  }
+  const resolved = resolveClassEntry(state.charClass);
+  const subclasses = resolved?.data?.subclasses || {};
+  Object.entries(subclasses).forEach(([key, sub]) => {
+    const opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = sub.name?.[currentLang] || sub.name?.it || key;
+    subSel.appendChild(opt);
+  });
   subSel.value = prev;
 }
 
@@ -727,17 +733,16 @@ function populateSubclassesDropdown() {
 // AUTOCOMPILAZIONE DA COMPENDIO 2024 (CLASSE, LIVELLO, SOTTOCLASSE, SPECIE, BG)
 // ============================================================================
 function syncClassFeaturesFromCompendium() {
-  const comp = getCompendium();
-  const clsKey = state.charClass;
   const lvl = Math.max(1, Math.min(20, parseInt(state.charLevel, 10) || 1));
   const subKey = state.charSubclass;
+  const resolved = resolveClassEntry(state.charClass);
 
-  if (!clsKey || !comp.classes?.[clsKey]) {
+  if (!resolved) {
     renderClassFeaturesList();
     return;
   }
 
-  const clsObj = comp.classes[clsKey];
+  const clsObj = resolved.data;
   if (clsObj.hitDie) {
     state.hitDiceTotal = `${lvl}${clsObj.hitDie}`;
     state.hitDiceCurrent = String(lvl);
@@ -779,35 +784,34 @@ function syncClassFeaturesFromCompendium() {
     .map((f) => ({
       name: f.name,
       level: `Liv. ${f.level || 1}`,
-      source: clsObj.name?.it || clsKey,
+      source: clsObj.name?.it || resolved.key,
       desc: f.desc || '',
       pageRef: f.pageRef || clsObj.pageRef || 'Manuale del Giocatore 2024 (PHB)',
       isOfficial: true,
       mods: emptyCustomMods()
     }));
 
-  // Privilegi di sottoclasse dal livello 3
+  // Privilegi di sottoclasse selezionata
   let subFeatures = [];
-  if (subKey && clsObj.subclasses?.[subKey] && lvl >= 3) {
+  if (subKey && clsObj.subclasses?.[subKey]) {
     const subObj = clsObj.subclasses[subKey];
     const subTitle = subObj.name?.[currentLang] || subObj.name?.it || subKey;
-    subFeatures = (subObj.features || [])
-      .filter((sf) => (sf.level || 3) <= lvl)
-      .map((sf) => ({
-        name: sf.name,
-        level: `Liv. ${sf.level || 3}`,
-        source: subTitle,
-        desc: sf.desc || '',
-        pageRef: sf.pageRef || subObj.pageRef || clsObj.pageRef || 'Manuale del Giocatore 2024 (PHB)',
-        isOfficial: true,
-        mods: emptyCustomMods()
-      }));
+    const unlocked = (subObj.features || []).filter((sf) => (sf.level || 3) <= lvl);
+    const listToShow = unlocked.length > 0 ? unlocked : (subObj.features || []).slice(0, 1);
+    subFeatures = listToShow.map((sf) => ({
+      name: sf.name,
+      level: `Liv. ${sf.level || 3}`,
+      source: subTitle,
+      desc: sf.desc || '',
+      pageRef: sf.pageRef || subObj.pageRef || clsObj.pageRef || 'Manuale del Giocatore 2024 (PHB)',
+      isOfficial: true,
+      mods: emptyCustomMods()
+    }));
   }
 
   const customOrExtra = (state.classFeaturesList || []).filter((item) => !item.isOfficial);
   const combined = [...manualFeatures, ...subFeatures, ...customOrExtra];
 
-  // Deduplica per nome normalizzato
   const seen = new Set();
   state.classFeaturesList = combined.filter((item) => {
     const key = (item.name || '').trim().toLowerCase();
@@ -858,7 +862,7 @@ function applySpeciesFromCompendium(spKeyOrCustom) {
 
   renderRacialTraitsList();
   recalculateAllStats();
-  saveArchive(true);
+  saveArchive(false);
 }
 
 function applyBackgroundFromCompendium(bgKeyOrCustom) {
@@ -904,7 +908,7 @@ function applyBackgroundFromCompendium(bgKeyOrCustom) {
 
   renderFeatsList();
   recalculateAllStats();
-  saveArchive(true);
+  saveArchive(false);
 }
 
 // ============================================================================
@@ -928,7 +932,6 @@ function collectActiveCustomModifiers() {
   (state.featsList || []).forEach((it) => { if (!it.isOfficial) addMods(it.mods); });
   (state.quickRefList || []).forEach((it) => { if (!it.isOfficial) addMods(it.mods); });
 
-  // Oggetti / Armature custom attivi solo se indossati (I)
   (state.inventoryList || []).forEach((it) => {
     if (!it.isOfficial && it.equipped) addMods(it.mods);
   });
@@ -1250,7 +1253,7 @@ function renderWeaponsList() {
     nameInp.placeholder = 'Arma';
     nameInp.addEventListener('change', () => {
       wp.name = nameInp.value;
-      saveArchive(true);
+      saveArchive(false);
     });
 
     const bonInp = document.createElement('input');
@@ -1259,7 +1262,7 @@ function renderWeaponsList() {
     bonInp.value = wp.bonus || '+0';
     bonInp.addEventListener('change', () => {
       wp.bonus = bonInp.value;
-      saveArchive(true);
+      saveArchive(false);
     });
 
     const dmgInp = document.createElement('input');
@@ -1268,7 +1271,7 @@ function renderWeaponsList() {
     dmgInp.placeholder = 'Danno';
     dmgInp.addEventListener('change', () => {
       wp.damage = dmgInp.value;
-      saveArchive(true);
+      saveArchive(false);
     });
 
     const rngInp = document.createElement('input');
@@ -1277,7 +1280,7 @@ function renderWeaponsList() {
     rngInp.placeholder = 'Gittata';
     rngInp.addEventListener('change', () => {
       wp.range = rngInp.value;
-      saveArchive(true);
+      saveArchive(false);
     });
 
     const wgtInp = document.createElement('input');
@@ -1290,7 +1293,7 @@ function renderWeaponsList() {
     wgtInp.addEventListener('change', () => {
       wp.weight = parseFloat(wgtInp.value) || 0;
       recalculateAllStats();
-      saveArchive(true);
+      saveArchive(false);
     });
 
     const actions = document.createElement('div');
@@ -1308,7 +1311,7 @@ function renderWeaponsList() {
       meta: `Bonus Attacco: ${wp.bonus || '+0'} • Danno: ${wp.damage || '—'} • Gittata: ${wp.range || '—'}`,
       desc: wp.desc || '',
       isOfficial: Boolean(wp.isOfficial),
-      onSaveCustom: (newText) => { wp.desc = newText; saveArchive(true); },
+      onSaveCustom: (newText) => { wp.desc = newText; saveArchive(false); },
       onOpenEditor: !wp.isOfficial ? () => openCustomEditor({
         target: 'weapon',
         editIndex: idx,
@@ -1327,7 +1330,7 @@ function renderWeaponsList() {
       state.weaponsList.splice(idx, 1);
       renderWeaponsList();
       recalculateAllStats();
-      saveArchive(true);
+      saveArchive(false);
     });
 
     actions.appendChild(infoBtn);
@@ -1375,7 +1378,7 @@ function renderStructuredTextList(containerId, listKey, defaultBadgeOfficial, de
       meta: sub.textContent,
       desc: item.desc || '',
       isOfficial: Boolean(item.isOfficial),
-      onSaveCustom: (newText) => { item.desc = newText; saveArchive(true); },
+      onSaveCustom: (newText) => { item.desc = newText; saveArchive(false); },
       onOpenEditor: !item.isOfficial ? () => openCustomEditor({
         target: editorTarget,
         editIndex: idx,
@@ -1394,7 +1397,7 @@ function renderStructuredTextList(containerId, listKey, defaultBadgeOfficial, de
       state[listKey].splice(idx, 1);
       renderAllStructuredLists();
       recalculateAllStats();
-      saveArchive(true);
+      saveArchive(false);
     });
 
     actions.appendChild(infoBtn);
@@ -1440,7 +1443,7 @@ function renderQuickRefList() {
       chk.checked = Boolean(used);
       chk.addEventListener('change', () => {
         qr.uses[uIdx] = chk.checked;
-        saveArchive(true);
+        saveArchive(false);
       });
       usesWrap.appendChild(chk);
     });
@@ -1459,7 +1462,7 @@ function renderQuickRefList() {
       meta: qr.source || '',
       desc: qr.desc || '',
       isOfficial: Boolean(qr.isOfficial),
-      onSaveCustom: (newText) => { qr.desc = newText; saveArchive(true); },
+      onSaveCustom: (newText) => { qr.desc = newText; saveArchive(false); },
       onOpenEditor: !qr.isOfficial ? () => openCustomEditor({
         target: 'quickref',
         editIndex: idx,
@@ -1477,7 +1480,7 @@ function renderQuickRefList() {
       state.quickRefList.splice(idx, 1);
       renderQuickRefList();
       recalculateAllStats();
-      saveArchive(true);
+      saveArchive(false);
     });
 
     actions.appendChild(infoBtn);
@@ -1505,7 +1508,7 @@ function renderInventoryList() {
     nameInp.placeholder = 'Oggetto';
     nameInp.addEventListener('change', () => {
       it.name = nameInp.value;
-      saveArchive(true);
+      saveArchive(false);
     });
 
     const qtyInp = document.createElement('input');
@@ -1515,7 +1518,7 @@ function renderInventoryList() {
     qtyInp.addEventListener('change', () => {
       it.qty = parseFloat(qtyInp.value) || 0;
       recalculateAllStats();
-      saveArchive(true);
+      saveArchive(false);
     });
 
     const wgtInp = document.createElement('input');
@@ -1526,7 +1529,7 @@ function renderInventoryList() {
     wgtInp.addEventListener('change', () => {
       it.weight = parseFloat(wgtInp.value) || 0;
       recalculateAllStats();
-      saveArchive(true);
+      saveArchive(false);
     });
 
     const zChk = document.createElement('input');
@@ -1536,7 +1539,7 @@ function renderInventoryList() {
     zChk.addEventListener('change', () => {
       it.backpack = zChk.checked;
       recalculateAllStats();
-      saveArchive(true);
+      saveArchive(false);
     });
 
     const tChk = document.createElement('input');
@@ -1546,7 +1549,7 @@ function renderInventoryList() {
     tChk.addEventListener('change', () => {
       it.pocket = tChk.checked;
       recalculateAllStats();
-      saveArchive(true);
+      saveArchive(false);
     });
 
     const iChk = document.createElement('input');
@@ -1556,7 +1559,7 @@ function renderInventoryList() {
     iChk.addEventListener('change', () => {
       it.equipped = iChk.checked;
       recalculateAllStats();
-      saveArchive(true);
+      saveArchive(false);
     });
 
     const actions = document.createElement('div');
@@ -1573,7 +1576,7 @@ function renderInventoryList() {
       meta: `Peso: ${it.weight ?? 0} kg • Qtà: ${it.qty ?? 1}`,
       desc: it.desc || '',
       isOfficial: Boolean(it.isOfficial),
-      onSaveCustom: (newText) => { it.desc = newText; saveArchive(true); },
+      onSaveCustom: (newText) => { it.desc = newText; saveArchive(false); },
       onOpenEditor: !it.isOfficial ? () => openCustomEditor({
         target: 'item',
         editIndex: idx,
@@ -1591,7 +1594,7 @@ function renderInventoryList() {
       state.inventoryList.splice(idx, 1);
       renderInventoryList();
       recalculateAllStats();
-      saveArchive(true);
+      saveArchive(false);
     });
 
     actions.appendChild(infoBtn);
@@ -1623,7 +1626,7 @@ function renderAllStructuredLists() {
 function updatePage4ModeVisibility() {
   const clsKey = state.charClass || '';
   const mode = state.p3Mode || 'auto';
-  const isMartialClass = MARTIAL_CLASSES.includes(clsKey);
+  const isMartialClass = MARTIAL_CLASSES.includes(clsKey.toLowerCase());
   const showMartial = mode === 'martial' || (mode === 'auto' && isMartialClass);
 
   const martialView = document.getElementById('p3-martial-view');
@@ -1641,7 +1644,8 @@ function updatePage4ModeVisibility() {
   if (showMartial) {
     if (labelEl) labelEl.textContent = 'Vista Plancia di Classe Marziale';
     if (tab4 && currentLang === 'it') {
-      const cName = getCompendium().classes?.[clsKey]?.name?.it || 'Classe Marziale';
+      const resolved = resolveClassEntry(clsKey);
+      const cName = resolved?.data?.name?.it || 'Classe Marziale';
       tab4.textContent = `4. ${cName}`;
     }
     renderMartialDashboard();
@@ -1653,15 +1657,15 @@ function updatePage4ModeVisibility() {
 }
 
 function renderMartialDashboard() {
-  const clsKey = state.charClass || 'guerriero';
+  const clsKey = (state.charClass || 'guerriero').toLowerCase();
   const lvl = Math.max(1, Math.min(20, parseInt(state.charLevel, 10) || 1));
-  const comp = getCompendium();
+  const resolved = resolveClassEntry(clsKey);
   const cfg = CLASS_PANELS_CONFIG[clsKey] || CLASS_PANELS_CONFIG.guerriero;
 
   const subDisp = document.getElementById('p3-subclass-display');
   if (subDisp) {
-    const cName = comp.classes?.[clsKey]?.name?.it || clsKey;
-    const sName = comp.classes?.[clsKey]?.subclasses?.[state.charSubclass]?.name?.it || state.charSubclass || 'Nessuna sottoclasse';
+    const cName = resolved?.data?.name?.it || clsKey;
+    const sName = resolved?.data?.subclasses?.[state.charSubclass]?.name?.it || state.charSubclass || 'Nessuna sottoclasse';
     subDisp.value = `${cName} • ${sName} (Liv. ${lvl})`;
   }
 
@@ -1719,9 +1723,7 @@ function renderSpellsGrid() {
     const head = document.createElement('div');
     head.className = 'spell-level-head';
     const titleSpan = document.createElement('span');
-    titleSpan.textContent = lvl === 0 ? 'TRUcchetti (Liv. 0)'.replace('TRUcchetti', 'TRUOCCHETTI'.replace('TRUOCCHETTI', 'TRUcchetti'.toUpperCase())) : `${lvl}° LIVELLO`;
-    if (lvl === 0) titleSpan.textContent = 'TRUCCHETTI (LIV. 0)';
-
+    titleSpan.textContent = lvl === 0 ? 'TRUCCHETTI (LIV. 0)' : `${lvl}° LIVELLO`;
     head.appendChild(titleSpan);
 
     if (lvl > 0) {
@@ -1735,7 +1737,7 @@ function renderSpellsGrid() {
       usedInp.title = 'Slot usati';
       usedInp.addEventListener('change', () => {
         levelData.slotsUsed = parseInt(usedInp.value, 10) || 0;
-        saveArchive(true);
+        saveArchive(false);
       });
 
       const totInp = document.createElement('input');
@@ -1745,7 +1747,7 @@ function renderSpellsGrid() {
       totInp.title = 'Slot totali';
       totInp.addEventListener('change', () => {
         levelData.slotsTotal = parseInt(totInp.value, 10) || 0;
-        saveArchive(true);
+        saveArchive(false);
       });
 
       slotsDiv.appendChild(usedInp);
@@ -1766,7 +1768,7 @@ function renderSpellsGrid() {
       chk.checked = Boolean(sp.prepared);
       chk.addEventListener('change', () => {
         sp.prepared = chk.checked;
-        saveArchive(true);
+        saveArchive(false);
       });
 
       const inp = document.createElement('input');
@@ -1782,7 +1784,7 @@ function renderSpellsGrid() {
           sp.pageRef = found.pageRef;
           sp.isOfficial = true;
         }
-        saveArchive(true);
+        saveArchive(false);
       });
 
       const infoBtn = document.createElement('button');
@@ -1799,7 +1801,7 @@ function renderSpellsGrid() {
           meta: found?.school ? `Scuola: ${found.school}` : `Livello ${lvl}`,
           desc: descText,
           isOfficial: Boolean(found || sp.isOfficial),
-          onSaveCustom: (newText) => { sp.desc = newText; saveArchive(true); },
+          onSaveCustom: (newText) => { sp.desc = newText; saveArchive(false); },
           onOpenEditor: !(found || sp.isOfficial) ? () => openCustomEditor({
             target: 'spell',
             spellLevel: lvl,
@@ -1881,7 +1883,6 @@ function openCustomEditor(ctx) {
   document.getElementById('ce-subtitle').value = init.level || init.source || ctx.subtitleDefault || '';
   document.getElementById('ce-desc').value = init.desc || '';
 
-  // Sezioni contestuali
   const wpSec = document.getElementById('ce-weapon-section');
   const itSec = document.getElementById('ce-item-section');
   const spSec = document.getElementById('ce-species-section');
@@ -1910,7 +1911,6 @@ function openCustomEditor(ctx) {
     document.getElementById('ce-sp-size').value = init.size || 'Media';
   }
 
-  // Modificatori automatici
   document.getElementById('ce-mod-str').value = mods.str || 0;
   document.getElementById('ce-mod-dex').value = mods.dex || 0;
   document.getElementById('ce-mod-con').value = mods.con || 0;
@@ -1963,19 +1963,11 @@ function saveCustomEditor() {
     const spSize = (document.getElementById('ce-sp-size').value || 'Media').trim();
 
     state.species = nameVal;
-    state.customSpeciesData = {
-      name: nameVal,
-      speed: spSpeed,
-      vision: spVision,
-      size: spSize,
-      desc: descVal,
-      mods
-    };
+    state.customSpeciesData = { name: nameVal, speed: spSpeed, vision: spVision, size: spSize, desc: descVal, mods };
     state.speed = spSpeed;
     state.vision = spVision;
     state.size = spSize;
 
-    // Aggiorna/aggiunge tratto specie custom in testa
     state.racialTraitsList = (state.racialTraitsList || []).filter((t) => !t.isSpeciesCustomMain);
     state.racialTraitsList.unshift({
       name: `${nameVal} (Specie Custom)`,
@@ -1989,11 +1981,7 @@ function saveCustomEditor() {
     populateDropdownsAndDatalists();
   } else if (ctx.target === 'background') {
     state.background = nameVal;
-    state.customBackgroundData = {
-      name: nameVal,
-      desc: descVal,
-      mods
-    };
+    state.customBackgroundData = { name: nameVal, desc: descVal, mods };
     populateDropdownsAndDatalists();
   } else if (ctx.target === 'alignment') {
     state.alignment = nameVal;
@@ -2049,58 +2037,19 @@ function saveCustomEditor() {
       state.inventoryList.push(itemObj);
     }
   } else if (ctx.target === 'racial_trait') {
-    const entry = {
-      name: nameVal,
-      source: subVal || 'Tratto Custom',
-      desc: descVal,
-      pageRef: 'Tratto Personalizzato',
-      isOfficial: false,
-      mods
-    };
-    if (typeof ctx.editIndex === 'number' && state.racialTraitsList[ctx.editIndex]) {
-      state.racialTraitsList[ctx.editIndex] = entry;
-    } else {
-      state.racialTraitsList.push(entry);
-    }
+    const entry = { name: nameVal, source: subVal || 'Tratto Custom', desc: descVal, pageRef: 'Tratto Personalizzato', isOfficial: false, mods };
+    if (typeof ctx.editIndex === 'number' && state.racialTraitsList[ctx.editIndex]) state.racialTraitsList[ctx.editIndex] = entry;
+    else state.racialTraitsList.push(entry);
   } else if (ctx.target === 'class_feature') {
-    const entry = {
-      name: nameVal,
-      level: subVal || `Liv. ${state.charLevel || 1}`,
-      source: 'Custom',
-      desc: descVal,
-      pageRef: 'Privilegio Personalizzato',
-      isOfficial: false,
-      mods
-    };
-    if (typeof ctx.editIndex === 'number' && state.classFeaturesList[ctx.editIndex]) {
-      state.classFeaturesList[ctx.editIndex] = entry;
-    } else {
-      state.classFeaturesList.push(entry);
-    }
+    const entry = { name: nameVal, level: subVal || `Liv. ${state.charLevel || 1}`, source: 'Custom', desc: descVal, pageRef: 'Privilegio Personalizzato', isOfficial: false, mods };
+    if (typeof ctx.editIndex === 'number' && state.classFeaturesList[ctx.editIndex]) state.classFeaturesList[ctx.editIndex] = entry;
+    else state.classFeaturesList.push(entry);
   } else if (ctx.target === 'feat') {
-    const entry = {
-      name: nameVal,
-      source: subVal || 'Talento Custom',
-      desc: descVal,
-      pageRef: 'Talento Personalizzato',
-      isOfficial: false,
-      mods
-    };
-    if (typeof ctx.editIndex === 'number' && state.featsList[ctx.editIndex]) {
-      state.featsList[ctx.editIndex] = entry;
-    } else {
-      state.featsList.push(entry);
-    }
+    const entry = { name: nameVal, source: subVal || 'Talento Custom', desc: descVal, pageRef: 'Talento Personalizzato', isOfficial: false, mods };
+    if (typeof ctx.editIndex === 'number' && state.featsList[ctx.editIndex]) state.featsList[ctx.editIndex] = entry;
+    else state.featsList.push(entry);
   } else if (ctx.target === 'quickref') {
-    const entry = {
-      name: nameVal,
-      source: subVal || 'Custom',
-      desc: descVal,
-      pageRef: 'Riferimento Personalizzato',
-      isOfficial: false,
-      uses: [false, false, false],
-      mods
-    };
+    const entry = { name: nameVal, source: subVal || 'Custom', desc: descVal, pageRef: 'Riferimento Personalizzato', isOfficial: false, uses: [false, false, false], mods };
     if (typeof ctx.editIndex === 'number' && state.quickRefList[ctx.editIndex]) {
       entry.uses = state.quickRefList[ctx.editIndex].uses || [false, false, false];
       state.quickRefList[ctx.editIndex] = entry;
@@ -2123,7 +2072,7 @@ function saveCustomEditor() {
   closeCustomEditor();
   applyStateToUI();
   recalculateAllStats();
-  saveArchive(true);
+  saveArchive(false);
 }
 
 // ============================================================================
@@ -2162,7 +2111,6 @@ function applyStateToUI() {
 }
 
 function bindUIEvents() {
-  // Cambio personaggio
   const charSel = document.getElementById('select-character');
   if (charSel) {
     charSel.addEventListener('change', () => {
@@ -2177,7 +2125,6 @@ function bindUIEvents() {
   document.getElementById('btn-new-char')?.addEventListener('click', createNewCharacter);
   document.getElementById('btn-delete-char')?.addEventListener('click', deleteCurrentCharacter);
 
-  // Navigazione pagine
   document.querySelectorAll('.page-tabs .tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.page-tabs .tab-btn').forEach((b) => b.classList.remove('active'));
@@ -2197,16 +2144,14 @@ function bindUIEvents() {
     });
   });
 
-  // Switch Pagina 4
   document.querySelectorAll('.mini-mode-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.p3Mode = btn.dataset.p3Mode || 'auto';
       updatePage4ModeVisibility();
-      saveArchive(true);
+      saveArchive(false);
     });
   });
 
-  // Campi data-field generici
   document.querySelectorAll('[data-field]').forEach((el) => {
     const field = el.dataset.field;
     const evt = (el.tagName === 'SELECT' || el.type === 'checkbox') ? 'change' : 'input';
@@ -2241,7 +2186,7 @@ function bindUIEvents() {
           return;
         }
         state.alignment = el.value;
-        saveArchive(true);
+        saveArchive(false);
         return;
       }
 
@@ -2259,6 +2204,7 @@ function bindUIEvents() {
         syncClassFeaturesFromCompendium();
         renderCharacterSelect();
       } else if (field === 'charLevel') {
+        populateSubclassesDropdown();
         syncClassFeaturesFromCompendium();
         renderCharacterSelect();
       } else if (field === 'charSubclass') {
@@ -2268,11 +2214,10 @@ function bindUIEvents() {
       }
 
       recalculateAllStats();
-      saveArchive(true);
+      saveArchive(false);
     });
   });
 
-  // Pallini competenza / maestria (0 -> 1 -> 2)
   document.querySelectorAll('.prof-dot[data-prof-field]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const pf = btn.dataset.profField;
@@ -2281,65 +2226,44 @@ function bindUIEvents() {
       state[pf] = next;
       btn.dataset.state = String(next);
       recalculateAllStats();
-      saveArchive(true);
+      saveArchive(false);
     });
   });
 
-  // Ricalcolo manuale CA & Armi
   document.getElementById('btn-recalc-ac')?.addEventListener('click', () => {
     const protEl = document.getElementById('textarea-armor-protections');
     if (protEl) protEl.dataset.autoGenerated = '1';
     recalculateACFromInventory();
-    saveArchive(true);
+    saveArchive(false);
   });
 
   document.getElementById('btn-recalc-weapons')?.addEventListener('click', () => {
     recalculateAllStats();
-    saveArchive(true);
+    saveArchive(false);
   });
 
-  // Aggiunta Arma (dal manuale o Editor Custom se vuoto/non trovato)
   document.getElementById('btn-add-weapon')?.addEventListener('click', () => {
     const q = (document.getElementById('search-weapon')?.value || '').trim();
     if (!q) {
-      openCustomEditor({
-        target: 'weapon',
-        badge: 'NUOVA ARMA CUSTOM',
-        heading: 'Crea Arma Personalizzata',
-        initialData: { name: '' }
-      });
+      openCustomEditor({ target: 'weapon', badge: 'NUOVA ARMA CUSTOM', heading: 'Crea Arma Personalizzata', initialData: { name: '' } });
       return;
     }
     const found = getAllWeaponsCatalog().find((w) => w.name.toLowerCase() === q.toLowerCase());
     if (found) {
       state.weaponsList.push({
-        name: found.name,
-        stat: found.stat || 'str',
-        bonus: '+0',
-        damage: found.damage,
-        range: found.range,
-        weight: found.weight || 0,
-        magicBonus: 0,
-        desc: found.desc,
-        pageRef: 'Manuale del Giocatore 2024 (PHB)',
-        isOfficial: true,
-        mods: emptyCustomMods()
+        name: found.name, stat: found.stat || 'str', bonus: '+0', damage: found.damage, range: found.range,
+        weight: found.weight || 0, magicBonus: 0, desc: found.desc, pageRef: 'Manuale del Giocatore 2024 (PHB)',
+        isOfficial: true, mods: emptyCustomMods()
       });
       document.getElementById('search-weapon').value = '';
       recalculateAllStats();
-      saveArchive(true);
+      saveArchive(false);
     } else {
-      openCustomEditor({
-        target: 'weapon',
-        badge: 'NUOVA ARMA CUSTOM',
-        heading: 'Crea Arma Personalizzata',
-        initialData: { name: q }
-      });
+      openCustomEditor({ target: 'weapon', badge: 'NUOVA ARMA CUSTOM', heading: 'Crea Arma Personalizzata', initialData: { name: q } });
       document.getElementById('search-weapon').value = '';
     }
   });
 
-  // Aggiunta Tratto Razziale / Specie
   document.getElementById('btn-add-racial-trait')?.addEventListener('click', () => {
     const q = (document.getElementById('search-racial-trait')?.value || '').trim();
     const comp = getCompendium();
@@ -2350,33 +2274,20 @@ function bindUIEvents() {
       const [k, v] = spEntry;
       (v.traitsList || []).forEach((t) => {
         state.racialTraitsList.push({
-          name: t.name,
-          source: v.name?.it || k,
-          desc: t.desc,
-          pageRef: t.pageRef || v.pageRef || 'PHB 2024',
-          isOfficial: true,
-          mods: emptyCustomMods()
+          name: t.name, source: v.name?.it || k, desc: t.desc, pageRef: t.pageRef || v.pageRef || 'PHB 2024',
+          isOfficial: true, mods: emptyCustomMods()
         });
       });
       document.getElementById('search-racial-trait').value = '';
       renderRacialTraitsList();
       recalculateAllStats();
-      saveArchive(true);
+      saveArchive(false);
       return;
     }
-
-    openCustomEditor({
-      target: 'racial_trait',
-      badge: 'NUOVO TRATTO CUSTOM',
-      heading: 'Crea Tratto Razziale / Specie Custom',
-      initialData: { name: q }
-    });
-    if (document.getElementById('search-racial-trait')) {
-      document.getElementById('search-racial-trait').value = '';
-    }
+    openCustomEditor({ target: 'racial_trait', badge: 'NUOVO TRATTO CUSTOM', heading: 'Crea Tratto Razziale / Specie Custom', initialData: { name: q } });
+    if (document.getElementById('search-racial-trait')) document.getElementById('search-racial-trait').value = '';
   });
 
-  // Aggiunta Privilegio di Classe / Sottoclasse
   document.getElementById('btn-add-class-feature')?.addEventListener('click', () => {
     const q = (document.getElementById('search-class-feature')?.value || '').trim();
     const comp = getCompendium();
@@ -2395,32 +2306,19 @@ function bindUIEvents() {
 
     if (foundFeat) {
       state.classFeaturesList.push({
-        name: foundFeat.name,
-        level: `Liv. ${foundFeat.level || 1}`,
-        source: foundFeat.source,
-        desc: foundFeat.desc,
-        pageRef: foundFeat.pageRef || 'Manuale del Giocatore 2024 (PHB)',
-        isOfficial: true,
-        mods: emptyCustomMods()
+        name: foundFeat.name, level: `Liv. ${foundFeat.level || 1}`, source: foundFeat.source, desc: foundFeat.desc,
+        pageRef: foundFeat.pageRef || 'Manuale del Giocatore 2024 (PHB)', isOfficial: true, mods: emptyCustomMods()
       });
       document.getElementById('search-class-feature').value = '';
       renderClassFeaturesList();
       recalculateAllStats();
-      saveArchive(true);
+      saveArchive(false);
     } else {
-      openCustomEditor({
-        target: 'class_feature',
-        badge: 'NUOVO PRIVILEGIO CUSTOM',
-        heading: 'Crea Privilegio di Classe / Sottoclasse Custom',
-        initialData: { name: q }
-      });
-      if (document.getElementById('search-class-feature')) {
-        document.getElementById('search-class-feature').value = '';
-      }
+      openCustomEditor({ target: 'class_feature', badge: 'NUOVO PRIVILEGIO CUSTOM', heading: 'Crea Privilegio di Classe / Sottoclasse Custom', initialData: { name: q } });
+      if (document.getElementById('search-class-feature')) document.getElementById('search-class-feature').value = '';
     }
   });
 
-  // Aggiunta Talento
   document.getElementById('btn-add-feat')?.addEventListener('click', () => {
     const q = (document.getElementById('search-feat')?.value || '').trim();
     const featsCat = getAllFeatsCatalog();
@@ -2429,99 +2327,58 @@ function bindUIEvents() {
     );
     if (match) {
       state.featsList.push({
-        name: match.name?.[currentLang] || match.name?.it || q,
-        source: match.cat || 'Talento 2024',
-        desc: match.desc || '',
-        pageRef: match.pageRef || 'Manuale del Giocatore 2024 (PHB)',
-        isOfficial: true,
-        mods: emptyCustomMods()
+        name: match.name?.[currentLang] || match.name?.it || q, source: match.cat || 'Talento 2024', desc: match.desc || '',
+        pageRef: match.pageRef || 'Manuale del Giocatore 2024 (PHB)', isOfficial: true, mods: emptyCustomMods()
       });
       document.getElementById('search-feat').value = '';
       renderFeatsList();
       recalculateAllStats();
-      saveArchive(true);
+      saveArchive(false);
     } else {
-      openCustomEditor({
-        target: 'feat',
-        badge: 'NUOVO TALENTO CUSTOM',
-        heading: 'Crea Talento Personalizzato',
-        initialData: { name: q }
-      });
-      if (document.getElementById('search-feat')) {
-        document.getElementById('search-feat').value = '';
-      }
+      openCustomEditor({ target: 'feat', badge: 'NUOVO TALENTO CUSTOM', heading: 'Crea Talento Personalizzato', initialData: { name: q } });
+      if (document.getElementById('search-feat')) document.getElementById('search-feat').value = '';
     }
   });
 
-  // Aggiunta Oggetto / Armatura
   document.getElementById('btn-add-item')?.addEventListener('click', () => {
     const q = (document.getElementById('search-item')?.value || '').trim();
     const found = getAllItemsCatalog().find((it) => it.name.toLowerCase() === q.toLowerCase());
     if (found) {
       state.inventoryList.push({
-        ...found,
-        isOfficial: true,
-        pageRef: found.pageRef || 'Manuale del Giocatore 2024 (PHB)',
-        mods: emptyCustomMods()
+        ...found, isOfficial: true, pageRef: found.pageRef || 'Manuale del Giocatore 2024 (PHB)', mods: emptyCustomMods()
       });
       document.getElementById('search-item').value = '';
       renderInventoryList();
       recalculateAllStats();
-      saveArchive(true);
+      saveArchive(false);
     } else {
-      openCustomEditor({
-        target: 'item',
-        badge: 'NUOVO OGGETTO CUSTOM',
-        heading: 'Crea Oggetto o Armatura Personalizzata',
-        initialData: { name: q }
-      });
-      if (document.getElementById('search-item')) {
-        document.getElementById('search-item').value = '';
-      }
+      openCustomEditor({ target: 'item', badge: 'NUOVO OGGETTO CUSTOM', heading: 'Crea Oggetto o Armatura Personalizzata', initialData: { name: q } });
+      if (document.getElementById('search-item')) document.getElementById('search-item').value = '';
     }
   });
 
-  // Aggiunta Riferimento Rapido
   document.getElementById('btn-add-quickref')?.addEventListener('click', () => {
     const q = (document.getElementById('search-quickref')?.value || '').trim();
     if (!q) {
-      openCustomEditor({
-        target: 'quickref',
-        badge: 'NUOVO RIFERIMENTO CUSTOM',
-        heading: 'Crea Potere / Risorsa Rapida Custom',
-        initialData: { name: '' }
-      });
+      openCustomEditor({ target: 'quickref', badge: 'NUOVO RIFERIMENTO CUSTOM', heading: 'Crea Potere / Risorsa Rapida Custom', initialData: { name: '' } });
       return;
     }
-
     const featsCat = getAllFeatsCatalog();
     const matchFeat = Object.values(featsCat).find((f) => (f.name?.it || '').toLowerCase() === q.toLowerCase());
     if (matchFeat) {
       state.quickRefList.push({
-        name: matchFeat.name?.it || q,
-        source: matchFeat.cat || 'Talento',
-        desc: matchFeat.desc || '',
-        pageRef: matchFeat.pageRef || 'PHB 2024',
-        isOfficial: true,
-        uses: [false, false, false],
-        mods: emptyCustomMods()
+        name: matchFeat.name?.it || q, source: matchFeat.cat || 'Talento', desc: matchFeat.desc || '',
+        pageRef: matchFeat.pageRef || 'PHB 2024', isOfficial: true, uses: [false, false, false], mods: emptyCustomMods()
       });
       document.getElementById('search-quickref').value = '';
       renderQuickRefList();
-      saveArchive(true);
+      saveArchive(false);
       return;
     }
-
-    openCustomEditor({
-      target: 'quickref',
-      badge: 'NUOVO RIFERIMENTO CUSTOM',
-      heading: 'Crea Potere / Risorsa Rapida Custom',
-      initialData: { name: q }
-    });
+    openCustomEditor({ target: 'quickref', badge: 'NUOVO RIFERIMENTO CUSTOM', heading: 'Crea Potere / Risorsa Rapida Custom', initialData: { name: q } });
     document.getElementById('search-quickref').value = '';
   });
 
-  // Ritratto personaggio
   document.getElementById('input-portrait')?.addEventListener('change', (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -2529,12 +2386,11 @@ function bindUIEvents() {
     reader.onload = () => {
       state.portraitDataUrl = String(reader.result || '');
       applyStateToUI();
-      saveArchive(true);
+      saveArchive(false);
     };
     reader.readAsDataURL(file);
   });
 
-  // Popup Info (i)
   document.getElementById('btn-close-info-modal')?.addEventListener('click', closeInfoModal);
   document.getElementById('btn-ok-info-modal')?.addEventListener('click', closeInfoModal);
   document.getElementById('btn-save-info-modal')?.addEventListener('click', () => {
@@ -2550,22 +2406,18 @@ function bindUIEvents() {
     if (typeof fn === 'function') fn();
   });
 
-  // Popup Editor Custom
   document.getElementById('btn-close-custom-editor')?.addEventListener('click', closeCustomEditor);
   document.getElementById('btn-cancel-custom-editor')?.addEventListener('click', closeCustomEditor);
   document.getElementById('btn-save-custom-editor')?.addEventListener('click', saveCustomEditor);
 
-  // Sync Firebase Cloud (con aggiornamento branche dnd_2024)
   document.getElementById('btn-firebase-sync')?.addEventListener('click', () => {
     syncWithFirebaseCloud(true);
   });
 
-  // Stampa
   document.getElementById('btn-print')?.addEventListener('click', () => {
     window.print();
   });
 
-  // Esportazione / Importazione PDF Smart (JSON incorporato nei metadati/subject via pdf-lib)
   document.getElementById('btn-export-pdf')?.addEventListener('click', async () => {
     try {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
@@ -2618,7 +2470,7 @@ function bindUIEvents() {
       archive.characters[newId] = { ...createDefaultCharacterData(), ...imported };
       archive.activeId = newId;
       state = archive.characters[newId];
-      saveArchive(true);
+      saveArchive(false);
       renderCharacterSelect();
       applyStateToUI();
       alert('Personaggio importato dal PDF Smart!');
